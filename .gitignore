@@ -1,0 +1,4 @@
+.env
+.build*
+CLAUDE.md
+GEMINI.md
