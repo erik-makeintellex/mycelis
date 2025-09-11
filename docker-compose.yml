@@ -1,0 +1,206 @@
+version: '3.8'
+
+services:
+  # PostgreSQL 15+ Database Service
+  postgres:
+    image: postgres:15-alpine
+    container_name: mycelis-postgres
+    environment:
+      POSTGRES_DB: mycelis
+      POSTGRES_USER: mycelis
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-mycelis_dev_password}
+      POSTGRES_INITDB_ARGS: "--encoding=UTF-8 --lc-collate=C --lc-ctype=C"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./database/init:/docker-entrypoint-initdb.d
+    ports:
+      - "5432:5432"
+    networks:
+      - mycelis-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mycelis -d mycelis"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    command: >
+      postgres
+      -c shared_preload_libraries=pg_stat_statements
+      -c pg_stat_statements.track=all
+      -c max_connections=200
+      -c shared_buffers=256MB
+      -c effective_cache_size=1GB
+      -c work_mem=4MB
+      -c maintenance_work_mem=64MB
+      -c random_page_cost=1.1
+      -c temp_file_limit=2GB
+      -c log_min_duration_statement=1000
+      -c log_checkpoints=on
+      -c log_connections=on
+      -c log_disconnections=on
+      -c log_lock_waits=on
+      -c log_temp_files=0
+
+  # Redis 7+ Cache and Session Store
+  redis:
+    image: redis:7-alpine
+    container_name: mycelis-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+      - ./redis/redis.conf:/usr/local/etc/redis/redis.conf
+    networks:
+      - mycelis-network
+    restart: unless-stopped
+    command: redis-server /usr/local/etc/redis/redis.conf
+    healthcheck:
+      test: ["CMD", "redis-cli", "--raw", "incr", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    sysctls:
+      - net.core.somaxconn=1024
+
+  # NATS JetStream Message Queue
+  nats:
+    image: nats:2.10-alpine
+    container_name: mycelis-nats
+    ports:
+      - "4222:4222"  # Client connections
+      - "8222:8222"  # HTTP monitoring
+      - "6222:6222"  # Clustering
+    volumes:
+      - nats_data:/data
+      - ./nats/nats.conf:/etc/nats/nats.conf
+    networks:
+      - mycelis-network
+    restart: unless-stopped
+    command: ["nats-server", "--config", "/etc/nats/nats.conf"]
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:8222/healthz"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # MYCELIS Backend FastAPI Service
+  mycelis-command:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+      target: runtime
+      args:
+        PYTHON_VERSION: 3.11
+    container_name: mycelis-command
+    environment:
+      # Application
+      ENVIRONMENT: ${ENVIRONMENT:-development}
+      DEBUG: ${DEBUG:-true}
+      SECRET_KEY: ${SECRET_KEY:-your_secret_key_change_in_production}
+      
+      # Database
+      POSTGRES_SERVER: postgres
+      POSTGRES_USER: mycelis
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-mycelis_dev_password}
+      POSTGRES_DB: mycelis
+      POSTGRES_PORT: 5432
+      
+      # Redis
+      REDIS_URL: redis://redis:6379/0
+      
+      # NATS
+      NATS_URL: nats://nats:4222
+      
+      # AI Configuration
+      AI_MODE: ${AI_MODE:-local}
+      OLLAMA_URL: http://host.docker.internal:11434
+      LOCAL_AI_URL: http://host.docker.internal:8080
+      
+      # Security
+      AIR_GAPPED: ${AIR_GAPPED:-false}
+      ALLOWED_HOSTS: ${ALLOWED_HOSTS:-http://localhost:3000,http://localhost:5173}
+    ports:
+      - "9000:8000"
+    volumes:
+      - ./backend:/app
+      - mycelis_logs:/app/logs
+    networks:
+      - mycelis-network
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      nats:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/v1/healthz"]
+      interval: 15s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+          cpus: '1.0'
+        reservations:
+          memory: 512M
+          cpus: '0.5'
+
+  # Adminer Database Administration (Development Only)
+  adminer:
+    image: adminer:4.8.1
+    container_name: mycelis-adminer
+    environment:
+      ADMINER_DEFAULT_SERVER: postgres
+      ADMINER_DESIGN: dracula
+    ports:
+      - "8082:8080"
+    networks:
+      - mycelis-network
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    profiles:
+      - dev
+      - development
+
+  # Redis Commander (Development Only)
+  redis-commander:
+    image: rediscommander/redis-commander:latest
+    container_name: mycelis-redis-commander
+    environment:
+      REDIS_HOSTS: local:redis:6379
+      HTTP_USER: ${REDIS_COMMANDER_USER:-admin}
+      HTTP_PASSWORD: ${REDIS_COMMANDER_PASSWORD:-admin}
+    ports:
+      - "8081:8081"
+    networks:
+      - mycelis-network
+    restart: unless-stopped
+    depends_on:
+      redis:
+        condition: service_healthy
+    profiles:
+      - dev
+      - development
+
+networks:
+  mycelis-network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.28.0.0/16
+
+volumes:
+  postgres_data:
+    driver: local
+  redis_data:
+    driver: local
+  nats_data:
+    driver: local
+  mycelis_logs:
+    driver: local

@@ -1,0 +1,943 @@
+openapi: 3.0.3
+info:
+  title: MYCELIS Agent Personas API
+  description: |
+    REST API for managing AI Agent Personas in the MYCELIS Interactive AI Agent Runtime.
+    
+    This API enables Create, Read, Update, Delete (CRUD) operations for Agent Personas,
+    Tool Definitions, and Agent Execution tracking. Agent Personas define the behavior,
+    capabilities, and AI model configuration for autonomous AI agents.
+
+    ## Security
+    - JWT Bearer token authentication required for all endpoints
+    - Role-based access control (RBAC) for enterprise deployments
+    - Local-first architecture with optional air-gapped operation
+
+    ## Agent Persona Workflow
+    1. **Create** personas with system prompts and tool permissions
+    2. **Configure** AI models (local Ollama or cloud providers)  
+    3. **Deploy** personas in team workflows via the Team Composer
+    4. **Track** execution performance and tool usage
+    5. **Iterate** on persona definitions based on results
+
+  version: 1.0.0
+  contact:
+    name: MYCELIS Platform
+    url: https://makeintellex.com/mycelis
+  license:
+    name: Proprietary
+    url: https://makeintellex.com/license
+
+servers:
+  - url: http://localhost:8000/api/v1
+    description: Local development server
+  - url: https://api.mycelis.local/v1
+    description: Self-hosted production environment
+
+security:
+  - bearerAuth: []
+
+paths:
+  /agent-personas:
+    get:
+      summary: List Agent Personas
+      description: |
+        Retrieve a paginated list of agent personas with optional filtering.
+        Supports filtering by category, active status, and text search.
+      tags: [Agent Personas]
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+          description: Maximum number of personas to return
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+          description: Number of personas to skip for pagination
+        - name: category
+          in: query
+          schema:
+            type: string
+            enum: [financial, research, writing, analysis, creative, technical]
+          description: Filter by persona category
+        - name: is_active
+          in: query
+          schema:
+            type: boolean
+          description: Filter by active status
+        - name: search
+          in: query
+          schema:
+            type: string
+            minLength: 2
+            maxLength: 100
+          description: Search in persona names and descriptions
+        - name: sort_by
+          in: query
+          schema:
+            type: string
+            enum: [name, created_at, usage_count, last_used_at]
+            default: name
+          description: Field to sort by
+        - name: sort_order
+          in: query
+          schema:
+            type: string
+            enum: [asc, desc]
+            default: asc
+          description: Sort order
+      responses:
+        '200':
+          description: List of agent personas
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  personas:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/AgentPersona'
+                  total:
+                    type: integer
+                    description: Total number of personas matching filters
+                  limit:
+                    type: integer
+                  offset:
+                    type: integer
+                  has_more:
+                    type: boolean
+                    description: Whether there are more results
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+    post:
+      summary: Create Agent Persona
+      description: |
+        Create a new agent persona with system prompt, tool permissions, and AI model configuration.
+        The persona will be available for use in team workflows immediately upon creation.
+      tags: [Agent Personas]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateAgentPersonaRequest'
+      responses:
+        '201':
+          description: Agent persona created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AgentPersona'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '409':
+          description: Persona with this name already exists
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /agent-personas/{persona_id}:
+    get:
+      summary: Get Agent Persona
+      description: Retrieve detailed information about a specific agent persona by ID.
+      tags: [Agent Personas]
+      parameters:
+        - $ref: '#/components/parameters/PersonaId'
+      responses:
+        '200':
+          description: Agent persona details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AgentPersona'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+    put:
+      summary: Update Agent Persona
+      description: |
+        Update an existing agent persona. All fields are optional - only provided
+        fields will be updated. System personas cannot be modified.
+      tags: [Agent Personas]
+      parameters:
+        - $ref: '#/components/parameters/PersonaId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateAgentPersonaRequest'
+      responses:
+        '200':
+          description: Agent persona updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AgentPersona'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: Cannot modify system persona
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: Persona name already exists
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+    delete:
+      summary: Delete Agent Persona
+      description: |
+        Delete an agent persona. System personas cannot be deleted.
+        Persona must not be currently in use by any active teams.
+      tags: [Agent Personas]
+      parameters:
+        - $ref: '#/components/parameters/PersonaId'
+      responses:
+        '204':
+          description: Agent persona deleted successfully
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: Cannot delete system persona or persona in use
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /agent-personas/{persona_id}/executions:
+    get:
+      summary: Get Persona Execution History
+      description: |
+        Retrieve execution history for a specific agent persona with performance metrics.
+        Useful for analyzing persona effectiveness and optimizing configurations.
+      tags: [Agent Personas]
+      parameters:
+        - $ref: '#/components/parameters/PersonaId'
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [pending, running, completed, failed]
+          description: Filter by execution status
+        - name: date_from
+          in: query
+          schema:
+            type: string
+            format: date
+          description: Filter executions from this date (YYYY-MM-DD)
+        - name: date_to
+          in: query
+          schema:
+            type: string
+            format: date
+          description: Filter executions to this date (YYYY-MM-DD)
+      responses:
+        '200':
+          description: Persona execution history
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  executions:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/AgentExecution'
+                  total:
+                    type: integer
+                  performance_summary:
+                    $ref: '#/components/schemas/PersonaPerformanceSummary'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /tool-definitions:
+    get:
+      summary: List Available Tools
+      description: |
+        Retrieve all available tools that can be assigned to agent personas.
+        Tools define the capabilities agents can use during execution.
+      tags: [Tools]
+      parameters:
+        - name: category
+          in: query
+          schema:
+            type: string
+          description: Filter by tool category
+        - name: is_enabled
+          in: query
+          schema:
+            type: boolean
+          description: Filter by enabled status
+      responses:
+        '200':
+          description: List of available tools
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  tools:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ToolDefinition'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+    post:
+      summary: Create Tool Definition
+      description: |
+        Create a new tool definition for use by agent personas.
+        Only administrators can create new tools.
+      tags: [Tools]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateToolDefinitionRequest'
+      responses:
+        '201':
+          description: Tool definition created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ToolDefinition'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: Insufficient permissions
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Tool ID already exists
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /tool-definitions/{tool_id}:
+    get:
+      summary: Get Tool Definition
+      description: Retrieve detailed information about a specific tool definition.
+      tags: [Tools]
+      parameters:
+        - name: tool_id
+          in: path
+          required: true
+          schema:
+            type: string
+          description: Unique tool identifier
+      responses:
+        '200':
+          description: Tool definition details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ToolDefinition'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  parameters:
+    PersonaId:
+      name: persona_id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+      description: Unique agent persona identifier
+
+  schemas:
+    AgentPersona:
+      type: object
+      properties:
+        persona_id:
+          type: string
+          format: uuid
+          description: Unique identifier for the persona
+        name:
+          type: string
+          maxLength: 255
+          description: Human-readable name for the persona
+          example: "Senior Financial Analyst"
+        description:
+          type: string
+          nullable: true
+          description: Detailed description of the persona's purpose
+          example: "Specialized in equity research and financial modeling"
+        system_prompt:
+          type: string
+          description: AI system prompt defining the persona's behavior
+          example: "You are a world-class financial analyst with 20 years of experience..."
+        allowed_tools:
+          type: array
+          items:
+            type: string
+          description: List of tools this persona can use
+          example: ["internet_search", "financial_data", "chart_generation"]
+        default_provider:
+          type: string
+          enum: [ollama, openai, anthropic, localai]
+          description: Default AI provider for this persona
+          example: "ollama"
+        default_model:
+          type: string
+          description: Default AI model name
+          example: "llama3.1:latest"
+        model_parameters:
+          type: object
+          additionalProperties: true
+          description: AI model parameters (temperature, max_tokens, etc.)
+          example:
+            temperature: 0.7
+            max_tokens: 2000
+            top_p: 0.9
+        category:
+          type: string
+          nullable: true
+          enum: [financial, research, writing, analysis, creative, technical]
+          description: Persona category for organization
+        tags:
+          type: array
+          items:
+            type: string
+          description: Tags for filtering and organization
+          example: ["finance", "equity", "research"]
+        usage_count:
+          type: integer
+          minimum: 0
+          description: Number of times this persona has been executed
+        last_used_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: When this persona was last used
+        is_active:
+          type: boolean
+          description: Whether this persona is available for use
+        is_system:
+          type: boolean
+          description: Whether this is a built-in system persona
+        created_at:
+          type: string
+          format: date-time
+          description: When this persona was created
+        updated_at:
+          type: string
+          format: date-time
+          description: When this persona was last updated
+        created_by:
+          type: string
+          nullable: true
+          description: User who created this persona
+      required:
+        - persona_id
+        - name
+        - system_prompt
+        - allowed_tools
+        - default_provider
+        - default_model
+        - is_active
+        - is_system
+        - created_at
+        - updated_at
+
+    CreateAgentPersonaRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 255
+          description: Human-readable name for the persona
+          example: "Senior Financial Analyst"
+        description:
+          type: string
+          nullable: true
+          description: Detailed description of the persona's purpose
+        system_prompt:
+          type: string
+          minLength: 10
+          description: AI system prompt defining the persona's behavior
+          example: "You are a world-class financial analyst..."
+        allowed_tools:
+          type: array
+          items:
+            type: string
+          description: List of tools this persona can use
+          example: ["internet_search", "financial_data"]
+        default_provider:
+          type: string
+          enum: [ollama, openai, anthropic, localai]
+          default: ollama
+          description: Default AI provider for this persona
+        default_model:
+          type: string
+          default: "llama3.1:latest"
+          description: Default AI model name
+        model_parameters:
+          type: object
+          additionalProperties: true
+          description: AI model parameters
+          example:
+            temperature: 0.7
+            max_tokens: 2000
+        category:
+          type: string
+          nullable: true
+          enum: [financial, research, writing, analysis, creative, technical]
+          description: Persona category
+        tags:
+          type: array
+          items:
+            type: string
+          description: Tags for organization
+          example: ["finance", "research"]
+      required:
+        - name
+        - system_prompt
+        - allowed_tools
+
+    UpdateAgentPersonaRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 255
+          description: Updated name for the persona
+        description:
+          type: string
+          nullable: true
+          description: Updated description
+        system_prompt:
+          type: string
+          minLength: 10
+          description: Updated system prompt
+        allowed_tools:
+          type: array
+          items:
+            type: string
+          description: Updated list of allowed tools
+        default_provider:
+          type: string
+          enum: [ollama, openai, anthropic, localai]
+          description: Updated AI provider
+        default_model:
+          type: string
+          description: Updated AI model
+        model_parameters:
+          type: object
+          additionalProperties: true
+          description: Updated model parameters
+        category:
+          type: string
+          nullable: true
+          enum: [financial, research, writing, analysis, creative, technical]
+          description: Updated category
+        tags:
+          type: array
+          items:
+            type: string
+          description: Updated tags
+        is_active:
+          type: boolean
+          description: Updated active status
+      # All fields are optional for updates
+
+    ToolDefinition:
+      type: object
+      properties:
+        tool_id:
+          type: string
+          maxLength: 100
+          description: Unique tool identifier
+          example: "internet_search"
+        name:
+          type: string
+          maxLength: 255
+          description: Human-readable tool name
+          example: "Internet Search"
+        description:
+          type: string
+          description: What this tool does
+          example: "Search the internet for current information"
+        tool_type:
+          type: string
+          maxLength: 50
+          description: Category of tool functionality
+          example: "search"
+        implementation:
+          type: string
+          maxLength: 100
+          description: Service/class that implements this tool
+          example: "SearchService"
+        parameters_schema:
+          type: object
+          additionalProperties: true
+          description: JSON Schema for tool parameters
+          example:
+            type: "object"
+            properties:
+              query:
+                type: "string"
+                description: "Search query"
+              max_results:
+                type: "integer"
+                default: 10
+            required: ["query"]
+        category:
+          type: string
+          nullable: true
+          description: Tool category for organization
+        required_credentials:
+          type: array
+          items:
+            type: string
+          description: Credentials needed to use this tool
+          example: ["search_api_key"]
+        is_enabled:
+          type: boolean
+          description: Whether this tool is available for use
+        requires_approval:
+          type: boolean
+          description: Whether tool usage requires approval
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+      required:
+        - tool_id
+        - name
+        - description
+        - tool_type
+        - implementation
+        - is_enabled
+        - requires_approval
+
+    CreateToolDefinitionRequest:
+      type: object
+      properties:
+        tool_id:
+          type: string
+          maxLength: 100
+          pattern: '^[a-z0-9_]+$'
+          description: Unique tool identifier (lowercase, underscores only)
+          example: "internet_search"
+        name:
+          type: string
+          maxLength: 255
+          description: Human-readable tool name
+        description:
+          type: string
+          description: What this tool does
+        tool_type:
+          type: string
+          maxLength: 50
+          description: Category of tool functionality
+        implementation:
+          type: string
+          maxLength: 100
+          description: Service/class that implements this tool
+        parameters_schema:
+          type: object
+          additionalProperties: true
+          description: JSON Schema for tool parameters
+        category:
+          type: string
+          nullable: true
+          description: Tool category
+        required_credentials:
+          type: array
+          items:
+            type: string
+          description: Credentials needed
+        requires_approval:
+          type: boolean
+          default: false
+          description: Whether usage requires approval
+      required:
+        - tool_id
+        - name
+        - description
+        - tool_type
+        - implementation
+
+    AgentExecution:
+      type: object
+      properties:
+        execution_id:
+          type: string
+          format: uuid
+          description: Unique execution identifier
+        persona_id:
+          type: string
+          format: uuid
+          description: ID of the persona that executed
+        task_id:
+          type: string
+          format: uuid
+          description: ID of the task being executed
+        execution_step:
+          type: string
+          description: Which step in the workflow
+          example: "research_phase"
+        model_provider:
+          type: string
+          description: AI provider used
+        model_name:
+          type: string
+          description: AI model used
+        processing_time_ms:
+          type: integer
+          nullable: true
+          description: Total processing time in milliseconds
+        ai_response_time_ms:
+          type: integer
+          nullable: true
+          description: AI response time in milliseconds
+        tokens_used:
+          type: integer
+          nullable: true
+          description: Total tokens consumed
+        tools_used:
+          type: array
+          items:
+            type: object
+            properties:
+              tool:
+                type: string
+              parameters:
+                type: object
+              timestamp:
+                type: string
+                format: date-time
+          description: Tools used during execution
+        status:
+          type: string
+          enum: [pending, running, completed, failed]
+          description: Execution status
+        error_message:
+          type: string
+          nullable: true
+          description: Error message if execution failed
+        started_at:
+          type: string
+          format: date-time
+          description: When execution started
+        completed_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: When execution completed
+      required:
+        - execution_id
+        - persona_id
+        - task_id
+        - execution_step
+        - status
+        - started_at
+
+    PersonaPerformanceSummary:
+      type: object
+      properties:
+        total_executions:
+          type: integer
+          description: Total number of executions
+        successful_executions:
+          type: integer
+          description: Number of successful executions
+        failed_executions:
+          type: integer
+          description: Number of failed executions
+        success_rate:
+          type: number
+          format: float
+          minimum: 0
+          maximum: 1
+          description: Success rate (0.0 to 1.0)
+        average_processing_time_ms:
+          type: number
+          format: float
+          nullable: true
+          description: Average processing time
+        average_tokens_used:
+          type: number
+          format: float
+          nullable: true
+          description: Average tokens consumed
+        most_used_tools:
+          type: array
+          items:
+            type: object
+            properties:
+              tool:
+                type: string
+              usage_count:
+                type: integer
+          description: Most frequently used tools
+        date_range:
+          type: object
+          properties:
+            from:
+              type: string
+              format: date-time
+            to:
+              type: string
+              format: date-time
+          description: Date range for this summary
+
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+          description: Error code
+        message:
+          type: string
+          description: Human-readable error message
+        details:
+          type: object
+          additionalProperties: true
+          description: Additional error details
+        timestamp:
+          type: string
+          format: date-time
+          description: When the error occurred
+      required:
+        - error
+        - message
+        - timestamp
+
+  responses:
+    BadRequest:
+      description: Invalid request parameters
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error: "validation_error"
+            message: "Invalid input parameters"
+            details:
+              field: "system_prompt"
+              issue: "must be at least 10 characters"
+            timestamp: "2024-01-15T10:30:00Z"
+
+    Unauthorized:
+      description: Authentication required
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error: "unauthorized"
+            message: "Valid JWT token required"
+            timestamp: "2024-01-15T10:30:00Z"
+
+    NotFound:
+      description: Resource not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error: "not_found"
+            message: "Agent persona not found"
+            timestamp: "2024-01-15T10:30:00Z"
+
+    InternalServerError:
+      description: Internal server error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error: "internal_error"
+            message: "An unexpected error occurred"
+            timestamp: "2024-01-15T10:30:00Z"
+
+tags:
+  - name: Agent Personas
+    description: |
+      Agent Personas define AI agent behavior, capabilities, and configuration.
+      Each persona represents a specialized AI agent with specific expertise,
+      tools, and AI model settings optimized for particular tasks.
+  - name: Tools
+    description: |
+      Tools define the capabilities that agent personas can use during execution.
+      Tools provide access to external services, data sources, and specialized
+      functionality like web search, data analysis, and chart generation.

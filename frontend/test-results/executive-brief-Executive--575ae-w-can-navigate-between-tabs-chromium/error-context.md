@@ -1,0 +1,111 @@
+# Page snapshot
+
+```yaml
+- generic [ref=e2]:
+  - generic [ref=e4]:
+    - banner [ref=e5]:
+      - generic [ref=e7]:
+        - generic [ref=e9]:
+          - generic [ref=e11]: M
+          - generic [ref=e12]:
+            - heading "MYCELIS" [level=1] [ref=e13]
+            - paragraph [ref=e14]: AI Workforce Platform
+        - navigation [ref=e15]:
+          - link "Dashboard" [ref=e16] [cursor=pointer]:
+            - /url: /
+            - img [ref=e17] [cursor=pointer]
+            - generic [ref=e20] [cursor=pointer]: Dashboard
+          - link "Executive Brief" [ref=e21] [cursor=pointer]:
+            - /url: /executive-brief
+            - img [ref=e22] [cursor=pointer]
+            - generic [ref=e25] [cursor=pointer]: Executive Brief
+          - link "Health Monitor" [ref=e26] [cursor=pointer]:
+            - /url: /health
+            - img [ref=e27] [cursor=pointer]
+            - generic [ref=e29] [cursor=pointer]: Health Monitor
+        - generic [ref=e30]:
+          - img [ref=e31]
+          - generic [ref=e35]: System unavailable
+    - navigation [ref=e36]:
+      - generic [ref=e38]:
+        - link "Dashboard" [ref=e39] [cursor=pointer]:
+          - /url: /
+          - img [ref=e40] [cursor=pointer]
+          - generic [ref=e43] [cursor=pointer]: Dashboard
+        - link "Executive Brief" [ref=e44] [cursor=pointer]:
+          - /url: /executive-brief
+          - img [ref=e45] [cursor=pointer]
+          - generic [ref=e48] [cursor=pointer]: Executive Brief
+        - link "Health Monitor" [ref=e49] [cursor=pointer]:
+          - /url: /health
+          - img [ref=e50] [cursor=pointer]
+          - generic [ref=e52] [cursor=pointer]: Health Monitor
+    - main [ref=e53]:
+      - generic [ref=e54]:
+        - generic [ref=e55]:
+          - heading "Welcome to MYCELIS" [level=1] [ref=e56]:
+            - text: Welcome to
+            - generic [ref=e57]: MYCELIS
+          - paragraph [ref=e58]: Your self-hosted AI Workforce Platform. Deploy specialized AI teams, automate complex tasks, and maintain complete data sovereignty.
+        - generic [ref=e59]:
+          - generic [ref=e60]:
+            - img [ref=e61]
+            - heading "Security First" [level=3] [ref=e63]
+            - paragraph [ref=e64]: Local models, air-gapped operation, and complete data sovereignty
+          - generic [ref=e65]:
+            - img [ref=e66]
+            - heading "AI-Powered" [level=3] [ref=e68]
+            - paragraph [ref=e69]: Specialized AI teams that work together on complex business functions
+          - generic [ref=e70]:
+            - img [ref=e71]
+            - heading "Self-Hosted" [level=3] [ref=e74]
+            - paragraph [ref=e75]: Deploy anywhere - on-premises, cloud, or hybrid infrastructure
+        - generic [ref=e76]:
+          - generic [ref=e78]:
+            - img [ref=e80]
+            - generic [ref=e85]:
+              - paragraph [ref=e86]: Active Teams
+              - paragraph [ref=e87]: "0"
+          - generic [ref=e89]:
+            - img [ref=e91]
+            - generic [ref=e93]:
+              - paragraph [ref=e94]: Running Tasks
+              - paragraph [ref=e95]: "0"
+          - generic [ref=e97]:
+            - img [ref=e99]
+            - generic [ref=e102]:
+              - paragraph [ref=e103]: Completed Today
+              - paragraph [ref=e104]: "0"
+        - generic [ref=e105]:
+          - heading "Quick Actions" [level=2] [ref=e106]
+          - generic [ref=e107]:
+            - link "Executive Brief Generate comprehensive executive briefings with AI-powered analysis" [ref=e108] [cursor=pointer]:
+              - /url: /executive-brief
+              - generic [ref=e109] [cursor=pointer]:
+                - generic [ref=e110] [cursor=pointer]:
+                  - img [ref=e112] [cursor=pointer]
+                  - generic [ref=e115] [cursor=pointer]:
+                    - heading "Executive Brief" [level=3] [ref=e116] [cursor=pointer]
+                    - paragraph [ref=e117] [cursor=pointer]: Generate comprehensive executive briefings with AI-powered analysis
+                - img [ref=e118] [cursor=pointer]
+            - link "Health Monitor Real-time monitoring of all system components and services" [ref=e120] [cursor=pointer]:
+              - /url: /health
+              - generic [ref=e121] [cursor=pointer]:
+                - generic [ref=e122] [cursor=pointer]:
+                  - img [ref=e124] [cursor=pointer]
+                  - generic [ref=e126] [cursor=pointer]:
+                    - heading "Health Monitor" [level=3] [ref=e127] [cursor=pointer]
+                    - paragraph [ref=e128] [cursor=pointer]: Real-time monitoring of all system components and services
+                - img [ref=e129] [cursor=pointer]
+    - contentinfo [ref=e131]:
+      - generic [ref=e133]:
+        - paragraph [ref=e135]: © 2024 MYCELIS Platform. Security-first AI workforce.
+        - generic [ref=e136]:
+          - generic [ref=e137]: v0.1.0
+          - generic [ref=e138]: •
+          - generic [ref=e139]: Self-hosted
+  - generic [ref=e140]:
+    - img [ref=e142]
+    - button "Open Tanstack query devtools" [ref=e190] [cursor=pointer]:
+      - img [ref=e191] [cursor=pointer]
+```
