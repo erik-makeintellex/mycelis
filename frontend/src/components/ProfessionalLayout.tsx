@@ -20,11 +20,11 @@ export const ProfessionalLayout: React.FC<ProfessionalLayoutProps> = ({ children
       </div>
       
       {/* Main Content Area - Scrollable */}
-      <div 
-        style={{ 
-          flex: 1, 
-          overflowY: 'auto', 
-          backgroundColor: '#10213E' 
+      <div
+        className="bg-gradient-to-br from-navy-deep to-navy-medium"
+        style={{
+          flex: 1,
+          overflowY: 'auto'
         }}
       >
         <main style={{ padding: '2rem' }}>

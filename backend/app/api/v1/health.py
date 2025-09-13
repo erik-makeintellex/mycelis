@@ -263,6 +263,10 @@ async def check_ai_models() -> ComponentStatus:
                 status = "healthy"
             elif settings.AIR_GAPPED:
                 status = "healthy"  # Air-gapped mode doesn't require external models
+            elif settings.ENVIRONMENT in ("development", "test") and not details["models_available"]:
+                # In development/test, AI models are optional for basic platform functionality
+                status = "healthy" 
+                details["dev_note"] = "AI models optional in development mode"
             elif details["models_unavailable"]:
                 status = "degraded"
             else:

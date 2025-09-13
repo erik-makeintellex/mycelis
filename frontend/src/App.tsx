@@ -13,6 +13,8 @@ import { ExecutiveBrief } from './pages/ExecutiveBrief';
 import { ProfessionalExecutiveBrief } from './pages/ProfessionalExecutiveBrief';
 import { ProfessionalHealthMonitor } from './pages/ProfessionalHealthMonitor';
 import { AgentPersonas } from './pages/AgentPersonas';
+import { McpContextViewer } from './pages/McpContextViewer';
+import { AgentValidation } from './pages/AgentValidation';
 import './App.css';
 
 function App() {
@@ -26,6 +28,8 @@ function App() {
           <Route path="/executive-brief" element={<ProfessionalExecutiveBrief />} />
           <Route path="/executive-brief-old" element={<ExecutiveBrief />} />
           <Route path="/agent-personas" element={<AgentPersonas />} />
+          <Route path="/mcp-context" element={<McpContextViewer />} />
+          <Route path="/validation" element={<AgentValidation />} />
           <Route path="/health" element={<ProfessionalHealthMonitor />} />
         </Routes>
       </ProfessionalLayout>

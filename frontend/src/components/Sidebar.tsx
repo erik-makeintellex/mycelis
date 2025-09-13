@@ -5,7 +5,7 @@
 
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { HomeIcon, DocumentTextIcon, ChartBarIcon, CogIcon } from '@heroicons/react/24/outline';
+import { HomeIcon, DocumentTextIcon, ChartBarIcon, CogIcon, EyeIcon, BeakerIcon } from '@heroicons/react/24/outline';
 import { Logo } from './Logo';
 import { useSystemStatus } from '../hooks/useApi';
 
@@ -17,6 +17,8 @@ export const Sidebar: React.FC = () => {
     { name: 'Dashboard', href: '/', icon: HomeIcon },
     { name: 'Executive Brief', href: '/executive-brief', icon: DocumentTextIcon },
     { name: 'Agent Personas', href: '/agent-personas', icon: CogIcon },
+    { name: 'MCP Context Viewer', href: '/mcp-context', icon: EyeIcon },
+    { name: 'Agent Validation', href: '/validation', icon: BeakerIcon },
     { name: 'Health Monitor', href: '/health', icon: ChartBarIcon },
   ];
 

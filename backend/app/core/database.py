@@ -184,7 +184,7 @@ class DatabaseManager:
             async with asyncio.timeout(timeout):
                 async with engine.begin() as conn:
                     result = await conn.execute(text("SELECT 1"))
-                    result.fetchone()
+                    result.fetchone()  # This is synchronous, not awaitable
             return True
             
         except Exception as e:
@@ -201,13 +201,13 @@ class DatabaseManager:
             async with engine.begin() as conn:
                 # Get database version
                 version_result = await conn.execute(text("SELECT version()"))
-                version = await version_result.fetchone()
+                version = version_result.fetchone()  # Synchronous call
                 
                 # Get connection count
                 conn_result = await conn.execute(
                     text("SELECT count(*) FROM pg_stat_activity WHERE state = 'active'")
                 )
-                active_connections = await conn_result.fetchone()
+                active_connections = conn_result.fetchone()  # Synchronous call
                 
                 return {
                     "connected": self.is_connected,

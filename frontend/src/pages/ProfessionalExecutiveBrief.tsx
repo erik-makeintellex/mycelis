@@ -5,6 +5,7 @@
  */
 
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { 
   UserGroupIcon, 
   PlayIcon, 
@@ -19,6 +20,8 @@ type TabType = 'deploy' | 'active-teams' | 'running-tasks' | 'results';
 
 export const ProfessionalExecutiveBrief: React.FC = () => {
   const [activeTab, setActiveTab] = useState<TabType>('deploy');
+  const [deploymentError, setDeploymentError] = useState<string | null>(null);
+  const navigate = useNavigate();
 
   const { data: teamsData, isLoading: teamsLoading, refetch: refetchTeams } = useTeamsList({
     team_type_filter: 'executive_briefing'
@@ -31,8 +34,10 @@ export const ProfessionalExecutiveBrief: React.FC = () => {
   const deployTeam = useDeployTeam();
 
   const handleDeployTeam = async (data: any) => {
+    setDeploymentError(null); // Clear any previous errors
+    
     try {
-      await deployTeam.mutateAsync({
+      const response = await deployTeam.mutateAsync({
         task_title: data.task_title || `${data.name} - Executive Brief`,
         task_description: data.description || 'Generate comprehensive executive briefing',
         task_type: 'executive_brief',
@@ -42,10 +47,24 @@ export const ProfessionalExecutiveBrief: React.FC = () => {
         model_name: data.model_name,
         parameters: data.configuration || {},
       });
-      setActiveTab('active-teams');
-      refetchTeams();
+      
+      // Navigate to MCP Context Viewer with the task ID
+      if (response.task_id) {
+        console.log('[Deploy Team] Success! Navigating to MCP Context Viewer with task ID:', response.task_id);
+        navigate(`/mcp-context?taskId=${response.task_id}`);
+      } else {
+        console.warn('[Deploy Team] No task_id in response, falling back to teams tab');
+        // Fallback if no task_id in response
+        setActiveTab('active-teams');
+        refetchTeams();
+      }
     } catch (error) {
       console.error('Failed to deploy team:', error);
+      setDeploymentError(
+        error instanceof Error 
+          ? error.message 
+          : 'Failed to deploy team. Please check your configuration and try again.'
+      );
     }
   };
 
@@ -175,6 +194,40 @@ export const ProfessionalExecutiveBrief: React.FC = () => {
               color: 'white', 
               marginBottom: '1.5rem' 
             }}>Deploy Executive Briefing Team</h2>
+            
+            {/* Error Display */}
+            {deploymentError && (
+              <div style={{
+                backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                border: '1px solid rgba(239, 68, 68, 0.3)',
+                borderRadius: '0.5rem',
+                padding: '1rem',
+                marginBottom: '1.5rem'
+              }}>
+                <div style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '0.5rem'
+                }}>
+                  <div style={{
+                    width: '1.25rem',
+                    height: '1.25rem',
+                    borderRadius: '50%',
+                    backgroundColor: 'rgba(239, 68, 68, 0.2)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center'
+                  }}>
+                    <span style={{ color: '#f87171', fontSize: '0.875rem' }}>!</span>
+                  </div>
+                  <div>
+                    <h3 style={{ color: '#f87171', fontSize: '1rem', fontWeight: '600', margin: 0 }}>Deployment Failed</h3>
+                    <p style={{ color: '#fca5a5', fontSize: '0.875rem', margin: '0.25rem 0 0' }}>{deploymentError}</p>
+                  </div>
+                </div>
+              </div>
+            )}
+            
             <TeamDeploymentForm 
               onSubmit={handleDeployTeam}
               isLoading={deployTeam.isPending}

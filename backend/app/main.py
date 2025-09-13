@@ -34,6 +34,7 @@ from app.core.logging import (
     RequestLoggingRoute,
 )
 from app.services.leader_election import leader_election
+from app.services.agent_factory import agent_factory
 
 # Configure logging before any other imports
 configure_logging()
@@ -82,6 +83,10 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
             on_leader_change=on_leader_change,
         )
         
+        # Start Agent Factory for processing task events
+        await agent_factory.start()
+        logger.info("application_agent_factory_started")
+        
         # Start WebSocket gateway NATS bridge
         # TODO: Temporarily disabled until NATS streams are properly configured
         # await websocket_gateway.start_nats_bridge()
@@ -103,6 +108,10 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
         logger.info("application_shutdown_starting")
         
         try:
+            # Stop Agent Factory
+            await agent_factory.stop()
+            logger.info("application_agent_factory_stopped")
+            
             # Stop WebSocket gateway
             # TODO: Temporarily disabled until NATS streams are properly configured
             # await websocket_gateway.stop_nats_bridge()

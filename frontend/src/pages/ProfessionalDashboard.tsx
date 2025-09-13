@@ -126,7 +126,8 @@ export const ProfessionalDashboard: React.FC = () => {
       <div style={{
         display: 'grid',
         gridTemplateColumns: 'repeat(auto-fit, minmax(400px, 1fr))',
-        gap: '1.5rem'
+        gap: '1.5rem',
+        alignItems: 'stretch'
       }}>
         {/* Deploy AI Team Card */}
         <div
@@ -134,13 +135,16 @@ export const ProfessionalDashboard: React.FC = () => {
             backgroundColor: '#0D1A2E',
             borderRadius: '0.5rem',
             padding: '2rem',
-            boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05)'
+            boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05)',
+            display: 'flex',
+            flexDirection: 'column'
           }}
         >
           <div style={{ 
             display: 'flex', 
             alignItems: 'flex-start', 
-            gap: '1rem' 
+            gap: '1rem',
+            marginBottom: '1.5rem'
           }}>
             <div style={{ 
               padding: '0.75rem', 
@@ -159,35 +163,37 @@ export const ProfessionalDashboard: React.FC = () => {
               <p style={{ 
                 color: '#8FA8CC', 
                 fontSize: '1.125rem', 
-                marginBottom: '1rem' 
+                margin: 0
               }}>
                 Create and deploy specialized AI teams for executive briefings and complex business analysis.
               </p>
-              <Link
-                to="/executive-brief"
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  padding: '0.5rem 1rem',
-                  borderRadius: '0.5rem',
-                  fontSize: '1.125rem',
-                  fontWeight: '500',
-                  textDecoration: 'none',
-                  backgroundColor: '#00BFFF',
-                  color: '#0D1A2E',
-                  transition: 'background-color 0.2s'
-                }}
-                onMouseOver={(e) => {
-                  e.currentTarget.style.backgroundColor = '#00A3FF';
-                }}
-                onMouseOut={(e) => {
-                  e.currentTarget.style.backgroundColor = '#00BFFF';
-                }}
-              >
-                Deploy Team
-                <RocketLaunchIcon style={{ width: '0.875rem', height: '0.875rem', marginLeft: '0.5rem' }} />
-              </Link>
             </div>
+          </div>
+          <div style={{ marginTop: 'auto' }}>
+            <Link
+              to="/executive-brief"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                padding: '0.5rem 1rem',
+                borderRadius: '0.5rem',
+                fontSize: '1.125rem',
+                fontWeight: '500',
+                textDecoration: 'none',
+                backgroundColor: '#00BFFF',
+                color: '#0D1A2E',
+                transition: 'background-color 0.2s'
+              }}
+              onMouseOver={(e) => {
+                e.currentTarget.style.backgroundColor = '#00A3FF';
+              }}
+              onMouseOut={(e) => {
+                e.currentTarget.style.backgroundColor = '#00BFFF';
+              }}
+            >
+              Deploy Team
+              <RocketLaunchIcon style={{ width: '0.875rem', height: '0.875rem', marginLeft: '0.5rem' }} />
+            </Link>
           </div>
         </div>
 
@@ -197,13 +203,16 @@ export const ProfessionalDashboard: React.FC = () => {
             backgroundColor: '#0D1A2E',
             borderRadius: '0.5rem',
             padding: '2rem',
-            boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05)'
+            boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05)',
+            display: 'flex',
+            flexDirection: 'column'
           }}
         >
           <div style={{ 
             display: 'flex', 
             alignItems: 'flex-start', 
-            gap: '1rem' 
+            gap: '1rem',
+            marginBottom: '1.5rem'
           }}>
             <div style={{ 
               padding: '0.75rem', 
@@ -222,35 +231,37 @@ export const ProfessionalDashboard: React.FC = () => {
               <p style={{ 
                 color: '#8FA8CC', 
                 fontSize: '1.125rem', 
-                marginBottom: '1rem' 
+                margin: 0
               }}>
                 Real-time monitoring of all platform components including database, AI models, and services.
               </p>
-              <Link
-                to="/health"
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  padding: '0.5rem 1rem',
-                  borderRadius: '0.5rem',
-                  fontSize: '1.125rem',
-                  fontWeight: '500',
-                  textDecoration: 'none',
-                  backgroundColor: '#22c55e',
-                  color: '#0D1A2E',
-                  transition: 'background-color 0.2s'
-                }}
-                onMouseOver={(e) => {
-                  e.currentTarget.style.backgroundColor = '#16a34a';
-                }}
-                onMouseOut={(e) => {
-                  e.currentTarget.style.backgroundColor = '#22c55e';
-                }}
-              >
-                View Health Status
-                <ChartBarIcon style={{ width: '0.875rem', height: '0.875rem', marginLeft: '0.5rem' }} />
-              </Link>
             </div>
+          </div>
+          <div style={{ marginTop: 'auto' }}>
+            <Link
+              to="/health"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                padding: '0.5rem 1rem',
+                borderRadius: '0.5rem',
+                fontSize: '1.125rem',
+                fontWeight: '500',
+                textDecoration: 'none',
+                backgroundColor: '#22c55e',
+                color: '#0D1A2E',
+                transition: 'background-color 0.2s'
+              }}
+              onMouseOver={(e) => {
+                e.currentTarget.style.backgroundColor = '#16a34a';
+              }}
+              onMouseOut={(e) => {
+                e.currentTarget.style.backgroundColor = '#22c55e';
+              }}
+            >
+              View Health Status
+              <ChartBarIcon style={{ width: '0.875rem', height: '0.875rem', marginLeft: '0.5rem' }} />
+            </Link>
           </div>
         </div>
       </div>

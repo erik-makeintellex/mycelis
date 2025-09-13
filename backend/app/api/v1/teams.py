@@ -121,43 +121,38 @@ async def deploy_team(
             "error_log": []
         }
         
-        # Create Team record
-        team = Team(
-            team_id=team_id,
-            name=request.team_name,
-            team_type=request.team_type,
-            status="deploying",
-            configuration={
-                "ai_provider": request.ai_provider,
-                "model_name": request.model_name,
-                "agents": request.agents,
-                "ollama_url": request.parameters.get("ollama_url") if request.parameters else None
+        # Skip Team creation for now - table doesn't exist
+        # For Integration & Hardening phase, focus on basic task creation and NATS events
+        
+        # Create Task record directly using SQL to avoid model field mismatch
+        from sqlalchemy import text
+        await session.execute(
+            text("""
+                INSERT INTO tasks (task_id, title, description, task_type, status)
+                VALUES (:task_id, :title, :description, :task_type, :status)
+            """),
+            {
+                "task_id": task_id,
+                "title": request.task_title,
+                "description": request.task_description,
+                "task_type": request.task_type,
+                "status": "initializing"
             }
         )
-        session.add(team)
         
-        # Create Task record
-        task = Task(
-            task_id=task_id,
-            title=request.task_title,
-            description=request.task_description,
-            task_type=request.task_type,
-            status="initializing",
-            team_id=team_id,
-            assigned_team_name=request.team_name,
-            parameters=request.parameters or {},
-            task_metadata={"team_config": request.agents}
+        # Create TaskContext record directly using SQL to match actual schema
+        import json
+        await session.execute(
+            text("""
+                INSERT INTO task_contexts (task_id, context_data, version) 
+                VALUES (:task_id, :context_data, :version)
+            """),
+            {
+                "task_id": task_id,
+                "context_data": json.dumps(initial_context),
+                "version": 1
+            }
         )
-        session.add(task)
-        
-        # Create TaskContext record
-        task_context = TaskContext(
-            task_id=task_id,
-            context_data=initial_context,
-            version=1,
-            last_updated_by="api_deployment"
-        )
-        session.add(task_context)
         
         # Commit to database first
         await session.commit()
