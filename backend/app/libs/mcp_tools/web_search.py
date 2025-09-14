@@ -10,12 +10,18 @@ from .base_tool import MCPBaseTool, MCPToolResult
 
 
 class WebSearchTool(MCPBaseTool):
-    """
-    MCP-compliant tool for web searching.
-    
-    This tool performs web searches and returns structured results,
-    following the MCP pattern of consuming tool_code turns and
-    producing tool_output turns.
+    """MCP-compliant tool for performing web searches.
+
+    This tool executes web search queries and returns structured results
+    in a format suitable for agent consumption. It follows the MCP pattern
+    of consuming tool_code turns and producing tool_output turns.
+
+    The tool currently generates MCP-compliant search requests that can be
+    processed by the agent runtime environment with actual web search capability.
+    Results include URLs, titles, and content snippets formatted for easy parsing.
+
+    Note: This tool creates properly formatted MCP turns for web search requests.
+    The actual web search execution is handled by the agent runtime environment.
     """
     
     def __init__(self):
@@ -25,14 +31,17 @@ class WebSearchTool(MCPBaseTool):
         )
     
     def execute(self, params: Dict[str, Any]) -> MCPToolResult:
-        """
-        Execute web search with MCP compliance.
-        
-        Args:
-            params: Dict containing 'query' key for search query
-            
-        Returns:
-            MCPToolResult: Success/failure result with search results
+        """Executes a web search with full MCP compliance.
+
+        This method validates the search query, formats it properly, and
+        returns structured search results that can be easily parsed by agents.
+        The results include metadata for tracking and auditing purposes.
+
+        :param params: Dictionary containing required 'query' key and optional 'max_results'
+        :type params: Dict[str, Any]
+        :return: Structured result containing search results and metadata
+        :rtype: MCPToolResult
+        :raises: Does not raise exceptions; errors are captured in MCPToolResult
         """
         try:
             # Validate required parameters
@@ -121,7 +130,14 @@ Found {len(search_results['results'])} result(s):
             )
     
     def get_schema(self) -> Dict[str, Any]:
-        """Get JSON schema for web_search parameters."""
+        """Returns the JSON schema for web_search parameters.
+
+        This schema defines the required and optional parameters for web search,
+        enabling proper validation and UI generation for agents.
+
+        :return: JSON Schema specification for web search parameters
+        :rtype: Dict[str, Any]
+        """
         return {
             "name": self.tool_name,
             "description": self.description,

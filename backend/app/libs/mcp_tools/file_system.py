@@ -10,12 +10,20 @@ from .base_tool import MCPBaseTool, MCPToolResult
 
 
 class WriteTextFileTool(MCPBaseTool):
-    """
-    MCP-compliant tool for writing text files.
-    
-    This tool writes or overwrites text files at specified paths,
-    following the MCP pattern of consuming tool_code turns and
-    producing tool_output turns.
+    """MCP-compliant tool for writing text files.
+
+    This tool writes or overwrites text files at specified paths within
+    allowed directories. It follows the MCP pattern of consuming tool_code
+    turns and producing tool_output turns, ensuring secure file operations
+    with comprehensive error handling.
+
+    Security features:
+    - Path validation against allowed directories
+    - Automatic parent directory creation
+    - Proper error handling and reporting
+
+    The tool is designed for agents to safely write configuration files,
+    generated content, and other text-based outputs.
     """
     
     def __init__(self):
@@ -32,14 +40,17 @@ class WriteTextFileTool(MCPBaseTool):
         ]
     
     def execute(self, params: Dict[str, Any]) -> MCPToolResult:
-        """
-        Execute file writing with MCP compliance.
-        
-        Args:
-            params: Dict containing 'path' and 'content' keys
-            
-        Returns:
-            MCPToolResult: Success/failure result with human-readable message
+        """Executes the file writing operation with full MCP compliance.
+
+        This method validates parameters, checks security constraints,
+        creates necessary directories, and writes the file content.
+        All operations are logged and errors are handled gracefully.
+
+        :param params: Dictionary containing required 'path' and 'content' keys
+        :type params: Dict[str, Any]
+        :return: Structured result with success status and human-readable message
+        :rtype: MCPToolResult
+        :raises: Does not raise exceptions; errors are captured in MCPToolResult
         """
         try:
             # Validate required parameters
@@ -111,7 +122,14 @@ class WriteTextFileTool(MCPBaseTool):
             )
     
     def get_schema(self) -> Dict[str, Any]:
-        """Get JSON schema for write_text_file parameters."""
+        """Returns the JSON schema for write_text_file parameters.
+
+        This schema defines the required parameters for the tool,
+        enabling proper validation and UI generation for agents.
+
+        :return: JSON Schema specification for tool parameters
+        :rtype: Dict[str, Any]
+        """
         return {
             "name": self.tool_name,
             "description": self.description,

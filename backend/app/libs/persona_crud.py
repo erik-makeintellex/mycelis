@@ -19,14 +19,40 @@ logger = get_logger(__name__)
 
 
 class PersonaCRUD:
-    """CRUD operations for agent personas."""
+    """Comprehensive CRUD operations for Agent Persona management.
+
+    This class provides all database operations needed to create, read, update,
+    and delete Agent Personas in the system. It handles data validation,
+    uniqueness constraints, and permission checks to ensure data integrity.
+
+    Key features:
+    - Name uniqueness validation
+    - Tool existence validation
+    - System persona protection (cannot be modified/deleted)
+    - Comprehensive logging for audit trails
+    - Safe error handling with descriptive messages
+
+    All methods are designed to be used within async database sessions
+    and follow proper transaction management patterns.
+    """
     
     @staticmethod
     async def get_by_id(
         session: AsyncSession,
         persona_id: uuid.UUID
     ) -> Optional[AgentPersona]:
-        """Get a single agent persona by ID."""
+        """Retrieves a single Agent Persona by its unique identifier.
+
+        This method performs a database lookup for the specified persona ID
+        and includes appropriate logging for audit trails.
+
+        :param session: Active async database session
+        :type session: AsyncSession
+        :param persona_id: Unique identifier of the persona to retrieve
+        :type persona_id: uuid.UUID
+        :return: The Agent Persona if found, None if not found
+        :rtype: Optional[AgentPersona]
+        """
         result = await session.execute(
             select(AgentPersona).where(AgentPersona.persona_id == persona_id)
         )
@@ -44,7 +70,18 @@ class PersonaCRUD:
         session: AsyncSession,
         name: str
     ) -> Optional[AgentPersona]:
-        """Get a persona by name."""
+        """Retrieves an Agent Persona by its name.
+
+        This method is primarily used for name uniqueness validation
+        during persona creation and updates.
+
+        :param session: Active async database session
+        :type session: AsyncSession
+        :param name: Name of the persona to find
+        :type name: str
+        :return: The Agent Persona if found, None if not found
+        :rtype: Optional[AgentPersona]
+        """
         result = await session.execute(
             select(AgentPersona).where(AgentPersona.name == name)
         )
@@ -56,7 +93,22 @@ class PersonaCRUD:
         request: CreateAgentPersonaRequest,
         created_by: Optional[str] = None
     ) -> AgentPersona:
-        """Create a new agent persona."""
+        """Creates a new Agent Persona in the database.
+
+        This method performs comprehensive validation including name uniqueness
+        and tool existence before creating the persona. It handles all database
+        operations within a proper transaction context.
+
+        :param session: Active async database session
+        :type session: AsyncSession
+        :param request: Validated request containing persona details
+        :type request: CreateAgentPersonaRequest
+        :param created_by: Optional identifier of the user creating the persona
+        :type created_by: Optional[str]
+        :return: The newly created Agent Persona
+        :rtype: AgentPersona
+        :raises ValueError: If name already exists or invalid tools specified
+        """
         # Check for name uniqueness
         existing = await PersonaCRUD.get_by_name(session, request.name)
         if existing:
@@ -99,7 +151,22 @@ class PersonaCRUD:
         persona_id: uuid.UUID,
         request: UpdateAgentPersonaRequest
     ) -> Optional[AgentPersona]:
-        """Update an existing agent persona."""
+        """Updates an existing Agent Persona with new data.
+
+        This method performs validation checks including system persona protection,
+        name uniqueness (if name is changed), and tool existence validation.
+        Only specified fields in the request are updated.
+
+        :param session: Active async database session
+        :type session: AsyncSession
+        :param persona_id: Unique identifier of the persona to update
+        :type persona_id: uuid.UUID
+        :param request: Update request containing new values (only set fields are updated)
+        :type request: UpdateAgentPersonaRequest
+        :return: The updated Agent Persona if found, None if not found
+        :rtype: Optional[AgentPersona]
+        :raises ValueError: If trying to modify system persona, name conflict, or invalid tools
+        """
         persona = await PersonaCRUD.get_by_id(session, persona_id)
         if not persona:
             return None
@@ -148,7 +215,19 @@ class PersonaCRUD:
         session: AsyncSession,
         persona_id: uuid.UUID
     ) -> bool:
-        """Delete an agent persona."""
+        """Deletes an Agent Persona from the database.
+
+        This method includes protection against deleting system personas
+        and handles the database transaction properly.
+
+        :param session: Active async database session
+        :type session: AsyncSession
+        :param persona_id: Unique identifier of the persona to delete
+        :type persona_id: uuid.UUID
+        :return: True if persona was found and deleted, False if not found
+        :rtype: bool
+        :raises ValueError: If attempting to delete a system persona
+        """
         persona = await PersonaCRUD.get_by_id(session, persona_id)
         if not persona:
             return False
@@ -169,7 +248,20 @@ class PersonaCRUD:
         session: AsyncSession,
         tool_ids: List[str]
     ) -> None:
-        """Validate that all tool IDs exist in the database."""
+        """Validates that all specified tool IDs exist in the database.
+
+        This internal method ensures data integrity by verifying that
+        all tools referenced by a persona actually exist before allowing
+        the persona creation or update to proceed.
+
+        :param session: Active async database session
+        :type session: AsyncSession
+        :param tool_ids: List of tool identifiers to validate
+        :type tool_ids: List[str]
+        :return: None if all tools exist
+        :rtype: None
+        :raises ValueError: If any tool IDs are not found in the database
+        """
         if not tool_ids:
             return
             

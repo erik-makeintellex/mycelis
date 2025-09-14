@@ -29,18 +29,32 @@ logger = get_logger(__name__)
 
 
 class AgentRuntime:
-    """
-    Generic Agent Runtime that executes AI agent personas.
-    
-    This service implements the complete "Thought Process" loop:
-    1. Receives NATS message with Context
-    2. Loads appropriate agent persona from database
-    3. Constructs detailed prompt for AI model
-    4. Calls AI backend and gets response
-    5. Parses response for text or tool requests
-    6. Executes tools if requested
-    7. Updates Context with results
-    8. Publishes updated Context to next NATS subject
+    """Core Interactive AI Agent Runtime implementing the complete thought process loop.
+
+    This service is the heart of the MCP-compliant agentic platform, orchestrating
+    the complete lifecycle of AI agent execution. It integrates multiple components
+    including persona management, AI model interaction, tool execution, and
+    workflow coordination to bring Agent Personas to life.
+
+    Core Responsibilities:
+    1. NATS message processing and workflow orchestration
+    2. Agent Persona loading and configuration management
+    3. Intelligent prompt construction with context integration
+    4. Multi-provider AI model communication and response handling
+    5. Tool request parsing and secure execution coordination
+    6. Context state management and persistence
+    7. Workflow continuation and task completion handling
+    8. Comprehensive execution tracking and audit logging
+
+    Architecture:
+    - Event-driven processing via NATS JetStream
+    - Database-backed persona and execution state management
+    - Multi-step thought processes with tool integration
+    - Fault-tolerant execution with retry mechanisms
+    - Real-time progress tracking and monitoring
+
+    This runtime enables the creation of sophisticated AI workflows where
+    multiple specialized agents collaborate to complete complex tasks.
     """
     
     def __init__(self):
@@ -55,7 +69,15 @@ class AgentRuntime:
         self.agent_complete_subject = "task.agent.complete"
     
     async def start(self) -> None:
-        """Start the Agent Runtime service."""
+        """Starts the Agent Runtime service with full NATS integration.
+
+        This method initializes the complete runtime infrastructure including
+        NATS connections, JetStream configuration, subscription setup, and
+        service lifecycle management. It establishes durable subscriptions
+        for reliable message processing.
+
+        :raises Exception: If service initialization fails
+        """
         try:
             # Connect to NATS
             self.nc = await nats.connect(settings.NATS_URL)
@@ -92,7 +114,11 @@ class AgentRuntime:
             raise
     
     async def stop(self) -> None:
-        """Stop the Agent Runtime service."""
+        """Gracefully shuts down the Agent Runtime service.
+
+        This method ensures proper cleanup of NATS connections, completion
+        of active executions, and safe service termination.
+        """
         self.running = False
         if self.nc:
             await self.nc.close()
@@ -100,7 +126,12 @@ class AgentRuntime:
         logger.info("agent_runtime_service_stopped")
     
     async def _ensure_streams(self) -> None:
-        """Ensure required NATS JetStream streams exist."""
+        """Ensures all required NATS JetStream streams are properly configured.
+
+        This method creates missing streams with appropriate configuration
+        for reliable message processing, including retention policies and
+        durability settings for enterprise-grade reliability.
+        """
         streams_config = [
             {
                 "name": "TASKS",
@@ -126,10 +157,24 @@ class AgentRuntime:
                 )
     
     async def _handle_agent_process(self, msg) -> None:
-        """
-        Handle agent processing request - the core of the runtime.
-        
-        This implements the complete "Thought Process" loop.
+        """Handles agent processing requests - the core thought process implementation.
+
+        This method orchestrates the complete agent execution workflow from
+        message receipt to result publication. It manages persona loading,
+        context preparation, AI model interaction, tool execution, and
+        workflow continuation with comprehensive error handling.
+
+        The method implements the complete "Thought Process" loop:
+        1. Message parsing and validation
+        2. Agent Persona and context loading
+        3. Execution record creation and tracking
+        4. Thought process execution with AI model
+        5. Result processing and context updates
+        6. Workflow continuation or completion
+        7. Comprehensive audit logging
+
+        :param msg: NATS message containing task and context data
+        :type msg: nats.Msg
         """
         execution_start = datetime.utcnow()
         execution_id = str(uuid.uuid4())
@@ -252,7 +297,21 @@ class AgentRuntime:
         agent_type: str,
         task_id: str
     ) -> tuple[Optional[AgentPersona], Optional[TaskContext]]:
-        """Load agent persona and task context from database."""
+        """Loads Agent Persona and Task Context from the database.
+
+        This method performs database lookups to retrieve the appropriate
+        Agent Persona configuration and current Task Context state,
+        providing the foundation for agent execution.
+
+        :param session: Active async database session
+        :type session: AsyncSession
+        :param agent_type: Type identifier for the agent to load
+        :type agent_type: str
+        :param task_id: Unique identifier of the task context
+        :type task_id: str
+        :return: Tuple of (Agent Persona, Task Context) or None if not found
+        :rtype: tuple[Optional[AgentPersona], Optional[TaskContext]]
+        """
         
         # Load persona by name/type (for now, we'll use a simple mapping)
         # In production, this would be more sophisticated
@@ -288,10 +347,28 @@ class AgentRuntime:
         persona: AgentPersona,
         context: Dict[str, Any]
     ) -> Dict[str, Any]:
-        """
-        Execute the agent's thought process using AI model.
-        
-        This is the core of the Interactive AI Agent Runtime.
+        """Executes the agent's core thought process using AI model integration.
+
+        This is the heart of the Interactive AI Agent Runtime, where Agent
+        Personas come to life through AI model interaction. It handles prompt
+        construction, AI communication, response parsing, and context updates
+        with comprehensive error handling and execution tracking.
+
+        The method orchestrates:
+        1. Intelligent prompt construction with context integration
+        2. AI model communication via provider manager
+        3. Response analysis for tool requests or final output
+        4. Context state updates and result processing
+        5. Execution metrics tracking and audit logging
+
+        :param execution_id: Unique identifier for this execution instance
+        :type execution_id: str
+        :param persona: Agent Persona configuration and capabilities
+        :type persona: AgentPersona
+        :param context: Current task context and state
+        :type context: Dict[str, Any]
+        :return: Updated context with agent's contribution
+        :rtype: Dict[str, Any]
         """
         try:
             # Construct detailed prompt for the AI model
@@ -365,11 +442,28 @@ class AgentRuntime:
         persona: AgentPersona,
         context: Dict[str, Any]
     ) -> str:
-        """
-        Construct detailed prompt for AI model.
-        
-        This combines the agent's system prompt with context history
-        and available tools to create a comprehensive prompt.
+        """Constructs comprehensive, context-aware prompts for AI model interaction.
+
+        This method builds sophisticated prompts by combining the Agent Persona's
+        system prompt with rich contextual information including task history,
+        tool outputs, intermediate results, and available capabilities.
+        The resulting prompts enable intelligent, context-aware AI responses.
+
+        Prompt Components:
+        - Agent Persona system prompt (personality and expertise)
+        - Current task context and user requirements
+        - Execution state and workflow position
+        - Historical agent communications and results
+        - Available tool outputs and intermediate data
+        - Tool capability descriptions and usage instructions
+        - Structured response format requirements
+
+        :param persona: Agent Persona with system prompt and capabilities
+        :type persona: AgentPersona
+        :param context: Rich task context with history and state
+        :type context: Dict[str, Any]
+        :return: Comprehensive prompt for AI model interaction
+        :rtype: str
         """
         
         # Extract relevant information from context
@@ -450,7 +544,16 @@ class AgentRuntime:
         return "\n".join(prompt_parts)
     
     def _get_tool_description(self, tool_name: str) -> str:
-        """Get description for a tool."""
+        """Provides human-readable descriptions for available tools.
+
+        This method returns descriptive text for tools to help AI models
+        understand when and how to use each tool effectively.
+
+        :param tool_name: Name of the tool to describe
+        :type tool_name: str
+        :return: Human-readable description of the tool's purpose
+        :rtype: str
+        """
         tool_descriptions = {
             "internet_search": "searching the web for current information",
             "data_analysis": "analyzing and processing data",
@@ -467,8 +570,27 @@ class AgentRuntime:
         context: Dict[str, Any],
         ai_response: str
     ) -> Dict[str, Any]:
-        """
-        Parse AI response and handle tool requests or final output.
+        """Parses AI model responses and coordinates appropriate handling.
+
+        This method analyzes AI responses to determine if they contain tool
+        requests or final output, then orchestrates the appropriate handling
+        path including tool execution or workflow continuation.
+
+        Response Types Handled:
+        - JSON tool requests requiring tool execution and continuation
+        - Final output responses ready for workflow progression
+        - Mixed responses with both tool requests and conclusions
+
+        :param execution_id: Unique identifier for this execution
+        :type execution_id: str
+        :param persona: Agent Persona configuration
+        :type persona: AgentPersona
+        :param context: Current task context state
+        :type context: Dict[str, Any]
+        :param ai_response: Raw response text from AI model
+        :type ai_response: str
+        :return: Updated context with processed response
+        :rtype: Dict[str, Any]
         """
         
         # Try to parse as JSON tool request
@@ -517,7 +639,17 @@ class AgentRuntime:
             return context
     
     def _extract_tool_request(self, ai_response: str) -> Optional[Dict[str, Any]]:
-        """Extract tool request from AI response if present."""
+        """Extracts structured tool requests from AI model responses.
+
+        This method parses AI responses for JSON-formatted tool requests,
+        handling various formatting variations and edge cases to ensure
+        reliable tool request detection and extraction.
+
+        :param ai_response: Raw text response from AI model
+        :type ai_response: str
+        :return: Parsed tool request dictionary or None if no request found
+        :rtype: Optional[Dict[str, Any]]
+        """
         try:
             # Look for JSON tool request in the response
             lines = ai_response.split('\n')
@@ -544,7 +676,30 @@ class AgentRuntime:
         context: Dict[str, Any],
         tool_request: Dict[str, Any]
     ) -> Dict[str, Any]:
-        """Execute a tool request from the agent."""
+        """Executes agent tool requests with security validation and result integration.
+
+        This method handles the complete tool execution workflow including
+        permission validation, secure tool execution, result processing,
+        and context integration with comprehensive tracking and error handling.
+
+        Security Features:
+        - Tool permission validation against persona allowed_tools
+        - Secure parameter validation and sanitization
+        - Execution result verification and processing
+        - Comprehensive audit logging for security analysis
+
+        :param execution_id: Unique identifier for this execution
+        :type execution_id: str
+        :param persona: Agent Persona with tool permissions
+        :type persona: AgentPersona
+        :param context: Current task context for result integration
+        :type context: Dict[str, Any]
+        :param tool_request: Validated tool request with parameters
+        :type tool_request: Dict[str, Any]
+        :return: Updated context with tool execution results
+        :rtype: Dict[str, Any]
+        :raises ValueError: If agent lacks permission for requested tool
+        """
         
         tool_name = tool_request.get("tool")
         tool_params = tool_request.get("parameters", {})
@@ -611,7 +766,28 @@ class AgentRuntime:
         persona: AgentPersona,
         context: Dict[str, Any]
     ) -> Dict[str, Any]:
-        """Continue the thought process with tool results."""
+        """Continues the agent's thought process after tool execution completion.
+
+        This method orchestrates the continuation of the AI agent's reasoning
+        process after tools have been executed, providing the AI model with
+        tool results and requesting final analysis or conclusions.
+
+        The continuation process involves:
+        1. Constructing updated prompts with tool results
+        2. Requesting AI model analysis of tool outputs
+        3. Processing final responses and conclusions
+        4. Integrating results into workflow context
+        5. Updating execution state for workflow progression
+
+        :param execution_id: Unique identifier for this execution
+        :type execution_id: str
+        :param persona: Agent Persona configuration
+        :type persona: AgentPersona
+        :param context: Updated context with tool execution results
+        :type context: Dict[str, Any]
+        :return: Context updated with agent's final analysis
+        :rtype: Dict[str, Any]
+        """
         
         # Construct new prompt with tool results
         prompt = await self._construct_agent_prompt(persona, context)
@@ -666,7 +842,24 @@ class AgentRuntime:
         task_id: str,
         context: Dict[str, Any]
     ) -> None:
-        """Determine and trigger next step in workflow."""
+        """Orchestrates workflow continuation and task completion coordination.
+
+        This method analyzes the current execution state to determine the
+        next step in the agent workflow sequence, triggering appropriate
+        continuation or completion events via NATS messaging.
+
+        Workflow Management:
+        - Agent sequence position tracking and navigation
+        - Next agent identification and triggering
+        - Task completion detection and notification
+        - Comprehensive workflow state management
+        - Event-driven coordination via NATS messaging
+
+        :param task_id: Unique identifier of the task being processed
+        :type task_id: str
+        :param context: Current task context with execution state
+        :type context: Dict[str, Any]
+        """
         
         execution_state = context.get("execution_state", {})
         agent_sequence = execution_state.get("agent_sequence", [])

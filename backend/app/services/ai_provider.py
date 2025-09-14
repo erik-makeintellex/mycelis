@@ -17,14 +17,30 @@ logger = get_logger(__name__)
 
 
 class AIProviderManager:
-    """
-    Manages connections and requests to various AI providers.
-    
-    Supports multiple providers with unified interface:
-    - Ollama (local models)
-    - OpenAI (GPT models)
-    - Anthropic (Claude models)
-    - LocalAI (local OpenAI-compatible API)
+    """Multi-provider AI model integration manager with unified interface.
+
+    This service provides a comprehensive, provider-agnostic interface for
+    interacting with various AI model providers. It handles authentication,
+    request formatting, response processing, and error handling across
+    different AI service architectures and APIs.
+
+    Supported Providers:
+    - Ollama: Local model inference with optimized performance
+    - OpenAI: GPT model family via official API
+    - Anthropic: Claude model family with advanced reasoning
+    - LocalAI: Self-hosted OpenAI-compatible inference
+
+    Key Features:
+    - Unified request/response interface across providers
+    - Automatic credential management and authentication
+    - Provider-specific optimization and parameter handling
+    - Comprehensive error handling and retry logic
+    - Model discovery and capability detection
+    - Connection testing and health monitoring
+    - Configurable timeout and performance tuning
+
+    This manager enables Agent Personas to seamlessly work with different
+    AI models while maintaining consistent behavior and reliability.
     """
     
     def __init__(self):
@@ -51,18 +67,27 @@ class AIProviderManager:
         parameters: Optional[Dict[str, Any]] = None,
         custom_urls: Optional[Dict[str, str]] = None
     ) -> str:
-        """
-        Generate AI response using specified provider and model.
-        
-        Args:
-            provider: AI provider (ollama, openai, anthropic, localai)
-            model: Model name
-            prompt: Input prompt
-            parameters: Model parameters (temperature, max_tokens, etc.)
-            custom_urls: Custom URLs for providers (e.g., {'ollama': 'http://custom:11434'})
-            
-        Returns:
-            Generated text response
+        """Generates AI responses using the specified provider and model.
+
+        This is the primary interface for AI model interaction, providing
+        a unified method for generating responses regardless of the underlying
+        AI provider. It handles provider-specific formatting, authentication,
+        and response processing automatically.
+
+        :param provider: AI provider identifier ('ollama', 'openai', 'anthropic', 'localai')
+        :type provider: str
+        :param model: Model name or identifier for the specific AI model
+        :type model: str
+        :param prompt: Input prompt text for AI processing
+        :type prompt: str
+        :param parameters: Model-specific parameters (temperature, max_tokens, etc.)
+        :type parameters: Optional[Dict[str, Any]]
+        :param custom_urls: Custom provider URLs for non-standard endpoints
+        :type custom_urls: Optional[Dict[str, str]]
+        :return: Generated text response from the AI model
+        :rtype: str
+        :raises ValueError: If provider is unsupported or configuration is invalid
+        :raises Exception: For provider-specific errors or network issues
         """
         
         parameters = parameters or {}
@@ -294,7 +319,17 @@ class AIProviderManager:
             raise
     
     async def test_provider_connection(self, provider: str) -> bool:
-        """Test connection to AI provider."""
+        """Tests connectivity and functionality of an AI provider.
+
+        This method performs a basic functionality test to verify that
+        the specified provider is available and responding correctly.
+        It uses simple test prompts to validate end-to-end functionality.
+
+        :param provider: AI provider identifier to test
+        :type provider: str
+        :return: True if provider is available and functional, False otherwise
+        :rtype: bool
+        """
         
         try:
             test_prompt = "Hello, please respond with 'OK' to confirm you are working."
@@ -327,7 +362,16 @@ class AIProviderManager:
             return False
     
     async def get_available_models(self, provider: str) -> list[str]:
-        """Get list of available models for a provider."""
+        """Retrieves the list of available models for a specific provider.
+
+        This method queries the provider's API to get current model availability,
+        enabling dynamic model selection and capability discovery.
+
+        :param provider: AI provider identifier
+        :type provider: str
+        :return: List of available model names/identifiers
+        :rtype: list[str]
+        """
         
         try:
             if provider == "ollama":

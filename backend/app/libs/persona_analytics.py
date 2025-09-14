@@ -20,7 +20,22 @@ logger = get_logger(__name__)
 
 
 class PersonaAnalytics:
-    """Analytics operations for agent personas."""
+    """Comprehensive analytics operations for Agent Persona performance tracking.
+
+    This class provides advanced analytics capabilities for monitoring and analyzing
+    Agent Persona performance, usage patterns, and execution history. It enables
+    data-driven insights into agent effectiveness and system optimization.
+
+    Key features:
+    - Execution history with flexible filtering
+    - Performance metrics and success rates
+    - Tool usage analysis and optimization insights
+    - Usage pattern detection for resource planning
+    - Real-time status checking for active personas
+
+    All analytics operations are designed for high-volume data processing
+    with efficient database queries and memory-conscious data structures.
+    """
     
     @staticmethod
     async def get_execution_history(
@@ -32,7 +47,29 @@ class PersonaAnalytics:
         date_from: Optional[date] = None,
         date_to: Optional[date] = None
     ) -> Tuple[List[AgentExecution], int]:
-        """Get execution history for a persona."""
+        """Retrieves paginated execution history for a specific Agent Persona.
+
+        This method provides comprehensive filtering capabilities for analyzing
+        persona execution patterns over time, with support for status filtering
+        and date range queries.
+
+        :param session: Active async database session
+        :type session: AsyncSession
+        :param persona_id: Unique identifier of the persona to analyze
+        :type persona_id: uuid.UUID
+        :param limit: Maximum number of executions to return (default 20)
+        :type limit: int
+        :param offset: Number of records to skip for pagination (default 0)
+        :type offset: int
+        :param status: Optional execution status filter (e.g., 'completed', 'failed')
+        :type status: Optional[str]
+        :param date_from: Optional start date for filtering executions
+        :type date_from: Optional[date]
+        :param date_to: Optional end date for filtering executions
+        :type date_to: Optional[date]
+        :return: Tuple of (execution list, total count) for pagination
+        :rtype: Tuple[List[AgentExecution], int]
+        """
         # Build query
         query = select(AgentExecution).where(AgentExecution.persona_id == persona_id)
         count_query = select(func.count(AgentExecution.execution_id)).where(
@@ -68,7 +105,23 @@ class PersonaAnalytics:
         date_from: Optional[date] = None,
         date_to: Optional[date] = None
     ) -> PersonaPerformanceSummary:
-        """Get performance summary for a persona."""
+        """Generates comprehensive performance metrics for an Agent Persona.
+
+        This method calculates key performance indicators including success rates,
+        average processing times, token usage statistics, and tool usage patterns.
+        The data is used for performance optimization and capacity planning.
+
+        :param session: Active async database session
+        :type session: AsyncSession
+        :param persona_id: Unique identifier of the persona to analyze
+        :type persona_id: uuid.UUID
+        :param date_from: Optional start date for performance analysis period
+        :type date_from: Optional[date]
+        :param date_to: Optional end date for performance analysis period
+        :type date_to: Optional[date]
+        :return: Comprehensive performance summary with metrics and insights
+        :rtype: PersonaPerformanceSummary
+        """
         # Base query for executions in date range
         base_query = select(AgentExecution).where(AgentExecution.persona_id == persona_id)
         
@@ -128,7 +181,19 @@ class PersonaAnalytics:
         session: AsyncSession,
         persona_id: uuid.UUID
     ) -> bool:
-        """Check if persona is currently in use (has running executions)."""
+        """Checks if an Agent Persona is currently executing tasks.
+
+        This method is essential for safe persona management, preventing
+        modification or deletion of personas that are actively processing
+        tasks or waiting in execution queues.
+
+        :param session: Active async database session
+        :type session: AsyncSession
+        :param persona_id: Unique identifier of the persona to check
+        :type persona_id: uuid.UUID
+        :return: True if persona has pending or running executions, False otherwise
+        :rtype: bool
+        """
         result = await session.execute(
             select(func.count(AgentExecution.execution_id)).where(
                 and_(
@@ -145,7 +210,21 @@ class PersonaAnalytics:
         date_from: Optional[date],
         date_to: Optional[date]
     ) -> List:
-        """Build filter conditions for execution queries."""
+        """Constructs database filter conditions for execution queries.
+
+        This internal method builds SQLAlchemy filter expressions based on
+        the provided criteria, ensuring consistent filtering logic across
+        all analytics operations.
+
+        :param status: Optional execution status to filter by
+        :type status: Optional[str]
+        :param date_from: Optional start date for time-based filtering
+        :type date_from: Optional[date]
+        :param date_to: Optional end date for time-based filtering
+        :type date_to: Optional[date]
+        :return: List of SQLAlchemy filter conditions
+        :rtype: List
+        """
         filters = []
         
         if status:
@@ -163,7 +242,17 @@ class PersonaAnalytics:
     
     @staticmethod
     def _analyze_tool_usage(executions: List[AgentExecution]) -> List[Dict[str, Any]]:
-        """Analyze tool usage from executions."""
+        """Analyzes tool usage patterns from execution history.
+
+        This method processes execution records to identify the most frequently
+        used tools, providing insights for tool optimization and capacity planning.
+        Results are sorted by usage frequency for easy identification of patterns.
+
+        :param executions: List of agent executions to analyze
+        :type executions: List[AgentExecution]
+        :return: List of tool usage statistics, sorted by frequency (top 10)
+        :rtype: List[Dict[str, Any]]
+        """
         tool_counts = {}
         
         for execution in executions:
