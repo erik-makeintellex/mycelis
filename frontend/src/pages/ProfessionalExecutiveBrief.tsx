@@ -1,7 +1,24 @@
 /**
- * MYCELIS Platform - Professional Executive Brief Page
- * Implements Blueprint v1.0 specifications exactly
- * 4-tab interface: Deploy, Active Teams, Running Tasks, Results
+ * Professional Executive Brief page for team deployment and workflow management.
+ *
+ * Provides the primary interface for deploying AI agent teams and monitoring
+ * workflow execution. Implements a comprehensive 4-tab interface for team
+ * deployment, active team monitoring, task tracking, and results viewing,
+ * supporting the complete agent orchestration lifecycle.
+ *
+ * Key Features:
+ * - Team deployment interface with persona selection and configuration
+ * - Active teams monitoring with real-time status updates
+ * - Running tasks dashboard with progress tracking and detailed views
+ * - Results visualization with MCP context viewer integration
+ * - Live navigation to MCP Context Viewer for real-time workflow monitoring
+ * - Professional layout with MakeIntellex design system compliance
+ *
+ * The page serves as the primary entry point for executive-level workflow
+ * management, providing comprehensive oversight of agent operations and
+ * supporting the Four Pillars architecture through integrated orchestration.
+ *
+ * @returns {JSX.Element} Professional executive brief interface with 4-tab layout
  */
 
 import React, { useState } from 'react';

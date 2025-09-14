@@ -1,6 +1,24 @@
 /**
- * MCP Context Viewer Page - User-Friendly AI Agent Conversation View
- * Shows how AI agents work together step-by-step to complete tasks
+ * MCP Context Viewer for real-time visualization of agent workflow execution.
+ *
+ * Provides a comprehensive interface for monitoring MCP (Model Context Protocol)
+ * document turns as agents execute workflows in real-time. Supports live
+ * WebSocket connections for streaming updates and includes both demo and
+ * live mode capabilities for development and production use.
+ *
+ * Key Features:
+ * - Real-time MCP document turn visualization with WebSocket streaming
+ * - Support for demo mode with mock data and live mode with actual tasks
+ * - Turn-by-turn timeline showing agent reasoning, tool usage, and outputs
+ * - Auto-scrolling and manual navigation through conversation history
+ * - Status indicators for task progress and connection state
+ * - Integration with task management API for live workflow monitoring
+ *
+ * The viewer implements Pillar I (MCP) of the Four Pillars architecture by
+ * providing transparent visualization of agent thought processes and actions,
+ * enabling human-in-the-loop oversight and debugging capabilities.
+ *
+ * @returns {JSX.Element} Interactive MCP context viewing interface
  */
 
 import React, { useState, useRef, useEffect, useCallback } from 'react';

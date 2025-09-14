@@ -1,6 +1,22 @@
 /**
- * MYCELIS Platform API Types
- * Generated from OpenAPI specification
+ * Comprehensive type definitions for Mycelis platform API interfaces.
+ *
+ * Provides TypeScript type definitions for all API requests, responses,
+ * and data structures used throughout the platform. These types ensure
+ * type safety across the frontend application and provide clear contracts
+ * for API communication with the backend services.
+ *
+ * Key Features:
+ * - Complete coverage of health monitoring, team management, and task operations
+ * - Type-safe request and response structures for all API endpoints
+ * - Support for pagination, filtering, and sorting parameters
+ * - Error handling types for consistent error management
+ * - Status enums and union types for controlled state values
+ * - Metadata and configuration types for flexible agent orchestration
+ *
+ * These types align with the backend API schemas and support the Four Pillars
+ * architecture by providing clear interfaces for MCP document handling,
+ * agent persona management, tool definitions, and workflow orchestration.
  */
 
 // Health Types

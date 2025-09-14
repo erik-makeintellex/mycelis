@@ -1,6 +1,19 @@
 /**
- * MYCELIS Platform - System Health Monitor
- * Displays real-time health status of all platform components
+ * Professional Health Monitor page for comprehensive system status monitoring.
+ *
+ * Provides real-time monitoring of all platform components including database,
+ * Redis, NATS, AI models, and other critical services. Features detailed health
+ * metrics, response times, and status indicators for operational oversight.
+ *
+ * Key Features:
+ * - Real-time health status monitoring with automatic refresh
+ * - Component-specific health details and response time metrics
+ * - Visual status indicators and alert notifications
+ * - AI models availability and configuration monitoring
+ * - Professional layout with MakeIntellex design system compliance
+ * - Integration with health API services for live data
+ *
+ * @returns {JSX.Element} Professional health monitoring dashboard
  */
 
 import React, { useState } from 'react';
@@ -17,11 +30,6 @@ interface ComponentStatus {
 
 interface HealthData {
   status: string;
-  timestamp: number;
-  service: string;
-  version: string;
-  environment: string;
-  uptime_seconds: number;
   components: ComponentStatus[];
   summary: {
     healthy: number;
@@ -29,6 +37,7 @@ interface HealthData {
     unhealthy: number;
     unavailable: number;
   };
+  timestamp: number;
 }
 
 export const ProfessionalHealthMonitor: React.FC = () => {
@@ -39,25 +48,15 @@ export const ProfessionalHealthMonitor: React.FC = () => {
   const fetchHealthData = async () => {
     setIsLoading(true);
     setError(null);
-    
+
     try {
-      const [healthResponse, teamsResponse] = await Promise.all([
-        fetch('http://localhost:9000/api/v1/readyz'),
-        fetch('http://localhost:9000/api/v1/teams').catch(() => null)
-      ]);
-      
+      const healthResponse = await fetch('http://localhost:9000/api/v1/health/components');
+
       if (!healthResponse.ok) {
         throw new Error(`HTTP ${healthResponse.status}: ${healthResponse.statusText}`);
       }
-      
+
       const healthData = await healthResponse.json();
-      
-      // Add team connectivity info if available
-      if (teamsResponse && teamsResponse.ok) {
-        const teamsData = await teamsResponse.json();
-        healthData.teams = teamsData.teams || [];
-      }
-      
       setHealthData(healthData);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to fetch health data');
@@ -184,29 +183,29 @@ export const ProfessionalHealthMonitor: React.FC = () => {
       {healthData && healthData.components && (
         <>
           {/* System Overview */}
-          <div style={{ 
+          <div style={{
             marginBottom: '2rem',
             padding: '1.5rem',
             backgroundColor: '#0D1A2E',
             borderRadius: '0.75rem',
             border: '1px solid #2D4A6B'
           }}>
-            <h2 style={{ 
-              fontSize: '1.75rem', 
-              fontWeight: '600', 
-              color: 'white', 
-              marginBottom: '1rem' 
+            <h2 style={{
+              fontSize: '1.75rem',
+              fontWeight: '600',
+              color: 'white',
+              marginBottom: '1rem'
             }}>System Overview</h2>
-            
-            <div style={{ 
-              display: 'grid', 
-              gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', 
-              gap: '1rem' 
+
+            <div style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
+              gap: '1rem'
             }}>
               <div style={{ textAlign: 'center' }}>
-                <div style={{ 
-                  fontSize: '2rem', 
-                  fontWeight: 'bold', 
+                <div style={{
+                  fontSize: '2rem',
+                  fontWeight: 'bold',
                   color: healthData.status === 'healthy' ? '#22c55e' : '#ef4444',
                   marginBottom: '0.5rem'
                 }}>
@@ -214,11 +213,11 @@ export const ProfessionalHealthMonitor: React.FC = () => {
                 </div>
                 <div style={{ fontSize: '0.875rem', color: '#8FA8CC' }}>Overall Status</div>
               </div>
-              
+
               <div style={{ textAlign: 'center' }}>
-                <div style={{ 
-                  fontSize: '2rem', 
-                  fontWeight: 'bold', 
+                <div style={{
+                  fontSize: '2rem',
+                  fontWeight: 'bold',
                   color: '#00BFFF',
                   marginBottom: '0.5rem'
                 }}>
@@ -226,29 +225,29 @@ export const ProfessionalHealthMonitor: React.FC = () => {
                 </div>
                 <div style={{ fontSize: '0.875rem', color: '#8FA8CC' }}>Healthy Components</div>
               </div>
-              
+
               <div style={{ textAlign: 'center' }}>
-                <div style={{ 
-                  fontSize: '2rem', 
-                  fontWeight: 'bold', 
-                  color: '#00BFFF',
+                <div style={{
+                  fontSize: '2rem',
+                  fontWeight: 'bold',
+                  color: '#ef4444',
                   marginBottom: '0.5rem'
                 }}>
-                  {Math.floor(healthData.uptime_seconds / 3600)}h
+                  {healthData.summary.unhealthy}
                 </div>
-                <div style={{ fontSize: '0.875rem', color: '#8FA8CC' }}>Uptime</div>
+                <div style={{ fontSize: '0.875rem', color: '#8FA8CC' }}>Unhealthy Components</div>
               </div>
-              
+
               <div style={{ textAlign: 'center' }}>
-                <div style={{ 
-                  fontSize: '2rem', 
-                  fontWeight: 'bold', 
+                <div style={{
+                  fontSize: '2rem',
+                  fontWeight: 'bold',
                   color: '#00BFFF',
                   marginBottom: '0.5rem'
                 }}>
-                  {healthData.environment.toUpperCase()}
+                  {healthData.components.length}
                 </div>
-                <div style={{ fontSize: '0.875rem', color: '#8FA8CC' }}>Environment</div>
+                <div style={{ fontSize: '0.875rem', color: '#8FA8CC' }}>Total Components</div>
               </div>
             </div>
           </div>
@@ -265,85 +264,6 @@ export const ProfessionalHealthMonitor: React.FC = () => {
             ))}
           </div>
 
-          {/* AI Teams Connectivity Section */}
-          {(healthData as any).teams && (
-            <div style={{ 
-              marginBottom: '2rem',
-              padding: '1.5rem',
-              backgroundColor: '#0D1A2E',
-              borderRadius: '0.75rem',
-              border: '1px solid #2D4A6B'
-            }}>
-              <h2 style={{ 
-                fontSize: '1.75rem', 
-                fontWeight: '600', 
-                color: 'white', 
-                marginBottom: '1rem' 
-              }}>AI Teams & Agent Connectivity</h2>
-              
-              <div style={{ 
-                display: 'grid', 
-                gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', 
-                gap: '1rem' 
-              }}>
-                {(healthData as any).teams.map((team: any) => (
-                  <div key={team.team_id} style={{
-                    backgroundColor: '#1A2B47',
-                    border: '1px solid #2D4A6B',
-                    borderRadius: '0.5rem',
-                    padding: '1rem'
-                  }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem' }}>
-                      <h3 style={{ fontSize: '1.125rem', fontWeight: '600', color: 'white', margin: 0 }}>
-                        {team.name}
-                      </h3>
-                      <span style={{
-                        padding: '0.25rem 0.75rem',
-                        borderRadius: '9999px',
-                        fontSize: '0.875rem',
-                        fontWeight: '500',
-                        backgroundColor: team.status === 'ready' ? '#dcfce7' : team.status === 'working' ? '#fef3c7' : '#fee2e2',
-                        color: team.status === 'ready' ? '#166534' : team.status === 'working' ? '#92400e' : '#dc2626'
-                      }}>
-                        {team.status.charAt(0).toUpperCase() + team.status.slice(1)}
-                      </span>
-                    </div>
-                    
-                    <div style={{ fontSize: '0.875rem', color: '#8FA8CC', marginBottom: '0.5rem' }}>
-                      <div>Type: <span style={{ color: '#00BFFF' }}>{team.team_type.replace('_', ' ')}</span></div>
-                      <div>Agents: <span style={{ color: '#00BFFF' }}>{team.agents_count}</span></div>
-                      <div>Provider: <span style={{ color: '#00BFFF' }}>{team.configuration?.ai_provider || 'N/A'}</span></div>
-                      <div>Model: <span style={{ color: '#00BFFF' }}>{team.configuration?.model || 'N/A'}</span></div>
-                    </div>
-                    
-                    {team.current_task && (
-                      <div style={{ 
-                        fontSize: '0.75rem', 
-                        color: '#a78bfa', 
-                        backgroundColor: '#1e1b4b',
-                        padding: '0.5rem',
-                        borderRadius: '0.25rem',
-                        marginTop: '0.5rem'
-                      }}>
-                        Current Task: {team.current_task}
-                      </div>
-                    )}
-                  </div>
-                ))}
-              </div>
-              
-              {(!((healthData as any).teams) || (healthData as any).teams.length === 0) && (
-                <div style={{ 
-                  textAlign: 'center', 
-                  color: '#8FA8CC', 
-                  fontSize: '1rem',
-                  padding: '2rem'
-                }}>
-                  No AI teams currently deployed. Deploy teams from the Executive Brief page.
-                </div>
-              )}
-            </div>
-          )}
         </>
       )}
 

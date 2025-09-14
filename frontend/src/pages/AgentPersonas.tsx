@@ -1,6 +1,23 @@
 /**
- * MYCELIS Platform - Agent Personas Management Page
- * User-friendly page for viewing and managing AI Agent Personas
+ * Agent Personas management page for configuring and managing AI agent personalities.
+ *
+ * Provides a comprehensive interface for creating, editing, and managing agent
+ * personas that define AI agent behavior, capabilities, and configuration. Supports
+ * the Four Pillars architecture by enabling dynamic agent orchestration through
+ * centralized persona management.
+ *
+ * Key Features:
+ * - Complete CRUD operations for agent persona lifecycle management
+ * - Real-time API integration with error handling and connection status monitoring
+ * - Form-based persona creation and editing with validation
+ * - Performance metrics display and persona usage analytics
+ * - Tool assignment and configuration for specialized agent capabilities
+ * - Category-based organization and filtering of personas
+ *
+ * The page integrates with the agentPersonasApi service to provide reliable
+ * persona management supporting agent factory orchestration and workflow execution.
+ *
+ * @returns {JSX.Element} Complete agent personas management interface
  */
 
 import React, { useState, useEffect, ErrorInfo } from 'react';

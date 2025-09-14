@@ -1,6 +1,22 @@
 /**
- * Mock MCP Document data for development and testing
- * Based on backend TaskContext model structure
+ * Mock MCP document data for development, testing, and demonstration purposes.
+ *
+ * Provides realistic sample data that follows the MCP (Model Context Protocol)
+ * document structure used by the backend TaskContext model. Enables frontend
+ * development and testing without requiring live backend connections while
+ * maintaining data structure compatibility.
+ *
+ * Key Features:
+ * - Complete MCP turn sequence examples showing agent workflows
+ * - Realistic agent conversation patterns with tool usage demonstrations
+ * - Support for all turn types: user, assistant, tool_code, tool_output
+ * - Executive briefing workflow examples with web research and summarization
+ * - Proper metadata and timestamp structures matching backend schemas
+ * - Development-friendly data for UI component testing and validation
+ *
+ * The mock data supports the Four Pillars architecture by providing examples
+ * of proper MCP document structure, agent interactions, and tool execution
+ * patterns that match the backend implementation requirements.
  */
 
 export interface McpTurn {

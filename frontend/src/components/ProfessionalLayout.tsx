@@ -1,7 +1,25 @@
 /**
- * MYCELIS Platform - Professional Two-Column Layout
- * Implements the UI/UX Blueprint v1.0 specifications
- * Fixed sidebar (280px) + Main content area
+ * Professional layout component implementing the Mycelis platform UI structure.
+ *
+ * Provides the primary two-column layout structure with a fixed sidebar
+ * and main content area. Implements the MakeIntellex design system
+ * specifications with consistent spacing, navigation, and visual hierarchy
+ * throughout the application.
+ *
+ * Key Features:
+ * - Fixed 280px sidebar for consistent navigation and status monitoring
+ * - Responsive main content area with proper overflow handling
+ * - MakeIntellex design system compliance with navy gradient theme
+ * - Integrated sidebar with system status and navigation components
+ * - Optimized layout for professional dashboard and workflow interfaces
+ *
+ * The layout serves as the foundation for all platform pages, providing
+ * consistent user experience and supporting the professional appearance
+ * required for executive-level agent workflow management.
+ *
+ * @param {Object} props - Component props
+ * @param {React.ReactNode} props.children - Page content to render in main area
+ * @returns {JSX.Element} Professional two-column layout with sidebar and content
  */
 
 import React from 'react';

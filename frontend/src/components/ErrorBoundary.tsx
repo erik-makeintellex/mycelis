@@ -1,5 +1,26 @@
 /**
- * Error Boundary Component - Catches React component errors
+ * Error boundary component for graceful error handling and user feedback.
+ *
+ * Provides a React error boundary that catches JavaScript errors anywhere
+ * in the component tree, logs them, and displays a fallback UI instead of
+ * crashing the entire application. Essential for maintaining platform
+ * stability and providing user-friendly error experiences.
+ *
+ * Key Features:
+ * - Catches and handles React component errors gracefully
+ * - Displays user-friendly error messages with troubleshooting suggestions
+ * - Logs error details for debugging and monitoring
+ * - Provides recovery options and reset functionality
+ * - Maintains MakeIntellex design system styling for error states
+ * - Prevents application crashes from propagating to parent components
+ *
+ * The error boundary wraps the entire application to ensure reliable
+ * operation and professional error handling supporting the platform's
+ * enterprise-grade stability requirements.
+ *
+ * @param {Object} props - Component props
+ * @param {React.ReactNode} props.children - Child components to monitor for errors
+ * @returns {JSX.Element} Error boundary wrapper with fallback error UI
  */
 
 import React from 'react';

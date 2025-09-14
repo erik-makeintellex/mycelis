@@ -1,6 +1,22 @@
 /**
- * MYCELIS Platform - Agent Personas API Client
- * Type-safe service layer for agent persona management
+ * Agent Personas API client for managing AI agent configurations and performance.
+ *
+ * Provides comprehensive CRUD operations for agent personas, tool definitions,
+ * and performance metrics. Supports the Four Pillars architecture by enabling
+ * dynamic agent configuration and orchestration through a centralized persona
+ * management system.
+ *
+ * Key Features:
+ * - Full CRUD operations for agent persona lifecycle management
+ * - Performance metrics tracking and analysis for persona optimization
+ * - Tool definition management and availability checking
+ * - Advanced filtering, searching, and pagination support
+ * - Type-safe interfaces matching backend agent persona schemas
+ * - Request correlation and error handling for debugging
+ *
+ * Agent personas define the behavior, capabilities, and configuration of AI
+ * agents, including system prompts, allowed tools, AI model preferences,
+ * and metadata for specialized workflow execution.
  */
 
 import axios from 'axios';

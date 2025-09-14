@@ -1,6 +1,22 @@
 /**
- * WebSocket Service for Real-time MCP Context Updates
- * Handles live streaming of MCP Document turns from backend
+ * WebSocket service for real-time MCP context updates and task monitoring.
+ *
+ * Provides a robust WebSocket client for streaming MCP (Model Context Protocol)
+ * document turns and task status updates from the backend. Includes automatic
+ * reconnection with exponential backoff, message type handling, and React
+ * integration hooks for seamless UI updates.
+ *
+ * Key Features:
+ * - Real-time streaming of MCP document turns and context updates
+ * - Automatic reconnection with configurable retry limits and exponential backoff
+ * - Type-safe message handling for different WebSocket event types
+ * - React hook integration for component lifecycle management
+ * - Connection state management and error handling
+ * - Support for task status monitoring and live workflow visualization
+ *
+ * The WebSocket service enables the MCP Context Viewer to display live
+ * turn-by-turn progress as agents execute workflows, supporting the
+ * Four Pillars architecture's real-time monitoring requirements.
  */
 
 import React from 'react';
@@ -22,6 +38,30 @@ export interface McpWebSocketOptions {
   onConnectionChange?: (connected: boolean) => void;
 }
 
+/**
+ * WebSocket client for real-time MCP document streaming and task monitoring.
+ *
+ * Manages WebSocket connections to the backend with automatic reconnection,
+ * message handling, and event distribution. Provides reliable real-time
+ * communication for live workflow monitoring and MCP context updates.
+ *
+ * Key Features:
+ * - Automatic reconnection with exponential backoff strategy
+ * - Type-safe message parsing and event handling
+ * - Connection state tracking and error reporting
+ * - Graceful cleanup and intentional disconnection support
+ * - Support for multiple message types (turn_added, context_updated, etc.)
+ *
+ * @example
+ * ```typescript
+ * const client = new McpWebSocketClient({
+ *   taskId: 'task-123',
+ *   onTurnAdded: (turn) => console.log('New turn:', turn),
+ *   onConnectionChange: (connected) => setConnected(connected)
+ * });
+ * client.connect();
+ * ```
+ */
 export class McpWebSocketClient {
   private ws: WebSocket | null = null;
   private options: McpWebSocketOptions;
