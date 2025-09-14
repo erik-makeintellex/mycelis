@@ -1,12 +1,28 @@
 /**
- * React Query hooks for MYCELIS Platform API
- * Provides type-safe, cached, and reactive API interactions
+ * React Query hooks for Mycelis platform API with caching and state management.
+ *
+ * Provides a comprehensive set of React hooks that integrate the platform API
+ * services with React Query for efficient data fetching, caching, and
+ * synchronization. Includes optimistic updates, automatic refetching,
+ * and intelligent cache invalidation strategies.
+ *
+ * Key Features:
+ * - Type-safe hooks for all health, teams, and tasks API endpoints
+ * - Intelligent caching strategies with configurable stale times and refetch intervals
+ * - Optimistic updates for mutations to improve user experience
+ * - Automatic cache invalidation and data synchronization
+ * - Error handling and loading states built into each hook
+ * - Support for polling and real-time data updates
+ *
+ * The hooks are organized by service domain (health, teams, tasks) and include
+ * both query hooks for data fetching and mutation hooks for data modification.
+ * This enables reactive UI updates and efficient state management across the
+ * application supporting the Four Pillars architecture requirements.
  */
 
-import React from 'react';
-import { 
-  useQuery, 
-  useMutation, 
+import {
+  useQuery,
+  useMutation,
   useQueryClient, 
   UseQueryOptions, 
   UseMutationOptions 
@@ -106,27 +122,13 @@ export const useAIModelsHealth = (
 };
 
 /**
- * System Status Hook - Combines health data for overall system status
+ * System Status Hook - Simplified to use readiness endpoint
  */
 export const useSystemStatus = () => {
-  const { data: liveness, isLoading: livenessLoading, isError: livenessError } = useHealthLiveness();
-  const { data: readiness, isLoading: readinessLoading, isError: readinessError } = useHealthReadiness();
-  const { data: aiModels, isLoading: aiModelsLoading } = useAIModelsHealth();
+  const { data: readiness, isLoading, isError } = useHealthReadiness();
 
-  const isLoading = livenessLoading || readinessLoading || aiModelsLoading;
-  const isError = livenessError || readinessError;
-
-  // Extract components from readiness response and add AI models data
-  const components = React.useMemo(() => {
-    const baseComponents = readiness?.components || [];
-    if (aiModels) {
-      return [...baseComponents, aiModels];
-    }
-    return baseComponents;
-  }, [readiness?.components, aiModels]);
-
-  const isHealthy = liveness?.status === 'healthy' && 
-                   readiness?.status === 'healthy' && 
+  const components = readiness?.components || [];
+  const isHealthy = readiness?.status === 'healthy' &&
                    components.every((c: any) => c.status === 'healthy');
 
   return {
@@ -134,9 +136,7 @@ export const useSystemStatus = () => {
     isError,
     isHealthy,
     components,
-    liveness,
-    readiness,
-    aiModels
+    readiness
   };
 };
 

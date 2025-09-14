@@ -359,27 +359,73 @@ export const AgentValidation: React.FC = () => {
           </div>
         </div>
 
-        {/* Main Content Layout */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          
+        {/* Main Content Layout with CSS Grid */}
+        <div className="validation-grid-layout">
+
           {/* Left Panel - Test Results Table */}
-          <div className="card">
-            <div className="flex items-center gap-2 mb-4">
+          <div
+            className="card"
+            style={{ gridArea: 'test-results' }}
+          >
+            <div style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '0.5rem',
+              marginBottom: '1.5rem',
+              paddingBottom: '1rem',
+              borderBottom: '1px solid #2D4A6B'
+            }}>
               <DocumentTextIcon className="w-5 h-5 text-blue-electric" style={{width: '1.25rem', height: '1.25rem'}} />
-              <h2 className="text-lg font-semibold text-primary">Behavioral Test Results</h2>
+              <h2 style={{
+                fontSize: '1.125rem',
+                fontWeight: '600',
+                color: '#FFFFFF',
+                margin: 0
+              }}>Behavioral Test Results</h2>
+              <div style={{
+                marginLeft: 'auto',
+                fontSize: '0.875rem',
+                color: '#8FA8CC',
+                backgroundColor: '#0D1A2E',
+                padding: '0.25rem 0.75rem',
+                borderRadius: '0.375rem'
+              }}>
+                {tests.length} tests
+              </div>
             </div>
-            <TestResultsTable 
-              tests={tests}
-              onTestSelect={handleTestSelection}
-              selectedTestId={selectedTest?.id}
-            />
+            <div style={{
+              minHeight: '400px',
+              maxHeight: '600px',
+              overflowY: 'auto'
+            }}>
+              <TestResultsTable
+                tests={tests}
+                onTestSelect={handleTestSelection}
+                selectedTestId={selectedTest?.id}
+              />
+            </div>
           </div>
 
           {/* Right Panel - MCP Document Detail */}
-          <div className="card">
-            <div className="flex items-center gap-2 mb-4">
+          <div
+            className="card"
+            style={{ gridArea: 'mcp-viewer' }}
+          >
+            <div style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '0.5rem',
+              marginBottom: '1.5rem',
+              paddingBottom: '1rem',
+              borderBottom: '1px solid #2D4A6B'
+            }}>
               <CpuChipIcon className="w-5 h-5 text-blue-electric" style={{width: '1.25rem', height: '1.25rem'}} />
-              <h2 className="text-lg font-semibold text-primary">
+              <h2 style={{
+                fontSize: '1.125rem',
+                fontWeight: '600',
+                color: '#FFFFFF',
+                margin: 0
+              }}>
                 {selectedTest ? `Test: ${selectedTest.name}` : 'MCP Document Viewer'}
               </h2>
             </div>
@@ -440,6 +486,32 @@ export const AgentValidation: React.FC = () => {
           </div>
 
         </div>
+
+        {/* CSS Grid Layout Styles */}
+        <style>{`
+          .validation-grid-layout {
+            display: grid;
+            grid-template-columns: minmax(400px, 1fr) minmax(400px, 1fr);
+            gap: 2rem;
+            grid-template-areas: "test-results mcp-viewer";
+          }
+
+          @media (max-width: 1024px) {
+            .validation-grid-layout {
+              grid-template-columns: 1fr;
+              grid-template-areas:
+                "test-results"
+                "mcp-viewer";
+            }
+          }
+
+          @media (max-width: 640px) {
+            .validation-grid-layout {
+              grid-template-columns: 1fr;
+              gap: 1.5rem;
+            }
+          }
+        `}</style>
     </div>
   );
 };

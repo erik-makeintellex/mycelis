@@ -29,7 +29,13 @@ export const McpContextViewer: React.FC = () => {
   const [document, setDocument] = useState<McpDocument>({
     ...mockMcpDocument,
     task_id: taskIdFromUrl || mockMcpDocument.task_id,
-    task_title: taskIdFromUrl ? 'Executive Brief - Live Task' : mockMcpDocument.task_title,
+    task_metadata: taskIdFromUrl
+      ? {
+          ...mockMcpDocument.task_metadata,
+          title: 'Executive Brief - Live Task',
+          task_type: 'executive_brief'
+        }
+      : mockMcpDocument.task_metadata,
     turns: taskIdFromUrl ? [] : mockMcpDocument.turns // Start with empty turns for live tasks
   });
   const [autoScroll, setAutoScroll] = useState(true);
@@ -38,7 +44,7 @@ export const McpContextViewer: React.FC = () => {
   const timelineRef = useRef<HTMLDivElement>(null);
 
   // WebSocket integration for real-time updates
-  const { connect, disconnect, isConnected, error } = useMcpWebSocket({
+  const { connect, disconnect, isConnected } = useMcpWebSocket({
     taskId: taskIdFromUrl || document.task_id,
     onTurnAdded: useCallback((turn: McpTurn) => {
       setDocument(prev => ({
@@ -203,11 +209,11 @@ export const McpContextViewer: React.FC = () => {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="bg-navy-medium/50 rounded-lg p-4">
               <div className="flex items-center gap-2 mb-2">
-                {getStatusIcon(document.execution_state.status)}
+                {getStatusIcon(document.execution_state.completion_status)}
                 <span className="font-medium text-primary">Status</span>
               </div>
-              <p className={`text-sm ${getStatusColor(document.execution_state.status)}`}>
-                {getStatusText(document.execution_state.status)}
+              <p className={`text-sm ${getStatusColor(document.execution_state.completion_status)}`}>
+                {getStatusText(document.execution_state.completion_status)}
               </p>
             </div>
 
@@ -216,7 +222,7 @@ export const McpContextViewer: React.FC = () => {
                 <InformationCircleIcon className="w-5 h-5 text-blue-electric" style={{width: '1.25rem', height: '1.25rem'}} />
                 <span className="font-medium text-primary">Task Type</span>
               </div>
-              <p className="text-sm text-secondary">{document.task_title}</p>
+              <p className="text-sm text-secondary">{document.task_metadata.title}</p>
             </div>
 
             <div className="bg-navy-medium/50 rounded-lg p-4">
@@ -291,9 +297,16 @@ export const McpContextViewer: React.FC = () => {
             <p className="text-sm text-secondary">Follow the step-by-step process as agents work on your task</p>
           </div>
           
-          <div 
+          <div
             ref={timelineRef}
-            className="space-y-6 max-h-[600px] overflow-y-auto pr-2"
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '2rem',
+              maxHeight: '600px',
+              overflowY: 'auto',
+              paddingRight: '0.5rem'
+            }}
           >
             {document.turns.length === 0 ? (
               <div className="text-center py-12">
@@ -336,25 +349,54 @@ export const McpContextViewer: React.FC = () => {
               </div>
             ) : (
               document.turns.map((turn, index) => (
-                <div key={turn.id} className="relative">
+                <div
+                  key={turn.id}
+                  style={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '0.75rem',
+                    padding: '1.5rem',
+                    backgroundColor: '#0D1A2E',
+                    borderRadius: '0.75rem',
+                    border: '1px solid #2D4A6B',
+                    position: 'relative'
+                  }}
+                >
                   {/* Step explanation */}
-                  <div className="mb-2 flex items-center gap-2">
-                    <span className="text-xs font-medium text-blue-electric bg-blue-electric/10 px-2 py-1 rounded-full">
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.5rem' }}>
+                    <span style={{
+                      fontSize: '0.75rem',
+                      fontWeight: '500',
+                      color: '#00BFFF',
+                      backgroundColor: 'rgba(0, 191, 255, 0.1)',
+                      padding: '0.25rem 0.75rem',
+                      borderRadius: '9999px'
+                    }}>
                       Step {index + 1}
                     </span>
-                    <span className="text-xs text-secondary">
-                      {getStepExplanation(turn.turn_type)}
+                    <span style={{ fontSize: '0.75rem', color: '#8FA8CC' }}>
+                      {getStepExplanation(turn.type)}
                     </span>
                   </div>
 
                   {/* Turn content */}
-                  <McpTurnRenderer turn={turn} />
+                  <div style={{ flex: '1' }}>
+                    <McpTurnRenderer turn={turn} />
+                  </div>
 
                   {/* Timeline connector */}
                   {index < document.turns.length - 1 && (
-                    <div 
-                      className="absolute left-4 top-12 w-px h-6 bg-gradient-to-b from-blue-electric to-transparent opacity-30"
-                      style={{ top: '100%', height: '1.5rem' }}
+                    <div
+                      style={{
+                        position: 'absolute',
+                        left: '50%',
+                        bottom: '-1.5rem',
+                        width: '2px',
+                        height: '1.5rem',
+                        background: 'linear-gradient(to bottom, #00BFFF, transparent)',
+                        opacity: 0.3,
+                        transform: 'translateX(-50%)'
+                      }}
                     />
                   )}
                 </div>

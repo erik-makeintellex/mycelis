@@ -4,15 +4,16 @@
  */
 
 import React, { useState, useEffect, ErrorInfo } from 'react';
-import { 
-  PlusIcon, 
-  CogIcon, 
-  ExclamationTriangleIcon, 
+import {
+  PlusIcon,
+  CogIcon,
+  ExclamationTriangleIcon,
   CpuChipIcon,
   WrenchScrewdriverIcon,
   CheckCircleIcon,
   ClockIcon
 } from '@heroicons/react/24/outline';
+import { agentPersonasApi, type AgentPersona as ApiAgentPersona } from '../services/agentPersonas';
 
 // Error Boundary for graceful error handling
 class AgentPersonasErrorBoundary extends React.Component<
@@ -59,17 +60,8 @@ class AgentPersonasErrorBoundary extends React.Component<
   }
 }
 
-// Mock data structure to match what we have in the database
-interface AgentPersona {
-  persona_id: string;
-  name: string;
-  description?: string;
-  system_prompt: string;
-  allowed_tools: string[];
-  is_active: boolean;
-  created_at: string | null | undefined;
-  updated_at: string | null | undefined;
-}
+// Use the API type for consistency
+type AgentPersona = ApiAgentPersona;
 
 // Mock personas based on what we created in the database
 const mockPersonas: AgentPersona[] = [
@@ -92,6 +84,8 @@ You have access to the following tools:
 - web_search: Use this to search for current information about companies, topics, or trends
 </tools>`,
     allowed_tools: ["web_search"],
+    default_provider: "ollama",
+    default_model: "llama3.1:8b",
     is_active: true,
     created_at: new Date().toISOString(),
     updated_at: new Date().toISOString()
@@ -116,6 +110,8 @@ You have access to the following tools:
 - write_text_file: Use this to save the final executive brief if requested
 </tools>`,
     allowed_tools: ["write_text_file"],
+    default_provider: "ollama",
+    default_model: "llama3.1:8b",
     is_active: true,
     created_at: new Date().toISOString(),
     updated_at: new Date().toISOString()
@@ -138,25 +134,36 @@ const AgentPersonasContent: React.FC = () => {
     try {
       setIsLoading(true);
       setError(null);
-      
-      // Try to fetch from API first
+      setShowApiError(false); // Clear any previous API error state
+
+      // Use the proper API service with proper error differentiation
       try {
-        const response = await fetch('http://localhost:9000/api/v1/agent-personas');
-        if (!response.ok) {
-          throw new Error(`API Error: ${response.status}`);
-        }
-        const data = await response.json();
-        setPersonas(data);
-        setShowApiError(false);
+        const response = await agentPersonasApi.listPersonas();
+        setPersonas(response.personas);
+        setShowApiError(false); // Explicit success state
+        setError(null); // Clear any previous error
       } catch (apiError) {
-        // API failed, use mock data
+        // API failed, use mock data but only show banner for genuine network/API failures
         console.warn('API unavailable, using mock data:', apiError);
+
+        // Only show API error banner for actual network/API connectivity issues
+        const isNetworkError = apiError instanceof Error && (
+          apiError.message.includes('fetch') ||
+          apiError.message.includes('network') ||
+          apiError.message.includes('connection') ||
+          apiError.message.includes('ECONNREFUSED') ||
+          apiError.message.includes('timeout')
+        );
+
         setPersonas(mockPersonas);
-        setShowApiError(true);
+        setShowApiError(isNetworkError); // Only show banner for genuine connectivity issues
+        setError(null); // Don't show general error since we have mock data fallback
       }
-      
+
     } catch (err) {
+      // This is a general application error, not API-specific
       setError('Failed to load agent personas');
+      setShowApiError(false); // This is not an API connection issue
       console.error('Error loading personas:', err);
     } finally {
       setIsLoading(false);
