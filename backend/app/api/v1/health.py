@@ -206,79 +206,138 @@ async def check_nats() -> ComponentStatus:
 
 
 async def check_ai_models() -> ComponentStatus:
-    """Check AI model availability."""
+    """
+    Dynamic AI model health check using database configuration and AIProviderManager.
+
+    This function discovers AI providers and models from the AgentPersona database table
+    and tests their health using the centralized AIProviderManager architecture.
+    """
     start_time = time.time()
-    
+
     try:
         async with PerformanceTimer("health_check_ai_models", async_mode=True):
+            from app.services.ai_provider import ai_provider_manager
+            from app.models.agent import AgentPersona
+            from app.core.database import get_session
+            from sqlalchemy import select, distinct
+
             details = {
                 "ai_mode": settings.AI_MODE,
                 "air_gapped": settings.AIR_GAPPED,
+                "providers_configured": [],
+                "providers_healthy": [],
+                "providers_unhealthy": [],
                 "models_available": [],
                 "models_unavailable": [],
+                "total_personas": 0,
             }
-            
-            # Check local AI models if applicable
-            if settings.AI_MODE in ["local", "hybrid"] and not settings.AIR_GAPPED:
+
+            # Discover configured providers from database
+            async for session in get_session():
                 try:
-                    import aiohttp
-                    async with aiohttp.ClientSession(
-                        timeout=aiohttp.ClientTimeout(total=settings.HEALTH_CHECK_TIMEOUT)
-                    ) as session:
-                        # Check Ollama
-                        try:
-                            async with session.get(f"{settings.OLLAMA_URL}/api/tags") as resp:
-                                if resp.status == 200:
-                                    ollama_data = await resp.json()
-                                    models = [model.get("name", "") for model in ollama_data.get("models", [])]
-                                    details["models_available"].extend([f"ollama:{model}" for model in models])
-                                    details["ollama_status"] = "healthy"
+                    # Query distinct providers from agent personas
+                    result = await session.execute(
+                        select(distinct(AgentPersona.default_provider))
+                        .where(AgentPersona.is_active == True)
+                    )
+                    persona_configs = result.fetchall()
+
+                    # Count total active personas
+                    count_result = await session.execute(
+                        select(AgentPersona).where(AgentPersona.is_active == True)
+                    )
+                    details["total_personas"] = len(count_result.fetchall())
+
+                    # Extract unique providers
+                    configured_providers = set()
+                    for (provider,) in persona_configs:
+                        if provider:
+                            configured_providers.add(provider)
+
+                    details["providers_configured"] = list(configured_providers)
+
+                    # Test each configured provider using AIProviderManager
+                    if not settings.AIR_GAPPED and configured_providers:
+                        for provider in configured_providers:
+                            try:
+                                # Test provider connection
+                                is_healthy = await ai_provider_manager.test_provider_connection(provider)
+
+                                if is_healthy:
+                                    details["providers_healthy"].append(provider)
+
+                                    # Get available models for healthy providers
+                                    available_models = await ai_provider_manager.get_available_models(provider)
+                                    for model in available_models:
+                                        details["models_available"].append(f"{provider}:{model}")
+
                                 else:
-                                    details["ollama_status"] = "unhealthy"
-                                    details["models_unavailable"].append("ollama")
-                        except Exception:
-                            details["ollama_status"] = "unavailable"
-                            details["models_unavailable"].append("ollama")
-                        
-                        # Check LocalAI
-                        try:
-                            async with session.get(f"{settings.LOCAL_AI_URL}/v1/models") as resp:
-                                if resp.status == 200:
-                                    localai_data = await resp.json()
-                                    models = [model.get("id", "") for model in localai_data.get("data", [])]
-                                    details["models_available"].extend([f"localai:{model}" for model in models])
-                                    details["localai_status"] = "healthy"
-                                else:
-                                    details["localai_status"] = "unhealthy"
-                                    details["models_unavailable"].append("localai")
-                        except Exception:
-                            details["localai_status"] = "unavailable"
-                            details["models_unavailable"].append("localai")
-                
-                except ImportError:
-                    details["error"] = "aiohttp not available for AI model checks"
-            
-            # Determine overall AI status
-            if details["models_available"]:
+                                    details["providers_unhealthy"].append(provider)
+                                    details["models_unavailable"].append(provider)
+
+                            except Exception as e:
+                                logger.warning(
+                                    "provider_health_check_failed",
+                                    provider=provider,
+                                    error=str(e)
+                                )
+                                details["providers_unhealthy"].append(provider)
+                                details["models_unavailable"].append(provider)
+
+                    break  # Exit session loop after first successful session
+
+                except Exception as e:
+                    logger.warning("database_query_failed", error=str(e))
+                    # Continue to status determination with empty configuration
+
+            # Determine overall AI status based on configured providers
+            if settings.AIR_GAPPED:
                 status = "healthy"
-            elif settings.AIR_GAPPED:
-                status = "healthy"  # Air-gapped mode doesn't require external models
-            elif settings.ENVIRONMENT in ("development", "test") and not details["models_available"]:
-                # In development/test, AI models are optional for basic platform functionality
-                status = "healthy" 
-                details["dev_note"] = "AI models optional in development mode"
-            elif details["models_unavailable"]:
+                details["status_note"] = "Air-gapped mode - external AI providers disabled"
+
+            elif not details["providers_configured"]:
+                if settings.ENVIRONMENT in ("development", "test"):
+                    status = "healthy"
+                    details["status_note"] = "No AI providers configured - optional in development"
+                else:
+                    status = "unavailable"
+                    details["status_note"] = "No AI providers configured in agent personas"
+
+            elif details["providers_healthy"] and not details["providers_unhealthy"]:
+                # All configured providers are healthy
+                status = "healthy"
+                healthy_count = len(details["providers_healthy"])
+                model_count = len(details["models_available"])
+                details["status_note"] = f"All {healthy_count} configured providers healthy, {model_count} models available"
+
+            elif details["providers_healthy"] and details["providers_unhealthy"]:
+                # Mixed state: some providers working, some not
                 status = "degraded"
+                healthy_count = len(details["providers_healthy"])
+                unhealthy_count = len(details["providers_unhealthy"])
+                details["status_note"] = f"Mixed provider health: {healthy_count} healthy, {unhealthy_count} unhealthy"
+
+            elif details["providers_unhealthy"] and not details["providers_healthy"]:
+                # All configured providers are unhealthy
+                if settings.ENVIRONMENT in ("development", "test"):
+                    status = "degraded"
+                    details["status_note"] = "Configured AI providers not responding - optional in development"
+                else:
+                    status = "unhealthy"
+                    details["status_note"] = f"All {len(details['providers_unhealthy'])} configured providers are unhealthy"
+
             else:
+                # Fallback case
                 status = "unavailable"
-            
+                details["status_note"] = "Unable to determine AI provider status"
+
             return ComponentStatus(
-                name="ai_models",
+                name="AI Models",
                 status=status,
                 response_time_ms=round((time.time() - start_time) * 1000, 2),
                 details=details,
             )
-    
+
     except Exception as e:
         logger.warning(
             "health_check_ai_models_error",
@@ -286,7 +345,7 @@ async def check_ai_models() -> ComponentStatus:
             error_type=type(e).__name__,
         )
         return ComponentStatus(
-            name="ai_models",
+            name="AI Models",
             status="unhealthy",
             response_time_ms=round((time.time() - start_time) * 1000, 2),
             error=str(e),
@@ -493,4 +552,41 @@ async def component_health(component_name: str):
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Health check failed for {component_name}: {str(e)}",
+        )
+
+
+@router.get("/health/components")
+async def health_components():
+    """
+    Get health status for all components.
+
+    This endpoint provides the same data as /readyz but at the path expected by the frontend.
+    Returns detailed status information for each component in a simplified format.
+    """
+    logger.debug("health_components_requested")
+
+    try:
+        # Use the existing readiness probe logic
+        readiness_result = await readiness_probe()
+
+        # Return just the components array in a simplified format
+        return {
+            "status": readiness_result.status,
+            "components": [comp.dict() for comp in readiness_result.components],
+            "summary": readiness_result.summary,
+            "timestamp": readiness_result.timestamp,
+        }
+
+    except HTTPException as he:
+        # Re-raise HTTP exceptions (like 503 for unhealthy)
+        raise he
+    except Exception as e:
+        logger.error(
+            "health_components_error",
+            error=str(e),
+            error_type=type(e).__name__,
+        )
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Health components check failed: {str(e)}",
         )

@@ -2,7 +2,7 @@
 AI Model Testing Harnesses for MYCELIS Platform.
 
 Comprehensive mocking and testing utilities for AI model interactions,
-including Ollama, LocalAI, and cloud AI providers.
+including Ollama and cloud AI providers.
 """
 
 import asyncio
@@ -30,7 +30,7 @@ class MockAIResponse:
 @dataclass
 class AIProviderConfig:
     """Configuration for mocking AI providers."""
-    provider_type: str  # 'ollama', 'localai', 'openai', 'anthropic'
+    provider_type: str  # 'ollama', 'openai', 'anthropic'
     base_url: str
     available_models: List[str]
     response_latency_ms: float = 100.0
@@ -174,8 +174,6 @@ class AIModelTestHarness:
             
             if config.provider_type == "ollama":
                 await self._mock_ollama(provider)
-            elif config.provider_type == "localai":
-                await self._mock_localai(provider)
             elif config.provider_type == "openai":
                 await self._mock_openai(provider)
             elif config.provider_type == "anthropic":
@@ -224,43 +222,6 @@ class AIModelTestHarness:
         patch_obj.start()
         self.active_patches.append(patch_obj)
     
-    async def _mock_localai(self, provider: MockAIProvider):
-        """Mock LocalAI API calls."""
-        async def mock_localai_request(method, url, **kwargs):
-            if "/v1/completions" in url:
-                json_data = kwargs.get("json", {})
-                prompt = json_data.get("prompt", "")
-                response = await provider.mock_request(url, {"prompt": prompt, "model": json_data.get("model", "")})
-                
-                return MagicMock(
-                    status_code=200,
-                    json=lambda: {
-                        "choices": [{
-                            "text": response.content,
-                            "index": 0,
-                            "finish_reason": "stop"
-                        }],
-                        "usage": {
-                            "prompt_tokens": len(prompt.split()),
-                            "completion_tokens": response.tokens_used,
-                            "total_tokens": len(prompt.split()) + response.tokens_used
-                        }
-                    }
-                )
-            elif "/v1/models" in url:
-                return MagicMock(
-                    status_code=200,
-                    json=lambda: {
-                        "data": [
-                            {"id": model, "object": "model"} 
-                            for model in provider.config.available_models
-                        ]
-                    }
-                )
-        
-        patch_obj = patch("httpx.AsyncClient.request", side_effect=mock_localai_request)
-        patch_obj.start()
-        self.active_patches.append(patch_obj)
     
     async def _mock_openai(self, provider: MockAIProvider):
         """Mock OpenAI API calls."""
@@ -394,14 +355,6 @@ def create_multi_provider_harness() -> AIModelTestHarness:
         base_url="http://localhost:11434",
         available_models=["llama2:7b", "codellama:13b"],
         response_latency_ms=100.0
-    ))
-    
-    # LocalAI
-    harness.register_provider("localai", AIProviderConfig(
-        provider_type="localai",
-        base_url="http://localhost:8080",
-        available_models=["gpt-3.5-turbo", "text-davinci-003"],
-        response_latency_ms=150.0
     ))
     
     # OpenAI (for cloud testing)

@@ -146,15 +146,6 @@ def mock_ollama():
     }
 
 
-@pytest.fixture
-def mock_localai():
-    """Mock LocalAI API responses."""
-    return {
-        "data": [
-            {"id": "gpt-3.5-turbo"},
-            {"id": "text-davinci-003"},
-        ]
-    }
 
 
 @pytest_asyncio.fixture

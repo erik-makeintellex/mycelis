@@ -64,7 +64,6 @@ class Settings(BaseSettings):
     # AI Configuration
     AI_MODE: Literal["local", "cloud", "hybrid"] = "local"
     OLLAMA_URL: str = "http://localhost:11434"
-    LOCAL_AI_URL: str = "http://localhost:8080"
     AI_REQUEST_TIMEOUT: int = 300  # seconds
     AI_MAX_RETRIES: int = 3
     

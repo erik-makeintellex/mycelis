@@ -8,14 +8,13 @@ local and cloud AI services, providing a consistent API for the AI Teams.
 
 from .client import CALClient
 from .models import AIModel, ModelProvider, ModelCapability
-from .providers import OllamaProvider, OpenAIProvider, LocalAIProvider
+from .providers import OllamaProvider, OpenAIProvider
 
 __all__ = [
     "CALClient",
-    "AIModel", 
+    "AIModel",
     "ModelProvider",
     "ModelCapability",
     "OllamaProvider",
-    "OpenAIProvider", 
-    "LocalAIProvider"
+    "OpenAIProvider"
 ]

@@ -15,9 +15,8 @@ from uuid import UUID
 class ModelProvider(str, Enum):
     """Supported AI model providers."""
     OLLAMA = "ollama"
-    OPENAI = "openai" 
+    OPENAI = "openai"
     ANTHROPIC = "anthropic"
-    LOCAL_AI = "localai"
     HUGGINGFACE = "huggingface"
 
 

@@ -28,7 +28,6 @@ class AIProviderManager:
     - Ollama: Local model inference with optimized performance
     - OpenAI: GPT model family via official API
     - Anthropic: Claude model family with advanced reasoning
-    - LocalAI: Self-hosted OpenAI-compatible inference
 
     Key Features:
     - Unified request/response interface across providers
@@ -74,7 +73,7 @@ class AIProviderManager:
         AI provider. It handles provider-specific formatting, authentication,
         and response processing automatically.
 
-        :param provider: AI provider identifier ('ollama', 'openai', 'anthropic', 'localai')
+        :param provider: AI provider identifier ('ollama', 'openai', 'anthropic')
         :type provider: str
         :param model: Model name or identifier for the specific AI model
         :type model: str
@@ -101,8 +100,6 @@ class AIProviderManager:
                 return await self._call_openai(model, prompt, parameters)
             elif provider == "anthropic":
                 return await self._call_anthropic(model, prompt, parameters)
-            elif provider == "localai":
-                return await self._call_localai(model, prompt, parameters)
             else:
                 raise ValueError(f"Unsupported AI provider: {provider}")
                 
@@ -273,50 +270,6 @@ class AIProviderManager:
             )
             raise
     
-    async def _call_localai(
-        self,
-        model: str,
-        prompt: str,
-        parameters: Dict[str, Any]
-    ) -> str:
-        """Call LocalAI API (OpenAI-compatible local API)."""
-        
-        session = await self._get_session()
-        
-        # Use OpenAI-compatible format
-        messages = [{"role": "user", "content": prompt}]
-        
-        payload = {
-            "model": model,
-            "messages": messages,
-            "temperature": parameters.get("temperature", 0.7),
-            "max_tokens": parameters.get("max_tokens", 2000),
-            "top_p": parameters.get("top_p", 1.0),
-        }
-        
-        # Remove None values
-        payload = {k: v for k, v in payload.items() if v is not None}
-        
-        try:
-            async with session.post(
-                f"{settings.LOCAL_AI_URL}/v1/chat/completions",
-                json=payload
-            ) as response:
-                response.raise_for_status()
-                result = await response.json()
-                
-                if "choices" in result and len(result["choices"]) > 0:
-                    return result["choices"][0]["message"]["content"]
-                else:
-                    raise ValueError(f"Unexpected LocalAI response format: {result}")
-                    
-        except aiohttp.ClientError as e:
-            logger.error(
-                "localai_request_failed",
-                model=model,
-                error=str(e)
-            )
-            raise
     
     async def test_provider_connection(self, provider: str) -> bool:
         """Tests connectivity and functionality of an AI provider.
@@ -341,8 +294,6 @@ class AIProviderManager:
                 response = await self._call_openai("gpt-3.5-turbo", test_prompt, {})
             elif provider == "anthropic":
                 response = await self._call_anthropic("claude-3-haiku-20240307", test_prompt, {})
-            elif provider == "localai":
-                response = await self._call_localai("gpt-3.5-turbo", test_prompt, {})
             else:
                 return False
             
@@ -386,8 +337,6 @@ class AIProviderManager:
                     "claude-3-opus-20240229", "claude-3-sonnet-20240229",
                     "claude-3-haiku-20240307"
                 ]
-            elif provider == "localai":
-                return await self._get_localai_models()
             else:
                 return []
                 
@@ -417,23 +366,6 @@ class AIProviderManager:
         except aiohttp.ClientError:
             return []
     
-    async def _get_localai_models(self) -> list[str]:
-        """Get available LocalAI models."""
-        
-        session = await self._get_session()
-        
-        try:
-            async with session.get(f"{settings.LOCAL_AI_URL}/v1/models") as response:
-                response.raise_for_status()
-                result = await response.json()
-                
-                if "data" in result:
-                    return [model["id"] for model in result["data"]]
-                else:
-                    return []
-                    
-        except aiohttp.ClientError:
-            return []
 
 
 # Global AI provider manager instance

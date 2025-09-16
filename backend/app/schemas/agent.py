@@ -27,7 +27,7 @@ class CreateAgentPersonaRequest(BaseModel):
     
     @validator('default_provider')
     def validate_provider(cls, v):
-        allowed_providers = ['ollama', 'openai', 'anthropic', 'localai']
+        allowed_providers = ['ollama', 'openai', 'anthropic']
         if v not in allowed_providers:
             raise ValueError(f'Provider must be one of: {", ".join(allowed_providers)}')
         return v
@@ -69,7 +69,7 @@ class UpdateAgentPersonaRequest(BaseModel):
     def validate_provider(cls, v):
         if v is None:
             return v
-        allowed_providers = ['ollama', 'openai', 'anthropic', 'localai']
+        allowed_providers = ['ollama', 'openai', 'anthropic']
         if v not in allowed_providers:
             raise ValueError(f'Provider must be one of: {", ".join(allowed_providers)}')
         return v

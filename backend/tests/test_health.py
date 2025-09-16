@@ -280,10 +280,9 @@ class TestHealthEndpoints:
                 details={
                     "ai_mode": "local",
                     "air_gapped": False,
-                    "models_available": ["ollama:llama2", "localai:gpt-3.5"],
+                    "models_available": ["ollama:llama2"],
                     "models_unavailable": [],
                     "ollama_status": "healthy",
-                    "localai_status": "healthy",
                 },
                 error="",
             )
@@ -295,7 +294,7 @@ class TestHealthEndpoints:
             
             assert data["name"] == "ai_models"
             assert data["status"] == "healthy"
-            assert len(data["details"]["models_available"]) == 2
+            assert len(data["details"]["models_available"]) == 1
     
     @pytest.mark.asyncio
     async def test_component_health_ai_models_air_gapped(self, async_client: AsyncClient):

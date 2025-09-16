@@ -17,7 +17,7 @@ from .models import (
     AIModel, AIRequest, AIResponse, AIStreamChunk, ModelProvider,
     ProviderHealth, ModelHealth
 )
-from .providers import BaseAIProvider, OllamaProvider, OpenAIProvider, LocalAIProvider
+from .providers import BaseAIProvider, OllamaProvider, OpenAIProvider
 
 logger = get_logger(__name__)
 
@@ -81,11 +81,6 @@ class CALClient:
             self.providers[ModelProvider.OLLAMA] = ollama
             logger.info("ollama_provider_added")
             
-        # Initialize LocalAI
-        localai = LocalAIProvider() 
-        if await localai.initialize():
-            self.providers[ModelProvider.LOCAL_AI] = localai
-            logger.info("localai_provider_added")
             
     async def _initialize_cloud_providers(self):
         """Initialize cloud AI providers."""
