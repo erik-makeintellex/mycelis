@@ -79,34 +79,18 @@ export const StatusCard: React.FC<StatusCardProps> = ({ component }) => {
   };
 
   const formatComponentName = (name: string) => {
+    // If the name is already formatted (contains spaces), return as-is
+    if (name.includes(' ')) {
+      return name;
+    }
     return name
       .split('_')
       .map(word => word.charAt(0).toUpperCase() + word.slice(1))
       .join(' ');
   };
 
-  const cardStyle = {
-    backgroundColor: '#1A2B47',
-    border: '1px solid #2D4A6B',
-    borderRadius: '0.75rem',
-    padding: '1.5rem',
-    transition: 'all 0.2s ease-in-out',
-  };
-
-  const hoverStyle = {
-    ...cardStyle,
-    borderColor: '#00BFFF',
-    boxShadow: '0 4px 12px rgba(0, 191, 255, 0.1)',
-  };
-
-  const [isHovered, setIsHovered] = React.useState(false);
-
   return (
-    <div
-      style={isHovered ? hoverStyle : cardStyle}
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
-    >
+    <div>
       {/* Component Name */}
       <div style={{ 
         display: 'flex', 
@@ -192,19 +176,35 @@ export const StatusCard: React.FC<StatusCardProps> = ({ component }) => {
               return null;
             }
 
-            // Fix LocalAI status display
+            // Fix AI service status display
             let displayValue = String(value);
-            if (key === 'localai_status' && value === 'unavailable') {
-              displayValue = 'Unavailable (Not Running)';
+            let displayKey = key.replace(/_/g, ' ');
+
+            // Handle AI service status display
+            if (key === 'local_ai_status') {
+              displayKey = 'Local AI';
+              if (value === 'unavailable') {
+                displayValue = 'Not Running';
+              } else if (value === 'healthy') {
+                displayValue = 'Connected';
+              }
             }
-            if (key === 'ollama_status' && value === 'healthy') {
-              displayValue = 'Healthy (Connected)';
+            if (key === 'ollama_status') {
+              displayKey = 'Ollama';
+              if (value === 'healthy') {
+                displayValue = 'Connected';
+              } else if (value === 'unavailable') {
+                displayValue = 'Not Running';
+              }
+            }
+            if (key === 'status_note') {
+              displayKey = 'Status';
             }
 
             return (
               <div key={key} style={{ marginBottom: '0.5rem' }}>
                 <span style={{ color: '#8FA8CC', fontSize: '0.875rem' }}>
-                  {key.replace(/_/g, ' ')}: 
+                  {displayKey}:
                 </span>
                 <span style={{ 
                   color: key.includes('status') && value === 'unavailable' ? '#ef4444' : '#00BFFF', 

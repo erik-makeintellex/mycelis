@@ -12,6 +12,7 @@
  * - AI models availability and configuration monitoring
  * - Professional layout with MakeIntellex design system compliance
  * - Integration with health API services for live data
+ * - Card-based UI components for consistent design
  *
  * @returns {JSX.Element} Professional health monitoring dashboard
  */
@@ -19,6 +20,7 @@
 import React, { useState } from 'react';
 import { ArrowPathIcon } from '@heroicons/react/24/outline';
 import { StatusCard } from '../components/StatusCard';
+import { Card, CardHeader, CardContent } from '../components/ui/Card';
 
 interface ComponentStatus {
   name: string;
@@ -50,7 +52,18 @@ export const ProfessionalHealthMonitor: React.FC = () => {
     setError(null);
 
     try {
-      const healthResponse = await fetch('http://localhost:9000/api/v1/health/components');
+      // Create AbortController for timeout control
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 30000); // 30 second timeout
+
+      const healthResponse = await fetch('http://localhost:9000/api/v1/health/components', {
+        signal: controller.signal,
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      });
+
+      clearTimeout(timeoutId);
 
       if (!healthResponse.ok) {
         throw new Error(`HTTP ${healthResponse.status}: ${healthResponse.statusText}`);
@@ -59,7 +72,11 @@ export const ProfessionalHealthMonitor: React.FC = () => {
       const healthData = await healthResponse.json();
       setHealthData(healthData);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to fetch health data');
+      if (err instanceof Error && err.name === 'AbortError') {
+        setError('Request timed out - health check is taking longer than expected');
+      } else {
+        setError(err instanceof Error ? err.message : 'Failed to fetch health data');
+      }
     } finally {
       setIsLoading(false);
     }
@@ -183,84 +200,76 @@ export const ProfessionalHealthMonitor: React.FC = () => {
       {healthData && healthData.components && (
         <>
           {/* System Overview */}
-          <div style={{
-            marginBottom: '2rem',
-            padding: '1.5rem',
-            backgroundColor: '#0D1A2E',
-            borderRadius: '0.75rem',
-            border: '1px solid #2D4A6B'
-          }}>
-            <h2 style={{
-              fontSize: '1.75rem',
-              fontWeight: '600',
-              color: 'white',
-              marginBottom: '1rem'
-            }}>System Overview</h2>
-
-            <div style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
-              gap: '1rem'
-            }}>
-              <div style={{ textAlign: 'center' }}>
-                <div style={{
-                  fontSize: '2rem',
-                  fontWeight: 'bold',
-                  color: healthData.status === 'healthy' ? '#22c55e' : '#ef4444',
-                  marginBottom: '0.5rem'
-                }}>
-                  {healthData.status.toUpperCase()}
+          <Card className="mb-8">
+            <CardHeader>
+              <h2 style={{
+                fontSize: '1.75rem',
+                fontWeight: '600',
+                color: 'white',
+                margin: 0
+              }}>System Overview</h2>
+            </CardHeader>
+            <CardContent>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div style={{ textAlign: 'center' }}>
+                  <div style={{
+                    fontSize: '2rem',
+                    fontWeight: 'bold',
+                    color: healthData.status === 'healthy' ? '#22c55e' : '#ef4444',
+                    marginBottom: '0.5rem'
+                  }}>
+                    {healthData.status.toUpperCase()}
+                  </div>
+                  <div style={{ fontSize: '0.875rem', color: '#8FA8CC' }}>Overall Status</div>
                 </div>
-                <div style={{ fontSize: '0.875rem', color: '#8FA8CC' }}>Overall Status</div>
-              </div>
 
-              <div style={{ textAlign: 'center' }}>
-                <div style={{
-                  fontSize: '2rem',
-                  fontWeight: 'bold',
-                  color: '#00BFFF',
-                  marginBottom: '0.5rem'
-                }}>
-                  {healthData.summary.healthy}
+                <div style={{ textAlign: 'center' }}>
+                  <div style={{
+                    fontSize: '2rem',
+                    fontWeight: 'bold',
+                    color: '#00BFFF',
+                    marginBottom: '0.5rem'
+                  }}>
+                    {healthData.summary.healthy}
+                  </div>
+                  <div style={{ fontSize: '0.875rem', color: '#8FA8CC' }}>Healthy Components</div>
                 </div>
-                <div style={{ fontSize: '0.875rem', color: '#8FA8CC' }}>Healthy Components</div>
-              </div>
 
-              <div style={{ textAlign: 'center' }}>
-                <div style={{
-                  fontSize: '2rem',
-                  fontWeight: 'bold',
-                  color: '#ef4444',
-                  marginBottom: '0.5rem'
-                }}>
-                  {healthData.summary.unhealthy}
+                <div style={{ textAlign: 'center' }}>
+                  <div style={{
+                    fontSize: '2rem',
+                    fontWeight: 'bold',
+                    color: '#ef4444',
+                    marginBottom: '0.5rem'
+                  }}>
+                    {healthData.summary.unhealthy}
+                  </div>
+                  <div style={{ fontSize: '0.875rem', color: '#8FA8CC' }}>Unhealthy Components</div>
                 </div>
-                <div style={{ fontSize: '0.875rem', color: '#8FA8CC' }}>Unhealthy Components</div>
-              </div>
 
-              <div style={{ textAlign: 'center' }}>
-                <div style={{
-                  fontSize: '2rem',
-                  fontWeight: 'bold',
-                  color: '#00BFFF',
-                  marginBottom: '0.5rem'
-                }}>
-                  {healthData.components.length}
+                <div style={{ textAlign: 'center' }}>
+                  <div style={{
+                    fontSize: '2rem',
+                    fontWeight: 'bold',
+                    color: '#00BFFF',
+                    marginBottom: '0.5rem'
+                  }}>
+                    {healthData.components.length}
+                  </div>
+                  <div style={{ fontSize: '0.875rem', color: '#8FA8CC' }}>Total Components</div>
                 </div>
-                <div style={{ fontSize: '0.875rem', color: '#8FA8CC' }}>Total Components</div>
               </div>
-            </div>
-          </div>
+            </CardContent>
+          </Card>
 
           {/* Component Status Cards */}
-          <div style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(350px, 1fr))',
-            gap: '1.5rem',
-            marginBottom: '2rem'
-          }}>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
             {healthData.components.map((component) => (
-              <StatusCard key={component.name} component={component} />
+              <Card key={component.name}>
+                <CardContent>
+                  <StatusCard component={component} />
+                </CardContent>
+              </Card>
             ))}
           </div>
 

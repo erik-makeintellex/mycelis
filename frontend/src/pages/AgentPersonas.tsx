@@ -20,65 +20,12 @@
  * @returns {JSX.Element} Complete agent personas management interface
  */
 
-import React, { useState, useEffect, ErrorInfo } from 'react';
-import {
-  PlusIcon,
-  CogIcon,
-  ExclamationTriangleIcon,
-  CpuChipIcon,
-  WrenchScrewdriverIcon,
-  CheckCircleIcon,
-  ClockIcon
-} from '@heroicons/react/24/outline';
-import { agentPersonasApi, type AgentPersona as ApiAgentPersona } from '../services/agentPersonas';
-
-// Error Boundary for graceful error handling
-class AgentPersonasErrorBoundary extends React.Component<
-  { children: React.ReactNode },
-  { hasError: boolean; error?: Error }
-> {
-  constructor(props: { children: React.ReactNode }) {
-    super(props);
-    this.state = { hasError: false };
-  }
-
-  static getDerivedStateFromError(error: Error) {
-    return { hasError: true, error };
-  }
-
-  componentDidCatch(error: Error, errorInfo: ErrorInfo) {
-    console.error('AgentPersonas error:', error, errorInfo);
-  }
-
-  render() {
-    if (this.state.hasError) {
-      return (
-        <div className="max-w-6xl mx-auto">
-          <div className="card text-center py-12">
-            <div className="w-16 h-16 rounded-full bg-red-500/10 flex items-center justify-center mx-auto mb-4">
-              <ExclamationTriangleIcon className="w-8 h-8 text-red-400" />
-            </div>
-            <h3 className="text-lg font-medium text-primary mb-2">Something went wrong</h3>
-            <p className="text-secondary mb-6">
-              There was an error loading the Agent Personas page. The error has been logged.
-            </p>
-            <button
-              onClick={() => window.location.reload()}
-              className="btn btn-secondary"
-            >
-              Reload Page
-            </button>
-          </div>
-        </div>
-      );
-    }
-
-    return this.props.children;
-  }
-}
-
-// Use the API type for consistency
-type AgentPersona = ApiAgentPersona;
+import React, { useState, useEffect } from 'react';
+import { agentPersonasApi, type AgentPersona } from '../services/agentPersonas';
+import { PersonasErrorBoundary } from '../components/personas/PersonasErrorBoundary';
+import { PersonasHeader } from '../components/personas/PersonasHeader';
+import { PersonasList } from '../components/personas/PersonasList';
+import { PersonaDetails } from '../components/personas/PersonaDetails';
 
 // Mock personas based on what we created in the database
 const mockPersonas: AgentPersona[] = [
@@ -151,19 +98,16 @@ const AgentPersonasContent: React.FC = () => {
     try {
       setIsLoading(true);
       setError(null);
-      setShowApiError(false); // Clear any previous API error state
+      setShowApiError(false);
 
-      // Use the proper API service with proper error differentiation
       try {
         const response = await agentPersonasApi.listPersonas();
         setPersonas(response.personas);
-        setShowApiError(false); // Explicit success state
-        setError(null); // Clear any previous error
+        setShowApiError(false);
+        setError(null);
       } catch (apiError) {
-        // API failed, use mock data but only show banner for genuine network/API failures
         console.warn('API unavailable, using mock data:', apiError);
 
-        // Only show API error banner for actual network/API connectivity issues
         const isNetworkError = apiError instanceof Error && (
           apiError.message.includes('fetch') ||
           apiError.message.includes('network') ||
@@ -173,309 +117,61 @@ const AgentPersonasContent: React.FC = () => {
         );
 
         setPersonas(mockPersonas);
-        setShowApiError(isNetworkError); // Only show banner for genuine connectivity issues
-        setError(null); // Don't show general error since we have mock data fallback
+        setShowApiError(isNetworkError);
+        setError(null);
       }
-
     } catch (err) {
-      // This is a general application error, not API-specific
       setError('Failed to load agent personas');
-      setShowApiError(false); // This is not an API connection issue
+      setShowApiError(false);
       console.error('Error loading personas:', err);
     } finally {
       setIsLoading(false);
     }
   };
 
-  const getToolIcon = (toolName: string) => {
-    switch (toolName) {
-      case 'web_search':
-        return '🔍';
-      case 'write_text_file':
-        return '📝';
-      default:
-        return '🔧';
-    }
+  const handleCreateNew = () => {
+    // TODO: Implement create new persona functionality
+    console.log('Create new persona clicked');
   };
 
-  const getPersonaTypeInfo = (tools: string[]) => {
-    if (tools.includes('web_search')) {
-      return { type: 'Research Agent', color: 'text-blue-400', bgColor: 'bg-blue-400/20' };
-    }
-    if (tools.includes('write_text_file')) {
-      return { type: 'Content Agent', color: 'text-green-400', bgColor: 'bg-green-400/20' };
-    }
-    return { type: 'General Agent', color: 'text-purple-400', bgColor: 'bg-purple-400/20' };
+  const handleSelectPersona = (persona: AgentPersona) => {
+    setSelectedPersona(persona);
   };
 
-  const formatDate = (dateString: string | null | undefined): string => {
-    if (!dateString) {
-      return 'Unknown';
-    }
-    
-    try {
-      const date = new Date(dateString);
-      if (isNaN(date.getTime())) {
-        return 'Invalid date';
-      }
-      return date.toLocaleDateString();
-    } catch (error) {
-      console.warn('Failed to format date:', dateString, error);
-      return 'Invalid date';
-    }
+  const handleCloseDetails = () => {
+    setSelectedPersona(null);
   };
-
-  if (isLoading) {
-    return (
-      <div className="max-w-6xl mx-auto">
-        <div className="flex items-center justify-center py-20">
-          <div className="flex items-center gap-3 text-blue-electric">
-            <ClockIcon className="w-8 h-8 animate-pulse" style={{width: '2rem', height: '2rem'}} />
-            <span className="text-lg">Loading AI Agent Personas...</span>
-          </div>
-        </div>
-      </div>
-    );
-  }
 
   return (
     <div className="max-w-6xl mx-auto">
-        
-        {/* Header */}
-        <div className="card mb-6">
-          <div className="flex items-center gap-3 mb-4">
-            <div className="w-12 h-12 rounded-xl bg-blue-electric/20 flex items-center justify-center">
-              <CpuChipIcon className="w-6 h-6 text-blue-electric" style={{width: '1.5rem', height: '1.5rem'}} />
-            </div>
-            <div className="flex-1">
-              <h1 className="text-2xl font-bold text-primary">AI Agent Personas</h1>
-              <p className="text-secondary">Manage and configure your AI agents' personalities and capabilities</p>
-            </div>
-            <button className="btn btn-primary">
-              <PlusIcon className="w-4 h-4" style={{width: '1rem', height: '1rem'}} />
-              Create New Agent
-            </button>
-          </div>
+      <PersonasHeader
+        personas={personas}
+        showApiError={showApiError}
+        onCreateNew={handleCreateNew}
+      />
 
-          {/* API Status Warning */}
-          {showApiError && (
-            <div className="bg-yellow-500/10 border border-yellow-500/30 rounded-lg p-4 mb-4">
-              <div className="flex items-start gap-3">
-                <ExclamationTriangleIcon className="w-5 h-5 text-yellow-400 mt-0.5" style={{width: '1.25rem', height: '1.25rem'}} />
-                <div className="flex-1">
-                  <h3 className="font-semibold text-yellow-400 mb-1">API Connection Issue</h3>
-                  <p className="text-sm text-secondary">
-                    Unable to connect to the agent personas API. Showing demo data from the database.
-                    The agents are still functional for task execution.
-                  </p>
-                </div>
-              </div>
-            </div>
-          )}
+      <PersonasList
+        personas={personas}
+        isLoading={isLoading}
+        error={error}
+        onSelectPersona={handleSelectPersona}
+        onCreateNew={handleCreateNew}
+        onRetry={loadPersonas}
+      />
 
-          {/* Summary Stats */}
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-            <div className="bg-navy-medium/50 rounded-lg p-4">
-              <div className="flex items-center gap-2 mb-2">
-                <CheckCircleIcon className="w-5 h-5 text-green-400" style={{width: '1.25rem', height: '1.25rem'}} />
-                <span className="font-medium text-primary">Active Agents</span>
-              </div>
-              <p className="text-2xl font-bold text-green-400">{personas.filter(p => p.is_active).length}</p>
-            </div>
-
-            <div className="bg-navy-medium/50 rounded-lg p-4">
-              <div className="flex items-center gap-2 mb-2">
-                <CogIcon className="w-5 h-5 text-blue-electric" style={{width: '1.25rem', height: '1.25rem'}} />
-                <span className="font-medium text-primary">Total Agents</span>
-              </div>
-              <p className="text-2xl font-bold text-blue-electric">{personas.length}</p>
-            </div>
-
-            <div className="bg-navy-medium/50 rounded-lg p-4">
-              <div className="flex items-center gap-2 mb-2">
-                <WrenchScrewdriverIcon className="w-5 h-5 text-purple-400" style={{width: '1.25rem', height: '1.25rem'}} />
-                <span className="font-medium text-primary">Total Tools</span>
-              </div>
-              <p className="text-2xl font-bold text-purple-400">
-                {personas.reduce((sum, p) => sum + p.allowed_tools.length, 0)}
-              </p>
-            </div>
-
-            <div className="bg-navy-medium/50 rounded-lg p-4">
-              <div className="flex items-center gap-2 mb-2">
-                <CheckCircleIcon className="w-5 h-5 text-blue-electric" style={{width: '1.25rem', height: '1.25rem'}} />
-                <span className="font-medium text-primary">Ready for Tasks</span>
-              </div>
-              <p className="text-2xl font-bold text-blue-electric">
-                {personas.filter(p => p.is_active && p.allowed_tools.length > 0).length}
-              </p>
-            </div>
-          </div>
-        </div>
-
-        {/* Personas Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {personas.map((persona) => {
-            const typeInfo = getPersonaTypeInfo(persona.allowed_tools);
-            
-            return (
-              <div 
-                key={persona.persona_id} 
-                className="card hover:border-blue-electric/30 transition-all duration-200 cursor-pointer"
-                onClick={() => setSelectedPersona(persona)}
-              >
-                {/* Header */}
-                <div className="flex items-start gap-3 mb-4">
-                  <div className={`w-12 h-12 rounded-xl ${typeInfo.bgColor} flex items-center justify-center`}>
-                    <CpuChipIcon className={`w-6 h-6 ${typeInfo.color}`} style={{width: '1.5rem', height: '1.5rem'}} />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <h3 className="font-semibold text-primary truncate">{persona.name}</h3>
-                    <p className={`text-sm ${typeInfo.color}`}>{typeInfo.type}</p>
-                  </div>
-                  {persona.is_active && (
-                    <div className="w-3 h-3 bg-green-400 rounded-full animate-pulse" />
-                  )}
-                </div>
-
-                {/* Description */}
-                <p className="text-sm text-secondary mb-4 line-clamp-2">
-                  {persona.description || "No description available"}
-                </p>
-
-                {/* Tools */}
-                <div className="mb-4">
-                  <h4 className="text-xs font-medium text-primary mb-2">AVAILABLE TOOLS</h4>
-                  <div className="flex flex-wrap gap-2">
-                    {persona.allowed_tools.map((tool) => (
-                      <span 
-                        key={tool}
-                        className="inline-flex items-center gap-1 px-2 py-1 bg-navy-medium/50 rounded-full text-xs text-secondary"
-                      >
-                        <span>{getToolIcon(tool)}</span>
-                        {tool}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-
-                {/* System Prompt Preview */}
-                <div className="mb-4">
-                  <h4 className="text-xs font-medium text-primary mb-2">PROMPT STRUCTURE</h4>
-                  <div className="bg-navy-deep/50 rounded p-2">
-                    <code className="text-xs text-secondary font-mono">
-                      {persona.system_prompt.includes('<instructions>') 
-                        ? '✓ XML-structured prompt' 
-                        : 'Plain text prompt'
-                      }
-                    </code>
-                  </div>
-                </div>
-
-                {/* Footer */}
-                <div className="flex items-center justify-between text-xs text-secondary pt-4 border-t border-navy-medium/30">
-                  <span>Updated {formatDate(persona.updated_at)}</span>
-                  <div className="flex items-center gap-1">
-                    {persona.is_active ? (
-                      <CheckCircleIcon className="w-4 h-4 text-green-400" style={{width: '1rem', height: '1rem'}} />
-                    ) : (
-                      <ClockIcon className="w-4 h-4 text-secondary" style={{width: '1rem', height: '1rem'}} />
-                    )}
-                    <span>{persona.is_active ? 'Active' : 'Inactive'}</span>
-                  </div>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-
-        {/* Empty State */}
-        {personas.length === 0 && !isLoading && (
-          <div className="card text-center py-12">
-            <div className="w-16 h-16 rounded-full bg-blue-electric/10 flex items-center justify-center mx-auto mb-4">
-              <CpuChipIcon className="w-8 h-8 text-blue-electric" style={{width: '2rem', height: '2rem'}} />
-            </div>
-            <h3 className="text-lg font-medium text-primary mb-2">No Agent Personas Found</h3>
-            <p className="text-secondary mb-6">Create your first AI agent persona to get started</p>
-            <button className="btn btn-primary">
-              <PlusIcon className="w-4 h-4" style={{width: '1rem', height: '1rem'}} />
-              Create First Agent
-            </button>
-          </div>
-        )}
-
-        {/* Error State */}
-        {error && (
-          <div className="card text-center py-12">
-            <div className="w-16 h-16 rounded-full bg-red-500/10 flex items-center justify-center mx-auto mb-4">
-              <ExclamationTriangleIcon className="w-8 h-8 text-red-400" style={{width: '2rem', height: '2rem'}} />
-            </div>
-            <h3 className="text-lg font-medium text-primary mb-2">Error Loading Personas</h3>
-            <p className="text-secondary mb-6">{error}</p>
-            <button onClick={loadPersonas} className="btn btn-secondary">
-              Try Again
-            </button>
-          </div>
-        )}
-
-        {/* Selected Persona Modal/Details - placeholder for future implementation */}
-        {selectedPersona && (
-          <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-6 z-50">
-            <div className="card max-w-2xl w-full max-h-[80vh] overflow-y-auto">
-              <div className="flex items-center justify-between mb-6">
-                <h2 className="text-xl font-bold text-primary">Agent Details</h2>
-                <button
-                  onClick={() => setSelectedPersona(null)}
-                  className="btn btn-ghost"
-                >
-                  ✕
-                </button>
-              </div>
-
-              <div className="space-y-4">
-                <div>
-                  <label className="text-sm font-medium text-primary">Name</label>
-                  <p className="text-secondary">{selectedPersona.name}</p>
-                </div>
-
-                <div>
-                  <label className="text-sm font-medium text-primary">Description</label>
-                  <p className="text-secondary">{selectedPersona.description || "No description"}</p>
-                </div>
-
-                <div>
-                  <label className="text-sm font-medium text-primary">System Prompt</label>
-                  <pre className="bg-navy-deep/50 p-4 rounded text-xs text-secondary font-mono overflow-x-auto">
-                    {selectedPersona.system_prompt}
-                  </pre>
-                </div>
-
-                <div>
-                  <label className="text-sm font-medium text-primary">Tools</label>
-                  <div className="flex flex-wrap gap-2 mt-2">
-                    {selectedPersona.allowed_tools.map((tool) => (
-                      <span
-                        key={tool}
-                        className="inline-flex items-center gap-1 px-3 py-1 bg-navy-medium/50 rounded-full text-sm text-secondary"
-                      >
-                        <span>{getToolIcon(tool)}</span>
-                        {tool}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
-
+      {selectedPersona && (
+        <PersonaDetails
+          persona={selectedPersona}
+          onClose={handleCloseDetails}
+        />
+      )}
     </div>
   );
 };
 
 // Export wrapped with error boundary for defensive error handling
 export const AgentPersonas: React.FC = () => (
-  <AgentPersonasErrorBoundary>
+  <PersonasErrorBoundary>
     <AgentPersonasContent />
-  </AgentPersonasErrorBoundary>
+  </PersonasErrorBoundary>
 );
