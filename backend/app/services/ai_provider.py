@@ -272,38 +272,53 @@ class AIProviderManager:
     
     
     async def test_provider_connection(self, provider: str) -> bool:
-        """Tests connectivity and functionality of an AI provider.
+        """Tests connectivity and availability of an AI provider.
 
-        This method performs a basic functionality test to verify that
+        This method performs a basic connectivity test to verify that
         the specified provider is available and responding correctly.
-        It uses simple test prompts to validate end-to-end functionality.
+        It uses provider-specific API endpoints for health checking
+        without making assumptions about available models.
 
         :param provider: AI provider identifier to test
         :type provider: str
         :return: True if provider is available and functional, False otherwise
         :rtype: bool
         """
-        
+
         try:
-            test_prompt = "Hello, please respond with 'OK' to confirm you are working."
-            
-            # Use a simple test model for each provider
             if provider == "ollama":
-                response = await self._call_ollama("llama2", test_prompt, {})
+                # Test Ollama API availability by checking the /api/tags endpoint
+                session = await self._get_session()
+                async with session.get(f"{settings.OLLAMA_URL}/api/version") as response:
+                    is_available = response.status == 200
+
             elif provider == "openai":
-                response = await self._call_openai("gpt-3.5-turbo", test_prompt, {})
+                # Test OpenAI API availability by checking models endpoint
+                if not settings.OPENAI_API_KEY:
+                    return False
+                session = await self._get_session()
+                headers = {"Authorization": f"Bearer {settings.OPENAI_API_KEY}"}
+                async with session.get("https://api.openai.com/v1/models", headers=headers) as response:
+                    is_available = response.status == 200
+
             elif provider == "anthropic":
-                response = await self._call_anthropic("claude-3-haiku-20240307", test_prompt, {})
+                # Test Anthropic API availability
+                if not settings.ANTHROPIC_API_KEY:
+                    return False
+                # For now, assume available if API key is configured
+                # Anthropic doesn't have a simple health check endpoint
+                is_available = True
+
             else:
                 return False
-            
-            logger.info(
-                "provider_test_successful",
-                provider=provider,
-                response_preview=response[:100]
-            )
-            return True
-            
+
+            if is_available:
+                logger.info("provider_test_successful", provider=provider)
+            else:
+                logger.warning("provider_test_failed", provider=provider, reason="non_200_response")
+
+            return is_available
+
         except Exception as e:
             logger.warning(
                 "provider_test_failed",

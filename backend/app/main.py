@@ -163,9 +163,18 @@ def create_application() -> FastAPI:
     app.add_middleware(CorrelationIdMiddleware)
     
     # Configure CORS
+    # For development, allow localhost origins explicitly
+    cors_origins = ["http://localhost:5173", "http://localhost:3000", "http://127.0.0.1:5173"]
+    if settings.ENVIRONMENT == "production":
+        cors_origins = settings.ALLOWED_HOSTS
+    else:
+        # In development, combine defaults with configured hosts
+        cors_origins.extend(settings.ALLOWED_HOSTS)
+        cors_origins = list(set(cors_origins))  # Remove duplicates
+
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=settings.ALLOWED_HOSTS,
+        allow_origins=cors_origins,
         allow_credentials=True,
         allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"],
         allow_headers=["*"],

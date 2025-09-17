@@ -1,0 +1,1137 @@
+openapi: 3.0.3
+info:
+  title: MCP Tool Server API
+  description: |
+    Model Context Protocol (MCP) Tool Server - Standalone FastAPI service for secure AI agent tool execution.
+
+    This service provides isolated, secure execution of tools for AI agents within the MYCELIS platform.
+    Features include internet search, file operations, database access, workspace management, and
+    comprehensive security controls.
+
+    ## Key Features
+    - **Security Isolation**: Runs as standalone service with comprehensive security controls
+    - **Tool Registry**: Dynamic discovery and execution of available tools
+    - **Workspace Management**: Agent-specific workspaces with permissions and quotas
+    - **Search Integration**: Multiple search providers with API key management
+    - **Database Operations**: Secure read/write operations for structured data
+    - **File Operations**: Sandboxed file system access with validation
+    - **Rate Limiting**: Configurable rate limits per agent and operation
+    - **Comprehensive Monitoring**: Health checks, metrics, and performance tracking
+
+    ## Authentication
+    All endpoints require internal authentication using the `X-Internal-Token` header.
+    This token authenticates requests from the main MYCELIS backend to this tool server.
+
+    ## Tool Categories
+    - **Internet Search**: Web search with multiple provider support
+    - **File Operations**: Read, write, append operations with workspace isolation
+    - **Database Operations**: Structured data storage and retrieval
+    - **Workspace Management**: Configuration and permissions management
+
+  version: "1.0.0"
+  contact:
+    name: MYCELIS Platform
+    url: https://github.com/mycelis/platform
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
+
+servers:
+  - url: http://localhost:8001
+    description: Development server
+  - url: http://mcp-tool-server:8001
+    description: Docker internal network
+
+security:
+  - InternalToken: []
+
+paths:
+  /health:
+    get:
+      summary: Health Check
+      description: |
+        Returns the current health status of the MCP Tool Server including service availability,
+        tool registry status, and performance metrics. Used by orchestrators and monitoring systems.
+      operationId: health_check
+      tags:
+        - Health
+      responses:
+        '200':
+          description: Service is healthy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthCheckResponse'
+        '503':
+          description: Service is unhealthy or degraded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthCheckResponse'
+        '500':
+          description: Health check failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /tools:
+    get:
+      summary: List Available Tools
+      description: |
+        Returns a comprehensive list of all tools available for execution including their names,
+        descriptions, and basic metadata. Requires internal authentication token for security.
+      operationId: list_tools
+      tags:
+        - Tools
+      responses:
+        '200':
+          description: List of available tools
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ToolListResponse'
+        '401':
+          description: Authentication failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Failed to list tools
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /tools/{tool_name}:
+    get:
+      summary: Get Tool Information
+      description: |
+        Returns comprehensive information about a specific tool including parameters,
+        documentation, usage examples, and execution metadata. Used for tool discovery
+        and parameter validation.
+      operationId: get_tool_info
+      tags:
+        - Tools
+      parameters:
+        - name: tool_name
+          in: path
+          required: true
+          description: Name of the tool to get information for
+          schema:
+            type: string
+            example: internet_search
+      responses:
+        '200':
+          description: Detailed tool information
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ToolInfoResponse'
+        '404':
+          description: Tool not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Authentication failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /execute:
+    post:
+      summary: Execute Tool
+      description: |
+        Execute a tool with the provided parameters and return results. This is the main endpoint
+        for tool execution. It handles security validation, rate limiting, execution isolation,
+        and result processing. Requires internal authentication and applies comprehensive security controls.
+      operationId: execute_tool
+      tags:
+        - Tools
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ToolExecutionRequest'
+      responses:
+        '200':
+          description: Tool executed successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ToolExecutionResponse'
+        '400':
+          description: Invalid request parameters
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Tool not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Rate limit exceeded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Authentication failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Tool execution failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /metrics:
+    get:
+      summary: Get Service Metrics
+      description: |
+        Returns comprehensive metrics about tool execution, performance, and service health
+        for monitoring and debugging purposes.
+      operationId: get_metrics
+      tags:
+        - Monitoring
+      responses:
+        '200':
+          description: Service metrics and statistics
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MetricsResponse'
+        '401':
+          description: Authentication failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /workspace:
+    get:
+      summary: List Workspaces
+      description: |
+        Returns a list of all configured workspaces, optionally filtered by workspace type
+        and enabled status. Includes basic configuration information but excludes sensitive
+        data like API keys.
+      operationId: list_workspaces
+      tags:
+        - Workspace
+      parameters:
+        - name: workspace_type
+          in: query
+          required: false
+          description: Filter by workspace type
+          schema:
+            $ref: '#/components/schemas/WorkspaceType'
+        - name: enabled_only
+          in: query
+          required: false
+          description: Whether to only return enabled workspaces
+          schema:
+            type: boolean
+            default: true
+      responses:
+        '200':
+          description: List of workspace configurations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/WorkspaceConfig'
+        '401':
+          description: Authentication failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+    post:
+      summary: Create Workspace
+      description: |
+        Creates a new agent workspace with proper isolation, file system setup, and security controls.
+        Generates unique workspace ID and sets up necessary directory structure.
+      operationId: create_workspace
+      tags:
+        - Workspace
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WorkspaceCreateRequest'
+      responses:
+        '200':
+          description: Workspace created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkspaceConfig'
+        '400':
+          description: Invalid workspace configuration
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Authentication failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /workspace/{workspace_id}:
+    get:
+      summary: Get Workspace
+      description: |
+        Returns complete configuration information for the specified workspace including
+        permissions, search configurations, and current status.
+      operationId: get_workspace
+      tags:
+        - Workspace
+      parameters:
+        - name: workspace_id
+          in: path
+          required: true
+          description: Unique identifier of the workspace
+          schema:
+            type: string
+            example: ws_abc123def456
+      responses:
+        '200':
+          description: Workspace configuration details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkspaceConfig'
+        '404':
+          description: Workspace not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Authentication failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+    put:
+      summary: Update Workspace
+      description: |
+        Updates the specified workspace with new configuration settings. Only provided
+        fields are updated; others remain unchanged.
+      operationId: update_workspace
+      tags:
+        - Workspace
+      parameters:
+        - name: workspace_id
+          in: path
+          required: true
+          description: Unique identifier of the workspace
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WorkspaceUpdateRequest'
+      responses:
+        '200':
+          description: Workspace updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkspaceConfig'
+        '404':
+          description: Workspace not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '400':
+          description: Invalid update parameters
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+    delete:
+      summary: Delete Workspace
+      description: |
+        Removes the workspace configuration and optionally cleans up associated files
+        and directories. Requires force=true for workspaces containing data.
+      operationId: delete_workspace
+      tags:
+        - Workspace
+      parameters:
+        - name: workspace_id
+          in: path
+          required: true
+          description: Unique identifier of the workspace
+          schema:
+            type: string
+        - name: force
+          in: query
+          required: false
+          description: Whether to force deletion of workspace with data
+          schema:
+            type: boolean
+            default: false
+      responses:
+        '200':
+          description: Workspace deleted successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "Workspace 'ws_abc123' deleted successfully"
+        '404':
+          description: Workspace not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '400':
+          description: Workspace contains data and force=true not specified
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /workspace/{workspace_id}/status:
+    get:
+      summary: Get Workspace Status
+      description: |
+        Returns current status, usage statistics, and health metrics for the specified workspace.
+      operationId: get_workspace_status
+      tags:
+        - Workspace
+      parameters:
+        - name: workspace_id
+          in: path
+          required: true
+          description: Unique identifier of the workspace
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Workspace status and metrics
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkspaceStatus'
+        '404':
+          description: Workspace not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /workspace/{workspace_id}/search-keys:
+    get:
+      summary: List Search Keys
+      description: |
+        Returns all configured search provider API keys for the specified workspace,
+        optionally filtered by provider and enabled status. API keys are masked for security.
+      operationId: list_search_keys
+      tags:
+        - Search Keys
+      parameters:
+        - name: workspace_id
+          in: path
+          required: true
+          description: Unique identifier of the workspace
+          schema:
+            type: string
+        - name: provider
+          in: query
+          required: false
+          description: Filter by search provider
+          schema:
+            $ref: '#/components/schemas/SearchProvider'
+        - name: enabled_only
+          in: query
+          required: false
+          description: Whether to only return enabled configurations
+          schema:
+            type: boolean
+            default: true
+      responses:
+        '200':
+          description: List of search key configurations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SearchKeyConfig'
+        '404':
+          description: Workspace not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+    post:
+      summary: Create Search Key
+      description: |
+        Creates a new search provider API key configuration for the specified workspace.
+        API keys are securely stored and encrypted.
+      operationId: create_search_key
+      tags:
+        - Search Keys
+      parameters:
+        - name: workspace_id
+          in: path
+          required: true
+          description: Unique identifier of the workspace
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SearchKeyCreateRequest'
+      responses:
+        '200':
+          description: Search key created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SearchKeyConfig'
+        '404':
+          description: Workspace not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '400':
+          description: Invalid search key configuration
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /workspace/{workspace_id}/search-keys/{provider}:
+    put:
+      summary: Update Search Key
+      description: |
+        Updates the search key configuration for the specified provider in the workspace.
+        Only provided fields are updated.
+      operationId: update_search_key
+      tags:
+        - Search Keys
+      parameters:
+        - name: workspace_id
+          in: path
+          required: true
+          description: Unique identifier of the workspace
+          schema:
+            type: string
+        - name: provider
+          in: path
+          required: true
+          description: Search provider to update
+          schema:
+            $ref: '#/components/schemas/SearchProvider'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SearchKeyUpdateRequest'
+      responses:
+        '200':
+          description: Search key updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SearchKeyConfig'
+        '404':
+          description: Workspace or search key not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+    delete:
+      summary: Delete Search Key
+      description: |
+        Removes the search key configuration for the specified provider from the workspace.
+      operationId: delete_search_key
+      tags:
+        - Search Keys
+      parameters:
+        - name: workspace_id
+          in: path
+          required: true
+          description: Unique identifier of the workspace
+          schema:
+            type: string
+        - name: provider
+          in: path
+          required: true
+          description: Search provider to remove
+          schema:
+            $ref: '#/components/schemas/SearchProvider'
+      responses:
+        '200':
+          description: Search key deleted successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "Search key for provider 'google' deleted successfully"
+        '404':
+          description: Workspace or search key not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+components:
+  securitySchemes:
+    InternalToken:
+      type: apiKey
+      in: header
+      name: X-Internal-Token
+      description: Internal authentication token for service-to-service communication
+
+  schemas:
+    WorkspaceType:
+      type: string
+      enum:
+        - development
+        - testing
+        - production
+        - sandbox
+      description: Type of workspace environment
+
+    SearchProvider:
+      type: string
+      enum:
+        - duckduckgo
+        - google
+        - bing
+        - brave
+      description: Supported search engine providers
+
+    WorkspacePermissions:
+      type: object
+      properties:
+        can_read_files:
+          type: boolean
+          default: true
+          description: Whether the agent can read files in the workspace
+        can_write_files:
+          type: boolean
+          default: true
+          description: Whether the agent can write/modify files
+        can_delete_files:
+          type: boolean
+          default: false
+          description: Whether the agent can delete files
+        can_execute_commands:
+          type: boolean
+          default: false
+          description: Whether the agent can execute system commands
+        can_access_internet:
+          type: boolean
+          default: true
+          description: Whether the agent can access internet resources
+        can_access_database:
+          type: boolean
+          default: true
+          description: Whether the agent can read/write database records
+        allowed_file_extensions:
+          type: array
+          items:
+            type: string
+          nullable: true
+          description: List of allowed file extensions (null = all allowed)
+        max_file_size_mb:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 10
+          description: Maximum file size in MB that agent can create
+        max_files_per_day:
+          type: integer
+          minimum: 1
+          maximum: 10000
+          default: 1000
+          description: Maximum number of files agent can create per day
+
+    SearchKeyConfig:
+      type: object
+      properties:
+        provider:
+          $ref: '#/components/schemas/SearchProvider'
+        api_key:
+          type: string
+          nullable: true
+          description: API key for the search provider (masked in responses)
+          example: "sk12****abcd"
+        endpoint_url:
+          type: string
+          nullable: true
+          description: Custom endpoint URL for the search provider
+        rate_limit_per_hour:
+          type: integer
+          minimum: 1
+          maximum: 10000
+          default: 100
+          description: Maximum searches per hour for this key
+        enabled:
+          type: boolean
+          default: true
+          description: Whether this search configuration is active
+        created_at:
+          type: string
+          format: date-time
+          description: When this configuration was created
+        last_used_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: When this configuration was last used
+        usage_count:
+          type: integer
+          minimum: 0
+          default: 0
+          description: Total number of searches performed with this key
+
+    WorkspaceConfig:
+      type: object
+      properties:
+        workspace_id:
+          type: string
+          minLength: 1
+          maxLength: 100
+          description: Unique identifier for the workspace
+          example: "ws_abc123def456"
+        workspace_name:
+          type: string
+          minLength: 1
+          maxLength: 200
+          description: Human-readable name for the workspace
+          example: "Development Environment"
+        workspace_type:
+          $ref: '#/components/schemas/WorkspaceType'
+        description:
+          type: string
+          maxLength: 1000
+          nullable: true
+          description: Description of the workspace purpose
+        base_path:
+          type: string
+          description: Base file system path for the workspace
+          example: "/tmp/mcp_workspaces/ws_abc123def456"
+        allowed_agents:
+          type: array
+          items:
+            type: string
+          description: List of agent IDs allowed to access this workspace
+        permissions:
+          $ref: '#/components/schemas/WorkspacePermissions'
+        search_configs:
+          type: array
+          items:
+            $ref: '#/components/schemas/SearchKeyConfig'
+          description: Search provider configurations for this workspace
+        environment_variables:
+          type: object
+          additionalProperties:
+            type: string
+          description: Environment variables available in the workspace
+        max_concurrent_operations:
+          type: integer
+          minimum: 1
+          maximum: 50
+          default: 5
+          description: Maximum concurrent operations allowed
+        storage_quota_gb:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 1
+          description: Storage quota for the workspace in GB
+        auto_cleanup_days:
+          type: integer
+          minimum: 1
+          maximum: 365
+          default: 30
+          description: Days after which temporary files are cleaned up
+        enabled:
+          type: boolean
+          default: true
+          description: Whether the workspace is active
+        created_at:
+          type: string
+          format: date-time
+          description: When the workspace was created
+        updated_at:
+          type: string
+          format: date-time
+          description: When the workspace was last updated
+        last_accessed_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: When the workspace was last accessed
+
+    WorkspaceStatus:
+      type: object
+      properties:
+        workspace_id:
+          type: string
+          description: Workspace identifier
+        status:
+          type: string
+          enum: [active, idle, error, maintenance]
+          description: Current workspace status
+        active_agents:
+          type: integer
+          minimum: 0
+          description: Number of agents currently using the workspace
+        storage_used_mb:
+          type: number
+          minimum: 0
+          description: Current storage usage in MB
+        storage_quota_mb:
+          type: number
+          minimum: 0
+          description: Storage quota in MB
+        file_count:
+          type: integer
+          minimum: 0
+          description: Total number of files in the workspace
+        operations_today:
+          type: integer
+          minimum: 0
+          description: Number of operations performed today
+        last_operation_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: Timestamp of the last operation
+        health_score:
+          type: number
+          minimum: 0.0
+          maximum: 1.0
+          description: Health score from 0.0 (critical) to 1.0 (excellent)
+        error_count_24h:
+          type: integer
+          minimum: 0
+          description: Number of errors in the last 24 hours
+        performance_metrics:
+          type: object
+          additionalProperties: true
+          description: Performance metrics and statistics
+
+    WorkspaceCreateRequest:
+      type: object
+      required:
+        - workspace_name
+      properties:
+        workspace_name:
+          type: string
+          minLength: 1
+          maxLength: 200
+          description: Human-readable name for the workspace
+        workspace_type:
+          $ref: '#/components/schemas/WorkspaceType'
+        description:
+          type: string
+          maxLength: 1000
+          nullable: true
+          description: Description of the workspace purpose
+        base_path:
+          type: string
+          nullable: true
+          description: Custom base path (auto-generated if not provided)
+        permissions:
+          $ref: '#/components/schemas/WorkspacePermissions'
+
+    WorkspaceUpdateRequest:
+      type: object
+      properties:
+        workspace_name:
+          type: string
+          minLength: 1
+          maxLength: 200
+          nullable: true
+          description: New name for the workspace
+        description:
+          type: string
+          maxLength: 1000
+          nullable: true
+          description: New description for the workspace
+        permissions:
+          $ref: '#/components/schemas/WorkspacePermissions'
+        allowed_agents:
+          type: array
+          items:
+            type: string
+          nullable: true
+          description: Updated list of allowed agents
+        enabled:
+          type: boolean
+          nullable: true
+          description: Whether to enable/disable the workspace
+
+    SearchKeyCreateRequest:
+      type: object
+      required:
+        - provider
+        - api_key
+      properties:
+        provider:
+          $ref: '#/components/schemas/SearchProvider'
+        api_key:
+          type: string
+          minLength: 1
+          description: API key for the search provider
+        endpoint_url:
+          type: string
+          nullable: true
+          description: Custom endpoint URL
+        rate_limit_per_hour:
+          type: integer
+          minimum: 1
+          maximum: 10000
+          default: 100
+          description: Rate limit for this key
+
+    SearchKeyUpdateRequest:
+      type: object
+      properties:
+        api_key:
+          type: string
+          nullable: true
+          description: New API key
+        endpoint_url:
+          type: string
+          nullable: true
+          description: New endpoint URL
+        rate_limit_per_hour:
+          type: integer
+          minimum: 1
+          maximum: 10000
+          nullable: true
+          description: New rate limit
+        enabled:
+          type: boolean
+          nullable: true
+          description: Whether to enable/disable this configuration
+
+    ToolExecutionRequest:
+      type: object
+      required:
+        - tool_name
+        - agent_id
+        - parameters
+      properties:
+        tool_name:
+          type: string
+          description: Name of the tool to execute
+          example: "internet_search"
+        agent_id:
+          type: string
+          description: Unique identifier of the requesting agent
+          example: "agent_research_001"
+        parameters:
+          type: object
+          additionalProperties: true
+          description: Tool-specific parameters
+          example:
+            query: "latest AI research papers"
+            max_results: 10
+        workspace_id:
+          type: string
+          nullable: true
+          description: Optional workspace identifier for isolated execution
+        execution_context:
+          type: object
+          additionalProperties: true
+          nullable: true
+          description: Additional context for tool execution
+
+    ToolExecutionResponse:
+      type: object
+      properties:
+        execution_id:
+          type: string
+          description: Unique identifier for this execution
+          example: "exec_abc123def456"
+        tool_name:
+          type: string
+          description: Name of the executed tool
+        agent_id:
+          type: string
+          description: Agent that requested the execution
+        status:
+          type: string
+          enum: [success, error, timeout]
+          description: Execution status
+        result:
+          type: string
+          description: Human-readable result from tool execution
+        execution_time_ms:
+          type: integer
+          description: Execution time in milliseconds
+        timestamp:
+          type: string
+          format: date-time
+          description: When the execution completed
+        metadata:
+          type: object
+          additionalProperties: true
+          nullable: true
+          description: Additional execution metadata
+
+    HealthCheckResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [healthy, degraded, unhealthy]
+          description: Overall service health status
+        service:
+          type: string
+          description: Service name
+          example: "mcp-tool-server"
+        version:
+          type: string
+          description: Service version
+          example: "1.0.0"
+        environment:
+          type: string
+          description: Deployment environment
+          example: "development"
+        available_tools:
+          type: integer
+          description: Number of available tools
+        uptime_seconds:
+          type: integer
+          description: Service uptime in seconds
+        details:
+          type: object
+          additionalProperties: true
+          description: Detailed health information
+
+    ToolListResponse:
+      type: object
+      properties:
+        tools:
+          type: array
+          items:
+            type: string
+          description: List of available tool names
+        count:
+          type: integer
+          description: Total number of available tools
+        details:
+          type: object
+          additionalProperties:
+            type: object
+          description: Detailed information for each tool
+
+    ToolInfoResponse:
+      type: object
+      properties:
+        name:
+          type: string
+          description: Tool name
+        description:
+          type: string
+          description: Tool description
+        parameters:
+          type: object
+          additionalProperties: true
+          description: Tool parameter schema
+        examples:
+          type: array
+          items:
+            type: object
+          description: Usage examples
+        metadata:
+          type: object
+          additionalProperties: true
+          description: Additional tool metadata
+
+    MetricsResponse:
+      type: object
+      properties:
+        tool_registry:
+          type: object
+          additionalProperties: true
+          description: Tool registry metrics
+        tool_executor:
+          type: object
+          additionalProperties: true
+          description: Tool execution metrics
+        rate_limiter:
+          type: object
+          additionalProperties: true
+          description: Rate limiting metrics
+        service:
+          type: object
+          properties:
+            uptime_seconds:
+              type: integer
+            environment:
+              type: string
+            version:
+              type: string
+
+    ErrorResponse:
+      type: object
+      properties:
+        detail:
+          type: string
+          description: Error message
+          example: "Tool 'invalid_tool' not found"
+        error_code:
+          type: string
+          nullable: true
+          description: Machine-readable error code
+        timestamp:
+          type: string
+          format: date-time
+          description: When the error occurred
+
+tags:
+  - name: Health
+    description: Service health and monitoring endpoints
+  - name: Tools
+    description: Tool discovery and execution endpoints
+  - name: Workspace
+    description: Workspace configuration and management
+  - name: Search Keys
+    description: Search provider API key management
+  - name: Monitoring
+    description: Metrics and performance monitoring
