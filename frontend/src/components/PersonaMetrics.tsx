@@ -46,7 +46,7 @@ export const PersonaMetrics: React.FC<PersonaMetricsProps> = ({
           textAlign: 'center',
           color: '#8FA8CC'
         }}>
-          <ClockIcon className="w-6 h-6 mx-auto mb-2" style={{ width: '24px', height: '24px', minWidth: '24px', minHeight: '24px' }} />
+          <ClockIcon className="w-4 h-4 mx-auto mb-2" style={{ width: '16px', height: '16px', minWidth: '16px', minHeight: '16px' }} />
           Loading metrics...
         </div>
       ) : metrics ? (

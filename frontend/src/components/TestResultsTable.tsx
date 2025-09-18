@@ -88,8 +88,8 @@ export const TestResultsTable: React.FC<TestResultsTableProps> = ({
   if (tests.length === 0) {
     return (
       <div className="text-center py-12">
-        <div className="w-12 h-12 rounded-full bg-blue-electric/10 flex items-center justify-center mx-auto mb-4">
-          <CpuChipIcon className="w-6 h-6 text-blue-electric" />
+        <div className="w-8 h-8 rounded-full bg-blue-electric/10 flex items-center justify-center mx-auto mb-4">
+          <CpuChipIcon className="w-4 h-4 text-blue-electric" style={{ width: '16px', height: '16px', minWidth: '16px', minHeight: '16px' }} />
         </div>
         <h3 className="text-lg font-medium text-primary mb-2">No Tests Available</h3>
         <p className="text-secondary">No behavioral tests have been configured yet</p>

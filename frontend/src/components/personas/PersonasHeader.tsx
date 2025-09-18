@@ -12,6 +12,7 @@
  */
 
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   PlusIcon,
   CogIcon,
@@ -30,20 +31,24 @@ interface PersonasHeaderProps {
 
 export const PersonasHeader: React.FC<PersonasHeaderProps> = ({
   personas,
-  showApiError,
-  onCreateNew
+  showApiError
 }) => {
+  const navigate = useNavigate();
+
+  const handleCreateNew = () => {
+    navigate('/agent-personas/new');
+  };
   return (
     <div className="card mb-6">
       <div className="flex items-center gap-3 mb-4">
-        <div className="w-12 h-12 rounded-xl bg-blue-electric/20 flex items-center justify-center">
-          <CpuChipIcon className="w-6 h-6 text-blue-electric" style={{ width: '24px', height: '24px', minWidth: '24px', minHeight: '24px' }} />
+        <div className="w-8 h-8 rounded-xl bg-blue-electric/20 flex items-center justify-center">
+          <CpuChipIcon className="w-4 h-4 text-blue-electric" style={{ width: '16px', height: '16px', minWidth: '16px', minHeight: '16px' }} />
         </div>
         <div className="flex-1">
           <h1 className="text-2xl font-bold text-primary">AI Agent Personas</h1>
           <p className="text-secondary">Manage and configure your AI agents' personalities and capabilities</p>
         </div>
-        <button className="btn btn-primary" onClick={onCreateNew}>
+        <button className="btn btn-primary" onClick={handleCreateNew}>
           <PlusIcon className="w-4 h-4" style={{ width: '16px', height: '16px', minWidth: '16px', minHeight: '16px' }} />
           Create New Agent
         </button>

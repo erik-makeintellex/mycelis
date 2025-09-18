@@ -23,7 +23,7 @@ export const DocumentTimeline: React.FC<DocumentTimelineProps> = ({ document }) 
     <div className="space-y-4 max-h-[400px] overflow-y-auto">
       {document.turns.length === 0 ? (
         <div className="text-center py-8">
-          <DocumentTextIcon className="w-12 h-12 text-secondary mx-auto mb-2" />
+          <DocumentTextIcon className="w-6 h-6 text-secondary mx-auto mb-2" style={{ width: '24px', height: '24px', minWidth: '24px', minHeight: '24px' }} />
           <p className="text-secondary text-sm">No conversation turns available</p>
         </div>
       ) : (

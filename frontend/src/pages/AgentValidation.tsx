@@ -52,7 +52,7 @@ export const AgentValidation: React.FC = () => {
       <div className="max-w-7xl mx-auto">
         <div className="flex items-center justify-center py-20">
           <div className="flex items-center gap-3 text-blue-electric">
-            <ClockIcon className="w-8 h-8 animate-pulse" style={{ width: '32px', height: '32px', minWidth: '32px', minHeight: '32px' }} />
+            <ClockIcon className="w-4 h-4 animate-pulse" style={{ width: '16px', height: '16px', minWidth: '16px', minHeight: '16px' }} />
             <span className="text-lg">Loading Agent Validation Dashboard...</span>
           </div>
         </div>
@@ -73,8 +73,8 @@ export const AgentValidation: React.FC = () => {
       <Card className="mb-6">
         <CardContent>
           <div className="flex items-center gap-3 mb-4">
-            <div className="w-12 h-12 rounded-xl bg-blue-electric/20 flex items-center justify-center">
-              <BeakerIcon className="w-6 h-6 text-blue-electric" style={{ width: '24px', height: '24px', minWidth: '24px', minHeight: '24px' }} />
+            <div className="w-8 h-8 rounded-xl bg-blue-electric/20 flex items-center justify-center">
+              <BeakerIcon className="w-4 h-4 text-blue-electric" style={{ width: '16px', height: '16px', minWidth: '16px', minHeight: '16px' }} />
             </div>
             <div className="flex-1">
               <h1 className="text-2xl font-bold text-primary">Agent Validation Dashboard</h1>

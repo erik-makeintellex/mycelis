@@ -97,7 +97,7 @@ export const TaskResults: React.FC<TaskResultsProps> = ({
       <div className="lg:col-span-2">
         {!selectedTask ? (
           <div className="card text-center py-12">
-            <Eye className="w-12 h-12 text-secondary mx-auto mb-4" />
+            <Eye className="w-6 h-6 text-secondary mx-auto mb-4" style={{ width: '24px', height: '24px', minWidth: '24px', minHeight: '24px' }} />
             <h3 className="text-lg font-semibold text-primary mb-2">Select a Brief</h3>
             <p className="text-secondary">
               Choose a completed executive brief from the list to view its results.

@@ -40,8 +40,12 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
         boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05)'
       }}
     >
-      <Icon className="w-12 h-12 mx-auto mb-4" style={{
-        color: '#6b7280'
+      <Icon className="w-6 h-6 mx-auto mb-4" style={{
+        color: '#6b7280',
+        width: '24px',
+        height: '24px',
+        minWidth: '24px',
+        minHeight: '24px'
       }} />
       <h3 style={{
         fontSize: title.includes('No active teams') ? '1.75rem' : '1.5rem',

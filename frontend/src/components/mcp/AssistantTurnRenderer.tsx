@@ -34,9 +34,14 @@ export const AssistantTurnRenderer: React.FC<TurnRendererProps> = ({ turn }) => 
             {new Date(turn.timestamp).toLocaleTimeString()}
           </span>
         </div>
-        <p className="text-secondary text-sm leading-relaxed mb-3">{turn.content}</p>
+        <p className="text-secondary text-sm leading-relaxed mb-3">
+          {typeof turn.content === 'string'
+            ? turn.content
+            : turn.content?.response || JSON.stringify(turn.content, null, 2)
+          }
+        </p>
 
-        {turn.metadata?.internal_monologue && (
+        {(turn.metadata?.internal_monologue || turn.content?.internal_monologue) && (
           <div className="space-y-2">
             <button
               onClick={() => setShowInternalMonologue(!showInternalMonologue)}
@@ -56,7 +61,7 @@ export const AssistantTurnRenderer: React.FC<TurnRendererProps> = ({ turn }) => 
                   <span className="text-xs text-blue-electric opacity-75">Internal Monologue:</span>
                 </div>
                 <p className="text-xs text-secondary italic opacity-90">
-                  {turn.metadata.internal_monologue}
+                  {turn.metadata?.internal_monologue || turn.content?.internal_monologue}
                 </p>
               </div>
             )}

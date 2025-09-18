@@ -84,7 +84,8 @@ export const useValidationContent = ({
           color: '#8FA8CC'
         }}>
           <ArrowRightIcon
-            className="w-12 h-12 mx-auto mb-4 text-gray-500"
+            className="w-6 h-6 mx-auto mb-4 text-gray-500"
+            style={{ width: '24px', height: '24px', minWidth: '24px', minHeight: '24px' }}
            
           />
           <h3 style={{
