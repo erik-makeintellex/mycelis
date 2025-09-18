@@ -38,7 +38,7 @@ export const StatusCard: React.FC<StatusCardProps> = ({ component }) => {
             backgroundColor: '#dcfce7', 
             color: '#166534' 
           }}>
-            <CheckCircleIcon style={{ width: '1rem', height: '1rem' }} />
+            <CheckCircleIcon className="w-4 h-4" style={{ width: '16px', height: '16px', minWidth: '16px', minHeight: '16px' }} />
             Healthy
           </span>
         );
@@ -49,7 +49,7 @@ export const StatusCard: React.FC<StatusCardProps> = ({ component }) => {
             backgroundColor: '#fef3c7', 
             color: '#92400e' 
           }}>
-            <ClockIcon style={{ width: '1rem', height: '1rem' }} />
+            <ClockIcon className="w-4 h-4" style={{ width: '16px', height: '16px', minWidth: '16px', minHeight: '16px' }} />
             Degraded
           </span>
         );
@@ -60,7 +60,7 @@ export const StatusCard: React.FC<StatusCardProps> = ({ component }) => {
             backgroundColor: '#e5e7eb', 
             color: '#374151' 
           }}>
-            <ClockIcon style={{ width: '1rem', height: '1rem' }} />
+            <ClockIcon className="w-4 h-4" style={{ width: '16px', height: '16px', minWidth: '16px', minHeight: '16px' }} />
             Unavailable
           </span>
         );
@@ -71,7 +71,7 @@ export const StatusCard: React.FC<StatusCardProps> = ({ component }) => {
             backgroundColor: '#fee2e2', 
             color: '#dc2626' 
           }}>
-            <XCircleIcon style={{ width: '1rem', height: '1rem' }} />
+            <XCircleIcon className="w-4 h-4" style={{ width: '16px', height: '16px', minWidth: '16px', minHeight: '16px' }} />
             Unhealthy
           </span>
         );

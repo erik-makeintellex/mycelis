@@ -55,7 +55,10 @@ export const ToolOutputTurnRenderer: React.FC<TurnRendererProps> = ({ turn }) =>
 
         <div className="bg-navy-deep/50 p-3 rounded-lg">
           <pre className="text-secondary text-xs whitespace-pre-wrap overflow-x-auto font-mono">
-            {turn.content}
+            {typeof turn.content === 'string'
+              ? turn.content
+              : JSON.stringify(turn.content, null, 2)
+            }
           </pre>
         </div>
 

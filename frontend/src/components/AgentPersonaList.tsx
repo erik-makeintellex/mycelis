@@ -58,7 +58,7 @@ export const AgentPersonaList: React.FC<AgentPersonaListProps> = ({
         height: '300px',
         color: '#8FA8CC'
       }}>
-        <ClockIcon style={{ width: '2rem', height: '2rem', marginRight: '0.5rem' }} />
+        <ClockIcon className="w-5 h-5 mr-2" style={{ width: '20px', height: '20px', minWidth: '20px', minHeight: '20px' }} />
         Loading personas...
       </div>
     );
@@ -180,12 +180,12 @@ export const AgentPersonaList: React.FC<AgentPersonaListProps> = ({
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
               {persona.is_active ? (
                 <>
-                  <CheckCircleIcon style={{ width: '1rem', height: '1rem', color: '#22c55e' }} />
+                  <CheckCircleIcon className="w-4 h-4" style={{ color: '#22c55e', width: '16px', height: '16px', minWidth: '16px', minHeight: '16px' }} />
                   <span style={{ color: '#22c55e', fontSize: '0.875rem' }}>Active</span>
                 </>
               ) : (
                 <>
-                  <XCircleIcon style={{ width: '1rem', height: '1rem', color: '#6b7280' }} />
+                  <XCircleIcon className="w-4 h-4" style={{ color: '#6b7280', width: '16px', height: '16px', minWidth: '16px', minHeight: '16px' }} />
                   <span style={{ color: '#6b7280', fontSize: '0.875rem' }}>Inactive</span>
                 </>
               )}
@@ -222,7 +222,7 @@ export const AgentPersonaList: React.FC<AgentPersonaListProps> = ({
                 }}
                 title="View Details"
               >
-                <EyeIcon style={{ width: '1rem', height: '1rem' }} />
+                <EyeIcon className="w-4 h-4" style={{ width: '16px', height: '16px', minWidth: '16px', minHeight: '16px' }} />
               </button>
 
               <button
@@ -246,7 +246,7 @@ export const AgentPersonaList: React.FC<AgentPersonaListProps> = ({
                 }}
                 title="Edit Persona"
               >
-                <PencilIcon style={{ width: '1rem', height: '1rem' }} />
+                <PencilIcon className="w-4 h-4" style={{ width: '16px', height: '16px', minWidth: '16px', minHeight: '16px' }} />
               </button>
 
               <button
@@ -270,7 +270,7 @@ export const AgentPersonaList: React.FC<AgentPersonaListProps> = ({
                 }}
                 title="Delete Persona"
               >
-                <TrashIcon style={{ width: '1rem', height: '1rem' }} />
+                <TrashIcon className="w-4 h-4" style={{ width: '16px', height: '16px', minWidth: '16px', minHeight: '16px' }} />
               </button>
             </div>
           </div>

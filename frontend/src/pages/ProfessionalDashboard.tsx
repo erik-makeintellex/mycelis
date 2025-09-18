@@ -114,7 +114,7 @@ export const ProfessionalDashboard: React.FC = () => {
                   borderRadius: '0.5rem', 
                   backgroundColor: '#1A3A69' 
                 }}>
-                  <Icon style={{ width: '1.25rem', height: '1.25rem', color: '#00BFFF' }} />
+                  <Icon className="w-6 h-6" style={{ color: '#00BFFF', width: '24px', height: '24px', minWidth: '24px', minHeight: '24px' }} />
                 </div>
               </div>
             </div>
@@ -151,7 +151,7 @@ export const ProfessionalDashboard: React.FC = () => {
               borderRadius: '0.5rem', 
               backgroundColor: '#1A3A69' 
             }}>
-              <RocketLaunchIcon style={{ width: '1.5rem', height: '1.5rem', color: '#00BFFF' }} />
+              <RocketLaunchIcon className="w-5 h-5" style={{ color: '#00BFFF', width: '20px', height: '20px', minWidth: '20px', minHeight: '20px' }} />
             </div>
             <div style={{ flex: 1 }}>
               <h3 style={{ 
@@ -192,7 +192,7 @@ export const ProfessionalDashboard: React.FC = () => {
               }}
             >
               Deploy Team
-              <RocketLaunchIcon style={{ width: '0.875rem', height: '0.875rem', marginLeft: '0.5rem' }} />
+              <RocketLaunchIcon className="w-4 h-4 ml-2" style={{ width: '16px', height: '16px', minWidth: '16px', minHeight: '16px' }} />
             </Link>
           </div>
         </div>
@@ -219,7 +219,7 @@ export const ProfessionalDashboard: React.FC = () => {
               borderRadius: '0.5rem', 
               backgroundColor: '#1A3A69' 
             }}>
-              <ChartBarIcon style={{ width: '1.5rem', height: '1.5rem', color: '#22c55e' }} />
+              <ChartBarIcon className="w-5 h-5" style={{ color: '#22c55e', width: '20px', height: '20px', minWidth: '20px', minHeight: '20px' }} />
             </div>
             <div style={{ flex: 1 }}>
               <h3 style={{ 
@@ -260,7 +260,7 @@ export const ProfessionalDashboard: React.FC = () => {
               }}
             >
               View Health Status
-              <ChartBarIcon style={{ width: '0.875rem', height: '0.875rem', marginLeft: '0.5rem' }} />
+              <ChartBarIcon className="w-4 h-4 ml-2" style={{ width: '16px', height: '16px', minWidth: '16px', minHeight: '16px' }} />
             </Link>
           </div>
         </div>

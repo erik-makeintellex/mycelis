@@ -20,7 +20,7 @@ export const UserTurnRenderer: React.FC<TurnRendererProps> = ({ turn }) => {
   return (
     <div className="flex items-start gap-3">
       <div className="flex-shrink-0 w-8 h-8 rounded-full bg-blue-electric flex items-center justify-center">
-        <UserIcon className="w-4 h-4 text-navy-deep" style={{width: '1rem', height: '1rem'}} />
+        <UserIcon className="w-4 h-4 text-navy-deep" />
       </div>
       <div className="flex-1 card">
         <div className="flex items-center gap-2 mb-2">
@@ -39,7 +39,7 @@ export const AssistantTurnRenderer: React.FC<TurnRendererProps> = ({ turn }) => 
   return (
     <div className="flex items-start gap-3">
       <div className="flex-shrink-0 w-8 h-8 rounded-full bg-navy-medium border border-blue-electric flex items-center justify-center">
-        <CpuChipIcon className="w-4 h-4 text-blue-electric" style={{width: '1rem', height: '1rem'}} />
+        <CpuChipIcon className="w-4 h-4 text-blue-electric" />
       </div>
       <div className="flex-1 card">
         <div className="flex items-center gap-2 mb-2">
@@ -71,7 +71,7 @@ export const ToolCodeTurnRenderer: React.FC<TurnRendererProps> = ({ turn }) => {
   return (
     <div className="flex items-start gap-3">
       <div className="flex-shrink-0 w-8 h-8 rounded-full bg-navy-deep border border-blue-electric flex items-center justify-center">
-        <CodeBracketIcon className="w-4 h-4 text-blue-electric" style={{width: '1rem', height: '1rem'}} />
+        <CodeBracketIcon className="w-4 h-4 text-blue-electric" />
       </div>
       <div className="flex-1 card">
         <div className="flex items-center gap-2 mb-2">
@@ -101,7 +101,7 @@ export const ToolOutputTurnRenderer: React.FC<TurnRendererProps> = ({ turn }) =>
   return (
     <div className="flex items-start gap-3">
       <div className="flex-shrink-0 w-8 h-8 rounded-full bg-green-500 bg-opacity-20 border border-green-500 border-opacity-30 flex items-center justify-center">
-        <DocumentTextIcon className="w-4 h-4 text-green-400" style={{width: '1rem', height: '1rem'}} />
+        <DocumentTextIcon className="w-4 h-4 text-green-400" />
       </div>
       <div className="flex-1 card">
         <div className="flex items-center gap-2 mb-2">

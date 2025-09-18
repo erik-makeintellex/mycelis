@@ -70,7 +70,7 @@ export const ToolsManager: React.FC<ToolsManagerProps> = ({
             cursor: 'pointer'
           }}
         >
-          <PlusIcon style={{ width: '1rem', height: '1rem' }} />
+          <PlusIcon className="w-4 h-4" style={{ width: '16px', height: '16px', minWidth: '16px', minHeight: '16px' }} />
         </button>
       </div>
 
@@ -103,7 +103,7 @@ export const ToolsManager: React.FC<ToolsManagerProps> = ({
                   padding: 0
                 }}
               >
-                <XCircleIcon style={{ width: '0.875rem', height: '0.875rem' }} />
+                <XCircleIcon className="w-3 h-3" style={{ width: '12px', height: '12px', minWidth: '12px', minHeight: '12px' }} />
               </button>
             </span>
           ))}

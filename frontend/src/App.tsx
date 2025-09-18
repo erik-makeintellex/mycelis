@@ -9,6 +9,7 @@ import { ProfessionalHealthMonitor } from './pages/ProfessionalHealthMonitor';
 import { AgentPersonas } from './pages/AgentPersonas';
 import { McpContextViewer } from './pages/McpContextViewer';
 import { AgentValidation } from './pages/AgentValidation';
+import { ConnectedServices } from './pages/ConnectedServices';
 import './App.css';
 
 /**
@@ -45,6 +46,7 @@ function App() {
           <Route path="/mcp-context" element={<McpContextViewer />} />
           <Route path="/validation" element={<AgentValidation />} />
           <Route path="/health" element={<ProfessionalHealthMonitor />} />
+          <Route path="/settings/connected-services" element={<ConnectedServices />} />
         </Routes>
       </ProfessionalLayout>
     </div>

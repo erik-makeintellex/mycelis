@@ -35,7 +35,7 @@ export const PersonaConfigInfo: React.FC<PersonaConfigInfoProps> = ({
           alignItems: 'center',
           gap: '0.5rem'
         }}>
-          <CpuChipIcon style={{ width: '1rem', height: '1rem' }} />
+          <CpuChipIcon className="w-4 h-4" style={{ width: '16px', height: '16px', minWidth: '16px', minHeight: '16px' }} />
           AI Model
         </h3>
         <div style={{
@@ -70,7 +70,7 @@ export const PersonaConfigInfo: React.FC<PersonaConfigInfoProps> = ({
           alignItems: 'center',
           gap: '0.5rem'
         }}>
-          <WrenchScrewdriverIcon style={{ width: '1rem', height: '1rem' }} />
+          <WrenchScrewdriverIcon className="w-4 h-4" style={{ width: '16px', height: '16px', minWidth: '16px', minHeight: '16px' }} />
           Allowed Tools ({allowedTools.length})
         </h3>
         <div style={{

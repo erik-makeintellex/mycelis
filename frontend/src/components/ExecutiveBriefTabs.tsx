@@ -90,7 +90,7 @@ export const ExecutiveBriefTabs: React.FC<ExecutiveBriefTabsProps> = ({
                 }
               }}
             >
-              <Icon style={{ width: '0.875rem', height: '0.875rem' }} />
+              <Icon className="w-4 h-4" style={{ width: '16px', height: '16px', minWidth: '16px', minHeight: '16px' }} />
               <span>{tab.name}</span>
 
               {/* Tab badges */}

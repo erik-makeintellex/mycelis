@@ -73,11 +73,13 @@ export const RunningTasksTab: React.FC<RunningTasksTabProps> = ({
           boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05)'
         }}
       >
-        <PlayIcon style={{
-          width: '3rem',
-          height: '3rem',
+        <PlayIcon className="w-12 h-12" style={{
           color: '#6b7280',
-          margin: '0 auto 1rem'
+          margin: '0 auto 1rem',
+          width: '48px',
+          height: '48px',
+          minWidth: '48px',
+          minHeight: '48px'
         }} />
         <h3 style={{
           fontSize: '1.5rem',
@@ -110,11 +112,7 @@ export const RunningTasksTab: React.FC<RunningTasksTabProps> = ({
             textDecoration: 'none'
           }}
         >
-          <RocketLaunchIcon style={{
-            width: '0.875rem',
-            height: '0.875rem',
-            marginRight: '0.5rem'
-          }} />
+          <RocketLaunchIcon className="w-3.5 h-3.5 mr-2" style={{ width: '14px', height: '14px', minWidth: '14px', minHeight: '14px' }} />
           Deploy a New Team
         </button>
       </div>

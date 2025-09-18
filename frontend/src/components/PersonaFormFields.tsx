@@ -170,7 +170,7 @@ export const PersonaFormFields: React.FC<PersonaFormFieldsProps> = ({
             type="checkbox"
             checked={formData.is_active}
             onChange={(e) => onInputChange('is_active', e.target.checked)}
-            style={{ width: '1rem', height: '1rem' }}
+            style={{}}
           />
           Active (available for team deployment)
         </label>

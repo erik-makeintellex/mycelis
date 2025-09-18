@@ -6,6 +6,7 @@
 import React, { useState, useEffect } from 'react';
 import { Loader2, Users } from 'lucide-react';
 import { agentPersonasApi, AgentPersona } from '../services/agentPersonas';
+import { externalProvidersApi, ExternalProvider } from '../services/api/externalProvidersApi';
 import { PersonaSelectionGrid } from './PersonaSelectionGrid';
 import { SelectedPersonasSummary } from './SelectedPersonasSummary';
 
@@ -30,9 +31,14 @@ export const TeamComposer: React.FC<TeamComposerProps> = ({
   const [isLoadingPersonas, setIsLoadingPersonas] = useState(true);
   const [personasError, setPersonasError] = useState<string | null>(null);
 
-  // Load available personas on component mount
+  // External providers state
+  const [externalProviders, setExternalProviders] = useState<ExternalProvider[]>([]);
+  const [isLoadingProviders, setIsLoadingProviders] = useState(true);
+
+  // Load available personas and providers on component mount
   useEffect(() => {
     loadAvailablePersonas();
+    loadExternalProviders();
   }, []);
 
   const loadAvailablePersonas = async () => {
@@ -52,6 +58,19 @@ export const TeamComposer: React.FC<TeamComposerProps> = ({
     }
   };
 
+  const loadExternalProviders = async () => {
+    try {
+      setIsLoadingProviders(true);
+      const providers = await externalProvidersApi.list();
+      setExternalProviders(providers.filter(p => p.status === 'active'));
+    } catch (error) {
+      console.error('Error loading external providers:', error);
+      // Fail silently - external providers are optional
+    } finally {
+      setIsLoadingProviders(false);
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (isLoading || formData.selectedPersonas.length === 0) return;
@@ -59,6 +78,9 @@ export const TeamComposer: React.FC<TeamComposerProps> = ({
     const selectedPersonaObjects = availablePersonas.filter(p => 
       formData.selectedPersonas.includes(p.persona_id)
     );
+
+    // Determine if selected provider is external
+    const selectedExternalProvider = externalProviders.find(p => p.id === formData.ai_provider);
 
     await onSubmit({
       name: formData.name,
@@ -68,6 +90,8 @@ export const TeamComposer: React.FC<TeamComposerProps> = ({
         ai_provider: formData.ai_provider,
         ollama_url: formData.ollama_url,
         team_size: formData.selectedPersonas.length,
+        external_provider: selectedExternalProvider || null,
+        is_external: !!selectedExternalProvider,
       }
     });
   };
@@ -133,9 +157,25 @@ export const TeamComposer: React.FC<TeamComposerProps> = ({
             required
           >
             <option value="ollama">Ollama (Local)</option>
-            <option value="openai">OpenAI (Cloud)</option>
-            <option value="anthropic">Anthropic (Cloud)</option>
+            {isLoadingProviders && (
+              <option disabled>Loading external providers...</option>
+            )}
+            {externalProviders.map((provider) => (
+              <option key={provider.id} value={provider.id}>
+                {provider.name} ({provider.provider_type})
+              </option>
+            ))}
+            {!isLoadingProviders && externalProviders.length === 0 && (
+              <option disabled>No external providers configured</option>
+            )}
           </select>
+          {!isLoadingProviders && externalProviders.length === 0 && (
+            <div style={{ fontSize: '0.875rem', color: '#8FA8CC', marginTop: '0.25rem' }}>
+              <a href="/settings/connected-services" style={{ color: '#00BFFF', textDecoration: 'underline' }}>
+                Add external providers
+              </a> to use external AI models
+            </div>
+          )}
         </div>
       </div>
 

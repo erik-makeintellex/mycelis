@@ -5,7 +5,7 @@
 
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { HomeIcon, DocumentTextIcon, ChartBarIcon, CogIcon, EyeIcon, BeakerIcon } from '@heroicons/react/24/outline';
+import { HomeIcon, DocumentTextIcon, ChartBarIcon, CogIcon, EyeIcon, BeakerIcon, LinkIcon } from '@heroicons/react/24/outline';
 import { Logo } from './Logo';
 import { useSystemStatus } from '../hooks/useApi';
 
@@ -20,6 +20,7 @@ export const Sidebar: React.FC = () => {
     { name: 'MCP Context Viewer', href: '/mcp-context', icon: EyeIcon },
     { name: 'Agent Validation', href: '/validation', icon: BeakerIcon },
     { name: 'Health Monitor', href: '/health', icon: ChartBarIcon },
+    { name: 'Connected Services', href: '/settings/connected-services', icon: LinkIcon },
   ];
 
   const isActiveRoute = (href: string) => {
@@ -70,7 +71,7 @@ export const Sidebar: React.FC = () => {
                     transition: 'all 0.2s'
                   }}
                 >
-                  <Icon style={{ width: '1rem', height: '1rem' }} />
+                  <Icon className="w-4 h-4" style={{ width: '16px', height: '16px', minWidth: '16px', minHeight: '16px' }} />
                   <span>{item.name}</span>
                 </Link>
               </li>

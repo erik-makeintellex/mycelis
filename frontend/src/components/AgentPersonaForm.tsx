@@ -152,7 +152,7 @@ export const AgentPersonaForm: React.FC<AgentPersonaFormProps> = ({
               borderRadius: '0.25rem'
             }}
           >
-            <XMarkIcon style={{ width: '1.5rem', height: '1.5rem' }} />
+            <XMarkIcon className="w-5 h-5" style={{ width: '20px', height: '20px', minWidth: '20px', minHeight: '20px' }} />
           </button>
         </div>
 

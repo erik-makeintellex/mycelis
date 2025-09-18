@@ -58,7 +58,7 @@ export const ValidationDashboard: React.FC<ValidationDashboardProps> = ({ stats 
         }}>
           <div className="bg-navy-medium/50 rounded-lg p-4">
             <div className="flex items-center gap-2 mb-2">
-              <CheckCircleIcon className="w-5 h-5 text-green-400" style={{width: '1.25rem', height: '1.25rem'}} />
+              <CheckCircleIcon className="w-5 h-5 text-green-400" />
               <span className="font-medium text-primary">Passed</span>
             </div>
             <p className="text-2xl font-bold text-green-400">{stats.passed}</p>
@@ -66,7 +66,7 @@ export const ValidationDashboard: React.FC<ValidationDashboardProps> = ({ stats 
 
           <div className="bg-navy-medium/50 rounded-lg p-4">
             <div className="flex items-center gap-2 mb-2">
-              <ExclamationTriangleIcon className="w-5 h-5 text-red-400" style={{width: '1.25rem', height: '1.25rem'}} />
+              <ExclamationTriangleIcon className="w-5 h-5 text-red-400" />
               <span className="font-medium text-primary">Failed</span>
             </div>
             <p className="text-2xl font-bold text-red-400">{stats.failed}</p>
@@ -74,7 +74,7 @@ export const ValidationDashboard: React.FC<ValidationDashboardProps> = ({ stats 
 
           <div className="bg-navy-medium/50 rounded-lg p-4">
             <div className="flex items-center gap-2 mb-2">
-              <ClockIcon className="w-5 h-5 text-blue-electric animate-pulse" style={{width: '1.25rem', height: '1.25rem'}} />
+              <ClockIcon className="w-5 h-5 text-blue-electric animate-pulse" />
               <span className="font-medium text-primary">Running</span>
             </div>
             <p className="text-2xl font-bold text-blue-electric">{stats.running}</p>
@@ -82,7 +82,7 @@ export const ValidationDashboard: React.FC<ValidationDashboardProps> = ({ stats 
 
           <div className="bg-navy-medium/50 rounded-lg p-4">
             <div className="flex items-center gap-2 mb-2">
-              <BeakerIcon className="w-5 h-5 text-purple-400" style={{width: '1.25rem', height: '1.25rem'}} />
+              <BeakerIcon className="w-5 h-5 text-purple-400" />
               <span className="font-medium text-primary">Total Tests</span>
             </div>
             <p className="text-2xl font-bold text-purple-400">{stats.total}</p>
@@ -90,7 +90,7 @@ export const ValidationDashboard: React.FC<ValidationDashboardProps> = ({ stats 
 
           <div className="bg-navy-medium/50 rounded-lg p-4">
             <div className="flex items-center gap-2 mb-2">
-              <CheckCircleIcon className="w-5 h-5 text-blue-electric" style={{width: '1.25rem', height: '1.25rem'}} />
+              <CheckCircleIcon className="w-5 h-5 text-blue-electric" />
               <span className="font-medium text-primary">Success Rate</span>
             </div>
             <p className="text-2xl font-bold text-blue-electric">{successRate}%</p>

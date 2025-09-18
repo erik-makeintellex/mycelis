@@ -48,7 +48,7 @@ export const PersonasList: React.FC<PersonasListProps> = ({
       <div className="max-w-6xl mx-auto">
         <div className="flex items-center justify-center py-20">
           <div className="flex items-center gap-3 text-blue-electric">
-            <ClockIcon className="w-8 h-8 animate-pulse" />
+            <ClockIcon className="w-8 h-8 animate-pulse" style={{ width: '32px', height: '32px', minWidth: '32px', minHeight: '32px' }} />
             <span className="text-lg">Loading AI Agent Personas...</span>
           </div>
         </div>
@@ -61,7 +61,7 @@ export const PersonasList: React.FC<PersonasListProps> = ({
     return (
       <div className="card text-center py-12">
         <div className="w-16 h-16 rounded-full bg-red-500/10 flex items-center justify-center mx-auto mb-4">
-          <ExclamationTriangleIcon className="w-8 h-8 text-red-400" />
+          <ExclamationTriangleIcon className="w-8 h-8 text-red-400" style={{ width: '32px', height: '32px', minWidth: '32px', minHeight: '32px' }} />
         </div>
         <h3 className="text-lg font-medium text-primary mb-2">Error Loading Personas</h3>
         <p className="text-secondary mb-6">{error}</p>
@@ -77,12 +77,12 @@ export const PersonasList: React.FC<PersonasListProps> = ({
     return (
       <div className="card text-center py-12">
         <div className="w-16 h-16 rounded-full bg-blue-electric/10 flex items-center justify-center mx-auto mb-4">
-          <CpuChipIcon className="w-8 h-8 text-blue-electric" />
+          <CpuChipIcon className="w-8 h-8 text-blue-electric" style={{ width: '32px', height: '32px', minWidth: '32px', minHeight: '32px' }} />
         </div>
         <h3 className="text-lg font-medium text-primary mb-2">No Agent Personas Found</h3>
         <p className="text-secondary mb-6">Create your first AI agent persona to get started</p>
         <button className="btn btn-primary" onClick={onCreateNew}>
-          <PlusIcon className="w-4 h-4" />
+          <PlusIcon className="w-4 h-4" style={{ width: '16px', height: '16px', minWidth: '16px', minHeight: '16px' }} />
           Create First Agent
         </button>
       </div>

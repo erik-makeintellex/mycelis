@@ -21,11 +21,13 @@
 import { healthApi } from './api/healthApi';
 import { teamsApi } from './api/teamsApi';
 import { tasksApi } from './api/tasksApi';
+import { externalProvidersApi } from './api/externalProvidersApi';
 
 // Re-export the individual API modules
 export { healthApi } from './api/healthApi';
 export { teamsApi } from './api/teamsApi';
 export { tasksApi } from './api/tasksApi';
+export { externalProvidersApi } from './api/externalProvidersApi';
 export { apiClient } from './api/apiClient';
 
 /**
@@ -35,6 +37,7 @@ export const api = {
   health: healthApi,
   teams: teamsApi,
   tasks: tasksApi,
+  externalProviders: externalProvidersApi,
 };
 
 export default api;

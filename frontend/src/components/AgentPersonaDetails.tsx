@@ -137,9 +137,9 @@ export const AgentPersonaDetails: React.FC<AgentPersonaDetailsProps> = ({
                 )}
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
                   {persona.is_active ? (
-                    <CheckCircleIcon style={{ width: '1rem', height: '1rem', color: '#22c55e' }} />
+                    <CheckCircleIcon className="w-4 h-4" style={{ color: '#22c55e', width: '16px', height: '16px', minWidth: '16px', minHeight: '16px' }} />
                   ) : (
-                    <XCircleIcon style={{ width: '1rem', height: '1rem', color: '#6b7280' }} />
+                    <XCircleIcon className="w-4 h-4" style={{ color: '#6b7280', width: '16px', height: '16px', minWidth: '16px', minHeight: '16px' }} />
                   )}
                   <span style={{ 
                     color: persona.is_active ? '#22c55e' : '#6b7280', 
@@ -168,7 +168,7 @@ export const AgentPersonaDetails: React.FC<AgentPersonaDetailsProps> = ({
                 cursor: 'pointer'
               }}
             >
-              <PencilIcon style={{ width: '1rem', height: '1rem' }} />
+              <PencilIcon className="w-4 h-4" style={{ width: '16px', height: '16px', minWidth: '16px', minHeight: '16px' }} />
               Edit
             </button>
             <button
@@ -182,7 +182,7 @@ export const AgentPersonaDetails: React.FC<AgentPersonaDetailsProps> = ({
                 borderRadius: '0.25rem'
               }}
             >
-              <XMarkIcon style={{ width: '1.5rem', height: '1.5rem' }} />
+              <XMarkIcon className="w-5 h-5" style={{ width: '20px', height: '20px', minWidth: '20px', minHeight: '20px' }} />
             </button>
           </div>
         </div>

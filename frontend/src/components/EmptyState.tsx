@@ -40,11 +40,8 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
         boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05)'
       }}
     >
-      <Icon style={{
-        width: '3rem',
-        height: '3rem',
-        color: '#6b7280',
-        margin: '0 auto 1rem'
+      <Icon className="w-12 h-12 mx-auto mb-4" style={{
+        color: '#6b7280'
       }} />
       <h3 style={{
         fontSize: title.includes('No active teams') ? '1.75rem' : '1.5rem',
@@ -77,7 +74,7 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
           textDecoration: 'none'
         }}
       >
-        <RocketLaunchIcon style={{ width: '0.875rem', height: '0.875rem', marginRight: '0.5rem' }} />
+        <RocketLaunchIcon className="w-4 h-4 mr-2" />
         {actionText}
       </button>
     </div>

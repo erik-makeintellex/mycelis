@@ -52,7 +52,7 @@ export const ContextControls: React.FC<ContextControlsProps> = ({
             className="btn btn-secondary"
             title="Add a demo step to see how it works"
           >
-            <PlusIcon className="w-4 h-4" />
+            <PlusIcon className="w-4 h-4" style={{ width: '16px', height: '16px', minWidth: '16px', minHeight: '16px' }} />
             Add Demo Step
           </button>
 
@@ -63,12 +63,12 @@ export const ContextControls: React.FC<ContextControlsProps> = ({
           >
             {isConnected ? (
               <>
-                <PauseIcon className="w-4 h-4" />
+                <PauseIcon className="w-4 h-4" style={{ width: '16px', height: '16px', minWidth: '16px', minHeight: '16px' }} />
                 Stop Live Updates
               </>
             ) : (
               <>
-                <PlayIcon className="w-4 h-4" />
+                <PlayIcon className="w-4 h-4" style={{ width: '16px', height: '16px', minWidth: '16px', minHeight: '16px' }} />
                 Watch Live
               </>
             )}
@@ -80,7 +80,7 @@ export const ContextControls: React.FC<ContextControlsProps> = ({
               className="btn btn-ghost"
               title="Show help information"
             >
-              <InformationCircleIcon className="w-4 h-4" />
+              <InformationCircleIcon className="w-4 h-4" style={{ width: '16px', height: '16px', minWidth: '16px', minHeight: '16px' }} />
               Show Help
             </button>
           )}

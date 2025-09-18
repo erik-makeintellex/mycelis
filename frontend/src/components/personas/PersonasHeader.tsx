@@ -37,14 +37,14 @@ export const PersonasHeader: React.FC<PersonasHeaderProps> = ({
     <div className="card mb-6">
       <div className="flex items-center gap-3 mb-4">
         <div className="w-12 h-12 rounded-xl bg-blue-electric/20 flex items-center justify-center">
-          <CpuChipIcon className="w-6 h-6 text-blue-electric" />
+          <CpuChipIcon className="w-6 h-6 text-blue-electric" style={{ width: '24px', height: '24px', minWidth: '24px', minHeight: '24px' }} />
         </div>
         <div className="flex-1">
           <h1 className="text-2xl font-bold text-primary">AI Agent Personas</h1>
           <p className="text-secondary">Manage and configure your AI agents' personalities and capabilities</p>
         </div>
         <button className="btn btn-primary" onClick={onCreateNew}>
-          <PlusIcon className="w-4 h-4" />
+          <PlusIcon className="w-4 h-4" style={{ width: '16px', height: '16px', minWidth: '16px', minHeight: '16px' }} />
           Create New Agent
         </button>
       </div>
@@ -53,7 +53,7 @@ export const PersonasHeader: React.FC<PersonasHeaderProps> = ({
       {showApiError && (
         <div className="bg-yellow-500/10 border border-yellow-500/30 rounded-lg p-4 mb-4">
           <div className="flex items-start gap-3">
-            <ExclamationTriangleIcon className="w-5 h-5 text-yellow-400 mt-0.5" />
+            <ExclamationTriangleIcon className="w-5 h-5 text-yellow-400 mt-0.5" style={{ width: '20px', height: '20px', minWidth: '20px', minHeight: '20px' }} />
             <div className="flex-1">
               <h3 className="font-semibold text-yellow-400 mb-1">API Connection Issue</h3>
               <p className="text-sm text-secondary">
@@ -69,7 +69,7 @@ export const PersonasHeader: React.FC<PersonasHeaderProps> = ({
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
         <div className="bg-navy-medium/50 rounded-lg p-4">
           <div className="flex items-center gap-2 mb-2">
-            <CheckCircleIcon className="w-5 h-5 text-green-400" />
+            <CheckCircleIcon className="w-5 h-5 text-green-400" style={{ width: '20px', height: '20px', minWidth: '20px', minHeight: '20px' }} />
             <span className="font-medium text-primary">Active Agents</span>
           </div>
           <p className="text-2xl font-bold text-green-400">
@@ -79,7 +79,7 @@ export const PersonasHeader: React.FC<PersonasHeaderProps> = ({
 
         <div className="bg-navy-medium/50 rounded-lg p-4">
           <div className="flex items-center gap-2 mb-2">
-            <CogIcon className="w-5 h-5 text-blue-electric" />
+            <CogIcon className="w-5 h-5 text-blue-electric" style={{ width: '20px', height: '20px', minWidth: '20px', minHeight: '20px' }} />
             <span className="font-medium text-primary">Total Agents</span>
           </div>
           <p className="text-2xl font-bold text-blue-electric">{personas.length}</p>
@@ -87,7 +87,7 @@ export const PersonasHeader: React.FC<PersonasHeaderProps> = ({
 
         <div className="bg-navy-medium/50 rounded-lg p-4">
           <div className="flex items-center gap-2 mb-2">
-            <WrenchScrewdriverIcon className="w-5 h-5 text-purple-400" />
+            <WrenchScrewdriverIcon className="w-5 h-5 text-purple-400" style={{ width: '20px', height: '20px', minWidth: '20px', minHeight: '20px' }} />
             <span className="font-medium text-primary">Total Tools</span>
           </div>
           <p className="text-2xl font-bold text-purple-400">
@@ -97,7 +97,7 @@ export const PersonasHeader: React.FC<PersonasHeaderProps> = ({
 
         <div className="bg-navy-medium/50 rounded-lg p-4">
           <div className="flex items-center gap-2 mb-2">
-            <CheckCircleIcon className="w-5 h-5 text-blue-electric" />
+            <CheckCircleIcon className="w-5 h-5 text-blue-electric" style={{ width: '20px', height: '20px', minWidth: '20px', minHeight: '20px' }} />
             <span className="font-medium text-primary">Ready for Tasks</span>
           </div>
           <p className="text-2xl font-bold text-blue-electric">

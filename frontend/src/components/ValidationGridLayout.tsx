@@ -32,7 +32,7 @@ export const ValidationGridLayout: React.FC<ValidationGridLayoutProps> = ({
             alignItems: 'center',
             gap: '0.5rem'
           }}>
-            <DocumentTextIcon className="w-5 h-5 text-blue-electric" style={{width: '1.25rem', height: '1.25rem'}} />
+            <DocumentTextIcon className="w-5 h-5 text-blue-electric" />
             <h2 style={{
               fontSize: '1.125rem',
               fontWeight: '600',
@@ -60,7 +60,7 @@ export const ValidationGridLayout: React.FC<ValidationGridLayoutProps> = ({
             alignItems: 'center',
             gap: '0.5rem'
           }}>
-            <CpuChipIcon className="w-5 h-5 text-blue-electric" style={{width: '1.25rem', height: '1.25rem'}} />
+            <CpuChipIcon className="w-5 h-5 text-blue-electric" />
             <h2 style={{
               fontSize: '1.125rem',
               fontWeight: '600',

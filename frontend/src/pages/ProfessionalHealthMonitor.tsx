@@ -182,11 +182,8 @@ export const ProfessionalHealthMonitor: React.FC = () => {
             alignItems: 'center', 
             gap: '0.75rem' 
           }}>
-            <ArrowPathIcon style={{ 
-              width: '1.5rem', 
-              height: '1.5rem', 
-              color: '#00BFFF',
-              animation: 'spin 1s linear infinite'
+            <ArrowPathIcon className="w-6 h-6 animate-spin" style={{
+              color: '#00BFFF'
             }} />
             <span style={{ 
               color: '#8FA8CC', 

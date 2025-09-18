@@ -33,7 +33,7 @@ export const PersonaMetrics: React.FC<PersonaMetricsProps> = ({
         alignItems: 'center',
         gap: '0.5rem'
       }}>
-        <ChartBarIcon style={{ width: '1rem', height: '1rem' }} />
+        <ChartBarIcon className="w-4 h-4" style={{ width: '16px', height: '16px', minWidth: '16px', minHeight: '16px' }} />
         Performance Metrics
       </h3>
 
@@ -46,7 +46,7 @@ export const PersonaMetrics: React.FC<PersonaMetricsProps> = ({
           textAlign: 'center',
           color: '#8FA8CC'
         }}>
-          <ClockIcon style={{ width: '1.5rem', height: '1.5rem', margin: '0 auto 0.5rem' }} />
+          <ClockIcon className="w-6 h-6 mx-auto mb-2" style={{ width: '24px', height: '24px', minWidth: '24px', minHeight: '24px' }} />
           Loading metrics...
         </div>
       ) : metrics ? (

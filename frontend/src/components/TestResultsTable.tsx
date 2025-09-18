@@ -50,13 +50,13 @@ export const TestResultsTable: React.FC<TestResultsTableProps> = ({
   const getStatusIcon = (status: BehaviorTest['status']) => {
     switch (status) {
       case 'passed':
-        return <CheckCircleIcon className="w-4 h-4 text-green-400" style={{width: '1rem', height: '1rem'}} />;
+        return <CheckCircleIcon className="w-4 h-4 text-green-400" />;
       case 'failed':
-        return <ExclamationTriangleIcon className="w-4 h-4 text-red-400" style={{width: '1rem', height: '1rem'}} />;
+        return <ExclamationTriangleIcon className="w-4 h-4 text-red-400" />;
       case 'running':
-        return <ClockIcon className="w-4 h-4 text-blue-electric animate-pulse" style={{width: '1rem', height: '1rem'}} />;
+        return <ClockIcon className="w-4 h-4 text-blue-electric animate-pulse" />;
       default:
-        return <ClockIcon className="w-4 h-4 text-secondary" style={{width: '1rem', height: '1rem'}} />;
+        return <ClockIcon className="w-4 h-4 text-secondary" />;
     }
   };
 
@@ -89,7 +89,7 @@ export const TestResultsTable: React.FC<TestResultsTableProps> = ({
     return (
       <div className="text-center py-12">
         <div className="w-12 h-12 rounded-full bg-blue-electric/10 flex items-center justify-center mx-auto mb-4">
-          <CpuChipIcon className="w-6 h-6 text-blue-electric" style={{width: '1.5rem', height: '1.5rem'}} />
+          <CpuChipIcon className="w-6 h-6 text-blue-electric" />
         </div>
         <h3 className="text-lg font-medium text-primary mb-2">No Tests Available</h3>
         <p className="text-secondary">No behavioral tests have been configured yet</p>
@@ -133,7 +133,7 @@ export const TestResultsTable: React.FC<TestResultsTableProps> = ({
           <div className="flex items-center justify-between text-xs">
             <div className="flex items-center gap-2">
               <div className={`w-6 h-6 rounded-full flex items-center justify-center ${getPersonaIcon(test.persona)}`}>
-                <CpuChipIcon className="w-3 h-3" style={{width: '0.75rem', height: '0.75rem'}} />
+                <CpuChipIcon className="w-3 h-3" />
               </div>
               <span className="text-secondary">{test.persona}</span>
             </div>
