@@ -1,133 +1,133 @@
 /**
- * Individual persona card component for displaying agent persona details in grid view.
+ * PersonaCard - The foundational visual building block for the Agent Library.
  *
- * Presents key persona information including name, type, description, tools,
- * and system prompt structure in a compact, interactive card format. Supports
- * click-to-select functionality for detailed view and visual indicators for
- * persona status and capabilities.
- *
- * @param persona - Agent persona data to display
- * @param onSelect - Callback when card is clicked for detailed view
- * @returns {JSX.Element} Interactive persona card with complete details
+ * A single, reusable component that renders an agent persona with standardized
+ * styling and fixed dimensions for consistent grid layout. Built for Phase V.1
+ * Agent Library & Team Composer system.
  */
 
 import React from 'react';
-import {
-  CpuChipIcon,
-  CheckCircleIcon,
-  ClockIcon
-} from '@heroicons/react/24/outline';
-import { type AgentPersona } from '../../services/agentPersonas';
+import { Cpu, Edit3, CheckCircle, XCircle } from 'lucide-react';
 
-interface PersonaCardProps {
-  persona: AgentPersona;
-  onSelect: (persona: AgentPersona) => void;
+export interface PersonaCardData {
+  persona_id: string;
+  name: string;
+  description: string;
+  category?: string;
+  allowed_tools: string[];
+  is_active: boolean;
+  default_provider: string;
+  default_model: string;
 }
 
-export const PersonaCard: React.FC<PersonaCardProps> = ({ persona, onSelect }) => {
-  const getToolIcon = (toolName: string): string => {
-    switch (toolName) {
-      case 'web_search':
-        return '🔍';
-      case 'write_text_file':
-        return '📝';
-      default:
-        return '🔧';
+interface PersonaCardProps {
+  persona: PersonaCardData;
+  variant?: 'library' | 'team-composer';
+  onEdit?: (personaId: string) => void;
+  onAddToTeam?: (persona: PersonaCardData) => void;
+  showAddButton?: boolean;
+}
+
+export const PersonaCard: React.FC<PersonaCardProps> = ({
+  persona,
+  variant = 'library',
+  onEdit,
+  onAddToTeam,
+  showAddButton = false
+}) => {
+  const getCategoryColor = (category?: string) => {
+    switch (category?.toLowerCase()) {
+      case 'research': return 'text-blue-400';
+      case 'content': return 'text-green-400';
+      case 'financial': return 'text-yellow-400';
+      case 'analysis': return 'text-purple-400';
+      case 'creative': return 'text-pink-400';
+      case 'technical': return 'text-orange-400';
+      default: return 'text-gray-400';
     }
   };
-
-  const getPersonaTypeInfo = (tools: string[]) => {
-    if (tools.includes('web_search')) {
-      return { type: 'Research Agent', color: 'text-blue-400', bgColor: 'bg-blue-400/20' };
-    }
-    if (tools.includes('write_text_file')) {
-      return { type: 'Content Agent', color: 'text-green-400', bgColor: 'bg-green-400/20' };
-    }
-    return { type: 'General Agent', color: 'text-purple-400', bgColor: 'bg-purple-400/20' };
-  };
-
-  const formatDate = (dateString: string | null | undefined): string => {
-    if (!dateString) {
-      return 'Unknown';
-    }
-
-    try {
-      const date = new Date(dateString);
-      if (isNaN(date.getTime())) {
-        return 'Invalid date';
-      }
-      return date.toLocaleDateString();
-    } catch (error) {
-      console.warn('Failed to format date:', dateString, error);
-      return 'Invalid date';
-    }
-  };
-
-  const typeInfo = getPersonaTypeInfo(persona.allowed_tools);
 
   return (
-    <div
-      className="card hover:border-blue-electric/30 transition-all duration-200 cursor-pointer"
-      onClick={() => onSelect(persona)}
-    >
+    <div className="bg-navy-medium border border-gray-700 rounded-lg p-4 flex flex-col h-64">
       {/* Header */}
-      <div className="flex items-start gap-3 mb-4">
-        <div className={`w-12 h-12 rounded-xl ${typeInfo.bgColor} flex items-center justify-center`}>
-          <CpuChipIcon className={`w-6 h-6 ${typeInfo.color}`} />
-        </div>
+      <div className="flex items-center space-x-4 mb-4">
+        <Cpu className="h-8 w-8 text-blue-electric" />
         <div className="flex-1 min-w-0">
-          <h3 className="font-semibold text-primary truncate">{persona.name}</h3>
-          <p className={`text-sm ${typeInfo.color}`}>{typeInfo.type}</p>
-        </div>
-        {persona.is_active && (
-          <div className="w-3 h-3 bg-green-400 rounded-full animate-pulse" />
-        )}
-      </div>
-
-      {/* Description */}
-      <p className="text-sm text-secondary mb-4 line-clamp-2">
-        {persona.description || "No description available"}
-      </p>
-
-      {/* Tools */}
-      <div className="mb-4">
-        <h4 className="text-xs font-medium text-primary mb-2">AVAILABLE TOOLS</h4>
-        <div className="flex flex-wrap gap-2">
-          {persona.allowed_tools.map((tool) => (
-            <span
-              key={tool}
-              className="inline-flex items-center gap-1 px-2 py-1 bg-navy-medium/50 rounded-full text-xs text-secondary"
-            >
-              <span>{getToolIcon(tool)}</span>
-              {tool}
-            </span>
-          ))}
+          <h3 className="text-white font-semibold text-lg truncate">
+            {persona.name}
+          </h3>
+          {persona.category && (
+            <p className={`text-sm ${getCategoryColor(persona.category)}`}>
+              {persona.category}
+            </p>
+          )}
         </div>
       </div>
 
-      {/* System Prompt Preview */}
-      <div className="mb-4">
-        <h4 className="text-xs font-medium text-primary mb-2">PROMPT STRUCTURE</h4>
-        <div className="bg-navy-deep/50 rounded p-2">
-          <code className="text-xs text-secondary font-mono">
-            {persona.system_prompt.includes('<instructions>')
-              ? '✓ XML-structured prompt'
-              : 'Plain text prompt'
-            }
-          </code>
+      {/* Body */}
+      <div className="flex-grow">
+        <p className="text-gray-300 text-sm mb-4 line-clamp-3">
+          {persona.description}
+        </p>
+
+        {/* Available Tools Section */}
+        <div className="mb-4">
+          <h4 className="text-white text-sm font-medium mb-2">Available Tools</h4>
+          <div className="flex flex-wrap gap-1">
+            {persona.allowed_tools.slice(0, 3).map((tool, index) => (
+              <span
+                key={index}
+                className="inline-flex items-center px-2 py-1 rounded-md text-xs font-medium bg-blue-electric/20 text-blue-electric"
+              >
+                {tool}
+              </span>
+            ))}
+            {persona.allowed_tools.length > 3 && (
+              <span className="inline-flex items-center px-2 py-1 rounded-md text-xs font-medium bg-gray-600 text-gray-300">
+                +{persona.allowed_tools.length - 3}
+              </span>
+            )}
+          </div>
         </div>
       </div>
 
       {/* Footer */}
-      <div className="flex items-center justify-between text-xs text-secondary pt-4 border-t border-navy-medium/30">
-        <span>Updated {formatDate(persona.updated_at)}</span>
-        <div className="flex items-center gap-1">
-          {persona.is_active ? (
-            <CheckCircleIcon className="w-4 h-4 text-green-400" />
-          ) : (
-            <ClockIcon className="w-4 h-4 text-secondary" />
+      <div className="mt-auto pt-4 border-t border-gray-700">
+        <div className="flex items-center justify-between">
+          {/* Status Badge */}
+          <div className="flex items-center space-x-2">
+            {persona.is_active ? (
+              <div className="flex items-center space-x-1">
+                <CheckCircle className="h-4 w-4 text-green-400" />
+                <span className="text-green-400 text-sm font-medium">Active</span>
+              </div>
+            ) : (
+              <div className="flex items-center space-x-1">
+                <XCircle className="h-4 w-4 text-red-400" />
+                <span className="text-red-400 text-sm font-medium">Inactive</span>
+              </div>
+            )}
+          </div>
+
+          {/* Action Button */}
+          {variant === 'library' && (
+            <button
+              onClick={() => onEdit?.(persona.persona_id)}
+              className="flex items-center space-x-1 px-3 py-1 bg-gray-600 hover:bg-gray-500 text-white text-sm rounded-md transition-colors"
+            >
+              <Edit3 className="h-3 w-3" />
+              <span>Edit</span>
+            </button>
           )}
-          <span>{persona.is_active ? 'Active' : 'Inactive'}</span>
+
+          {variant === 'team-composer' && showAddButton && (
+            <button
+              onClick={() => onAddToTeam?.(persona)}
+              className="px-3 py-1 bg-blue-electric hover:bg-blue-electric/80 text-white text-sm rounded-md transition-colors"
+            >
+              Add to Team
+            </button>
+          )}
         </div>
       </div>
     </div>

@@ -7,6 +7,8 @@ import { ExecutiveBrief } from './pages/ExecutiveBrief';
 import { ProfessionalExecutiveBrief } from './pages/ProfessionalExecutiveBrief';
 import { ProfessionalHealthMonitor } from './pages/ProfessionalHealthMonitor';
 import { AgentPersonas } from './pages/AgentPersonas';
+import { CreateAgentPersona } from './pages/CreateAgentPersona';
+import { TeamComposer } from './pages/TeamComposer';
 import { McpContextViewer } from './pages/McpContextViewer';
 import { AgentValidation } from './pages/AgentValidation';
 import { ConnectedServices } from './pages/ConnectedServices';
@@ -43,6 +45,8 @@ function App() {
           <Route path="/executive-brief" element={<ProfessionalExecutiveBrief />} />
           <Route path="/executive-brief-old" element={<ExecutiveBrief />} />
           <Route path="/agent-personas" element={<AgentPersonas />} />
+          <Route path="/agent-personas/new" element={<CreateAgentPersona />} />
+          <Route path="/team-composer" element={<TeamComposer />} />
           <Route path="/mcp-context" element={<McpContextViewer />} />
           <Route path="/validation" element={<AgentValidation />} />
           <Route path="/health" element={<ProfessionalHealthMonitor />} />

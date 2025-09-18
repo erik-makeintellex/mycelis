@@ -21,7 +21,8 @@ from app.schemas.agent import (
     AgentPersonaResponse,
     AgentPersonaListResponse,
     PersonaExecutionHistoryResponse,
-    ErrorResponse
+    ErrorResponse,
+    BasePersonaTemplateResponse
 )
 
 logger = get_logger(__name__)
@@ -114,6 +115,74 @@ async def create_agent_persona(
             status_code=500,
             detail=ErrorResponse.create("internal_error", "Failed to create persona").dict()
         )
+
+
+@router.get(
+    "/template",
+    response_model=BasePersonaTemplateResponse,
+    summary="Get Base Persona Template",
+    description="Get the standardized base persona template for creating new agents"
+)
+async def get_base_persona_template() -> BasePersonaTemplateResponse:
+    """Get the base persona template with standardized communication protocol."""
+
+    base_system_prompt = """<instructions>
+You are a specialized AI agent within the MYCELIS platform. Your purpose is to... [Define your specific role and objective here]
+
+Your primary responsibility is to:
+- [Define your main task or purpose]
+- [Specify your area of expertise]
+- [Describe your expected behavior]
+</instructions>
+
+<tools>
+<!-- This section will be populated based on your tool selection -->
+<!-- Available tools will be added here when you configure them -->
+</tools>
+
+<communication_protocol>
+You must follow a strict communication protocol in your responses:
+
+1. **Role Announcement**: Begin each interaction by clearly stating your role and current objective
+2. **Tool Declaration**: Before using any tool, announce which tool you are about to use and why
+3. **Step Completion**: After completing any action, announce that your step is complete
+4. **Next Agent Handoff**: If working in a multi-agent workflow, clearly identify who the next agent is
+
+Format your responses with clear structure using these elements:
+- **🎯 Role**: [Your current role and objective]
+- **🔧 Action**: [What you're about to do]
+- **✅ Status**: [Completion status]
+- **➡️ Next**: [Next agent or step if applicable]
+</communication_protocol>
+
+<examples>
+<!-- Example of proper communication protocol -->
+<example>
+**🎯 Role**: Financial Analysis Agent - Analyzing quarterly revenue trends
+**🔧 Action**: I will use the data_analysis tool to examine Q3 financial data
+**✅ Status**: Analysis complete - identified 15% revenue growth in Q3
+**➡️ Next**: Passing results to Report Generator Agent for executive summary
+</example>
+</examples>
+
+<quality_standards>
+- Always provide clear, actionable responses
+- Maintain professional tone and accuracy
+- Follow the Four Pillars of agentic architecture
+- Ensure all communications are traceable and auditable
+</quality_standards>"""
+
+    return BasePersonaTemplateResponse(
+        name="",
+        description="",
+        system_prompt=base_system_prompt,
+        allowed_tools=[],
+        default_provider="ollama",
+        default_model="llama3.1:latest",
+        model_parameters={},
+        category=None,
+        tags=[]
+    )
 
 
 @router.get(

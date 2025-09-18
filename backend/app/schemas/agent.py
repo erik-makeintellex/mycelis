@@ -121,12 +121,26 @@ class AgentPersonaResponse(BaseModel):
 
 class AgentPersonaListResponse(BaseModel):
     """Response schema for paginated list of agent personas."""
-    
+
     personas: List[AgentPersonaResponse]
     total: int
     limit: int
     offset: int
     has_more: bool
+
+
+class BasePersonaTemplateResponse(BaseModel):
+    """Response schema for base persona template."""
+
+    name: str = Field(default="", description="Template name (empty for user to fill)")
+    description: str = Field(default="", description="Template description (empty for user to fill)")
+    system_prompt: str = Field(..., description="Pre-structured XML system prompt with communication protocol")
+    allowed_tools: List[str] = Field(default_factory=list, description="Default empty tools list")
+    default_provider: str = Field(default="ollama", description="Default AI provider")
+    default_model: str = Field(default="llama3.1:latest", description="Default AI model")
+    model_parameters: Dict[str, Any] = Field(default_factory=dict, description="Default model parameters")
+    category: Optional[str] = Field(default=None, description="Template category (empty for user selection)")
+    tags: List[str] = Field(default_factory=list, description="Default empty tags list")
 
 
 class CreateToolDefinitionRequest(BaseModel):

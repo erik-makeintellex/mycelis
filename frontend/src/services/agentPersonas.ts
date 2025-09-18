@@ -22,7 +22,7 @@
 import axios from 'axios';
 
 // API Configuration
-const API_BASE_URL = (import.meta.env?.VITE_API_URL as string) || 'http://localhost:9000';
+const API_BASE_URL = (import.meta.env?.VITE_API_URL as string) || 'http://localhost:8000';
 const API_VERSION = '/api/v1';
 
 // Create axios instance for Agent Personas API
@@ -145,6 +145,18 @@ export interface PersonaPerformanceMetrics {
   success_rate: number;
 }
 
+export interface BasePersonaTemplate {
+  name: string;
+  description: string;
+  system_prompt: string;
+  allowed_tools: string[];
+  default_provider: string;
+  default_model: string;
+  model_parameters: Record<string, any>;
+  category: string | null;
+  tags: string[];
+}
+
 /**
  * Agent Personas API Services
  */
@@ -221,6 +233,16 @@ export const agentPersonasApi = {
   async listToolDefinitions(): Promise<ToolDefinitionListResponse> {
     const response = await agentPersonasClient.get<ToolDefinitionListResponse>(
       '/tool-definitions'
+    );
+    return response.data;
+  },
+
+  /**
+   * Get base persona template for creating new agents
+   */
+  async getBasePersonaTemplate(): Promise<BasePersonaTemplate> {
+    const response = await agentPersonasClient.get<BasePersonaTemplate>(
+      '/agent-personas/template'
     );
     return response.data;
   },
