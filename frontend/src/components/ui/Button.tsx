@@ -14,7 +14,7 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
 
 export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   ({ variant = 'primary', size = 'md', className, children, ...props }, ref) => {
-    const baseStyles = "inline-flex items-center justify-center rounded-lg font-semibold transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-blue-electric focus:ring-offset-2 focus:ring-offset-navy-deep disabled:opacity-50 disabled:pointer-events-none transform hover:scale-[1.02] active:scale-[0.98] group";
+    const baseStyles = "inline-flex items-center justify-center rounded-lg font-semibold transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-blue-electric focus:ring-offset-2 focus:ring-offset-navy-deep focus:ring-opacity-60 disabled:opacity-50 disabled:pointer-events-none transform hover:scale-[1.02] active:scale-[0.98] group";
 
     const variantStyles = {
       primary: "bg-gradient-to-r from-blue-electric to-blue-electric/90 text-navy-deep hover:from-blue-electric/90 hover:to-blue-electric/80 shadow-lg shadow-blue-electric/20 hover:shadow-blue-electric/30 border border-blue-electric/20",

@@ -1,13 +1,13 @@
 /**
  * AgentPersonas Page - User-Centric Agent Library Re-Architecture
  *
- * Implements the new 2-panel design following "Browse, Discover, and Create with Intent" philosophy:
- * - Panel 1: CategoryNavigator (fixed-width sidebar)
- * - Panel 2: Agent Library Grid with AgentCard components
+ * Implements the modern tab-based design following "Browse, Discover, and Create with Intent" philosophy:
+ * - Header: CategoryNavigator (horizontal tab navigation)
+ * - Main: Agent Library Grid with AgentCard components
  */
 
 import { useState } from 'react';
-import { CategoryNavigator } from '../components/personas/CategoryNavigator';
+import { TeamsSidebar } from '../components/personas/TeamsSidebar';
 import { AgentCard } from '../components/personas/AgentCard';
 import { CreateAgentModal } from '../components/personas/CreateAgentModal';
 import { Button } from '../components/ui/Button';
@@ -95,45 +95,66 @@ export const AgentPersonasPage = () => {
     }
   ];
 
-  const [selectedCategory, setSelectedCategory] = useState('all');
+  const [selectedTeams, setSelectedTeams] = useState(['all']);
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
 
-  // Map category IDs to filter logic
-  const getCategoryFilteredPersonas = (categoryId: string) => {
-    switch (categoryId) {
-      case 'all':
-        return personas;
-      case 'research':
-        return personas.filter(p => p.category === 'Research' || p.category === 'Analysis');
-      case 'content':
-        return personas.filter(p => p.category === 'Content');
-      case 'orchestration':
-        return personas.filter(p => p.category === 'Orchestration');
-      case 'custom':
-        return personas.filter(p => p.category === 'Custom');
-      default:
-        return personas;
+  // Map team IDs to filter logic for multiple teams
+  const getMultiTeamFilteredPersonas = (teamIds: string[]) => {
+    if (teamIds.includes('all')) {
+      return personas;
     }
+
+    const allFilteredPersonas = new Set<AgentPersona>();
+
+    teamIds.forEach(teamId => {
+      let teamPersonas: AgentPersona[] = [];
+
+      switch (teamId) {
+        case 'research-team':
+          teamPersonas = personas.filter(p => p.category === 'Research' || p.category === 'Analysis');
+          break;
+        case 'content-team':
+          teamPersonas = personas.filter(p => p.category === 'Content');
+          break;
+        case 'analysis-team':
+          teamPersonas = personas.filter(p => p.category === 'Analysis');
+          break;
+        case 'orchestration-team':
+          teamPersonas = personas.filter(p => p.category === 'Orchestration');
+          break;
+        case 'custom-team':
+          teamPersonas = personas.filter(p => p.category === 'Custom');
+          break;
+      }
+
+      teamPersonas.forEach(persona => allFilteredPersonas.add(persona));
+    });
+
+    return Array.from(allFilteredPersonas);
   };
 
-  const filteredPersonas = getCategoryFilteredPersonas(selectedCategory);
+  const filteredPersonas = getMultiTeamFilteredPersonas(selectedTeams);
+  console.log('Selected teams:', selectedTeams, 'Filtered personas:', filteredPersonas.length);
 
-  // Get category display name
-  const getCategoryDisplayName = (categoryId: string) => {
-    switch (categoryId) {
-      case 'all':
-        return 'All Personas';
-      case 'research':
-        return 'Research & Analysis';
-      case 'content':
-        return 'Content & Documentation';
-      case 'orchestration':
-        return 'Team Orchestration';
-      case 'custom':
-        return 'Custom Agents';
-      default:
-        return 'All Personas';
+  // Get display name for multiple teams
+  const getSelectedTeamsDisplayName = (teamIds: string[]) => {
+    if (teamIds.includes('all') || teamIds.length === 0) {
+      return 'All Agents';
     }
+
+    if (teamIds.length === 1) {
+      const teamId = teamIds[0];
+      switch (teamId) {
+        case 'research-team': return 'Research Team';
+        case 'content-team': return 'Content Team';
+        case 'analysis-team': return 'Analysis Team';
+        case 'orchestration-team': return 'Orchestration Team';
+        case 'custom-team': return 'Custom Team';
+        default: return 'Selected Team';
+      }
+    }
+
+    return `${teamIds.length} Teams Selected`;
   };
 
   const handleCreateAgent = async (agentData: CreateAgentData) => {
@@ -161,35 +182,59 @@ export const AgentPersonasPage = () => {
     console.log('Add to team:', agentId);
   };
 
-  return (
-    <div className="flex h-screen bg-navy-deep text-text-primary">
-      {/* Panel 1: Category Navigator (Fixed-width left sidebar) */}
-      <div className="w-64 border-r border-gray-700 flex-shrink-0">
-        <CategoryNavigator
-          selectedCategory={selectedCategory}
-          onSelectCategory={setSelectedCategory}
-        />
-      </div>
+  const handleToggleTeam = (teamId: string) => {
+    setSelectedTeams(prev => {
+      console.log('Toggling team:', teamId, 'Current selection:', prev);
 
-      {/* Panel 2: Agent Library Grid (Remaining width main content) */}
+      if (teamId === 'all') {
+        return ['all'];
+      }
+
+      // Remove 'all' when selecting specific teams
+      const filteredTeams = prev.filter(id => id !== 'all');
+
+      if (filteredTeams.includes(teamId)) {
+        // Remove team
+        const newTeams = filteredTeams.filter(id => id !== teamId);
+        const result = newTeams.length === 0 ? ['all'] : newTeams;
+        console.log('Removing team, new selection:', result);
+        return result;
+      } else {
+        // Add team
+        const result = [...filteredTeams, teamId];
+        console.log('Adding team, new selection:', result);
+        return result;
+      }
+    });
+  };
+
+  return (
+    <div className="flex flex-row h-screen bg-navy-deep text-text-primary" style={{ display: 'flex', flexDirection: 'row' }}>
+      {/* Left Sidebar: Teams */}
+      <TeamsSidebar
+        selectedTeams={selectedTeams}
+        onToggleTeam={handleToggleTeam}
+      />
+
+      {/* Main Content: Agent Library */}
       <div className="flex-1 flex flex-col overflow-hidden">
-        {/* Enhanced Header */}
-        <div className="flex items-center justify-between p-6 border-b border-grey-600/30 bg-gradient-to-r from-navy-deep via-navy-medium/50 to-navy-deep backdrop-blur-sm">
-          <div className="flex items-center gap-4">
-            <div className="flex flex-col">
-              <h1 className="text-2xl font-bold text-text-primary tracking-tight mb-1">
-                {getCategoryDisplayName(selectedCategory)}
+        {/* Enhanced Content Header with Professional Typography */}
+        <div className="flex items-center justify-between p-6 md:p-8 border-b border-grey-600/30 bg-gradient-to-r from-navy-deep via-navy-medium/50 to-navy-deep backdrop-blur-sm">
+          <div className="flex items-center gap-6">
+            <div className="flex flex-col space-y-3">
+              <h1 className="text-3xl font-bold text-text-primary tracking-tight leading-tight">
+                {getSelectedTeamsDisplayName(selectedTeams)}
               </h1>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-4">
                 <div className="flex items-center">
-                  <div className="w-2 h-2 rounded-full bg-success mr-2 animate-pulse shadow-sm"></div>
-                  <p className="text-text-secondary font-medium tracking-wide">
+                  <div className="w-2.5 h-2.5 rounded-full bg-success mr-3 animate-pulse shadow-sm"></div>
+                  <p className="text-text-secondary font-medium text-base tracking-wide">
                     {filteredPersonas.length} agent{filteredPersonas.length !== 1 ? 's' : ''} available
                   </p>
                 </div>
-                {selectedCategory !== 'all' && (
-                  <div className="text-text-tertiary text-sm font-medium">
-                    • Filtered by category
+                {!selectedTeams.includes('all') && selectedTeams.length > 0 && (
+                  <div className="text-text-tertiary text-sm font-medium bg-navy-medium/60 px-3 py-1 rounded-full border border-grey-600/40">
+                    • {selectedTeams.length} team{selectedTeams.length !== 1 ? 's' : ''} selected
                   </div>
                 )}
               </div>
@@ -205,10 +250,10 @@ export const AgentPersonasPage = () => {
           </Button>
         </div>
 
-        {/* Enhanced Agent Grid */}
-        <div className="flex-1 overflow-y-auto p-6 bg-gradient-to-br from-navy-deep/50 to-navy-light/20">
+        {/* Enhanced Agent Grid with Improved Spacing */}
+        <div className="flex-1 overflow-y-auto p-6 md:p-8 bg-gradient-to-br from-navy-deep/50 to-navy-light/20">
           {filteredPersonas.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 max-w-7xl mx-auto">
+            <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-6 md:gap-8">
               {filteredPersonas.map((persona, index) => (
                 <div
                   key={persona.id}
@@ -226,15 +271,15 @@ export const AgentPersonasPage = () => {
               ))}
             </div>
           ) : (
-            <div className="flex flex-col items-center justify-center h-64 text-center max-w-md mx-auto">
-              <div className="mb-6 p-4 rounded-full bg-gradient-to-br from-grey-700/50 to-grey-600/30 border border-grey-600/40 shadow-lg">
-                <Plus className="h-12 w-12 text-text-tertiary" />
+            <div className="flex flex-col items-center justify-center h-80 text-center max-w-lg mx-auto px-6">
+              <div className="mb-8 p-6 rounded-full bg-gradient-to-br from-grey-700/50 to-grey-600/30 border border-grey-600/40 shadow-lg">
+                <Plus className="h-16 w-16 text-text-tertiary" />
               </div>
-              <h3 className="text-text-primary text-xl font-semibold mb-2 tracking-tight">
-                No agents in this category
+              <h3 className="text-text-primary text-2xl font-semibold mb-4 tracking-tight leading-tight">
+                No agents in this team
               </h3>
-              <p className="text-text-secondary text-sm mb-6 leading-relaxed font-medium">
-                Create your first agent persona to get started with AI-powered workflows
+              <p className="text-text-secondary text-base mb-8 leading-relaxed font-medium max-w-md">
+                Create your first agent persona to get started with AI-powered workflows and unlock powerful automation capabilities.
               </p>
               <Button
                 onClick={() => setIsCreateModalOpen(true)}

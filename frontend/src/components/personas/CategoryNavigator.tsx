@@ -1,6 +1,6 @@
 /**
- * CategoryNavigator - Fixed-width left sidebar for category-based browsing
- * Panel 1 of the 2-panel Agent Library architecture
+ * CategoryNavigator - Horizontal tab-style header for category-based browsing
+ * Modern tab navigation for the Agent Library architecture
  */
 
 import React from 'react';
@@ -60,18 +60,18 @@ const categories: Category[] = [
 
 export const CategoryNavigator = ({ selectedCategory, onSelectCategory }: CategoryNavigatorProps) => {
   return (
-    <nav className="h-full flex flex-col bg-gradient-to-b from-navy-deep to-navy-light border-r border-grey-600/40 backdrop-blur-sm">
-      {/* Enhanced Header with gradient overlay */}
-      <div className="p-6 border-b border-grey-600/30 bg-gradient-to-r from-navy-deep/90 to-navy-medium/90">
-        <div className="flex items-center gap-2 mb-2">
-          <div className="w-2 h-2 rounded-full bg-blue-electric animate-pulse"></div>
-          <h2 className="text-xl font-bold text-text-primary tracking-tight">Agent Library</h2>
+    <nav className="w-full bg-gradient-to-r from-navy-deep to-navy-light border-b border-grey-600/40 backdrop-blur-sm">
+      {/* Header Section with Enhanced Library Title */}
+      <div className="px-8 pt-6 pb-4">
+        <div className="flex items-center gap-3 mb-2">
+          <div className="w-2.5 h-2.5 rounded-full bg-blue-electric animate-pulse shadow-lg"></div>
+          <h2 className="text-2xl font-bold text-text-primary tracking-tight leading-tight">Agent Library</h2>
         </div>
-        <p className="text-sm text-text-secondary/90 font-medium">Browse by function & expertise</p>
+        <p className="text-base text-text-secondary/90 font-medium tracking-wide">Browse by function & expertise</p>
       </div>
 
-      {/* Enhanced Category List with better spacing and animations */}
-      <div className="flex-1 p-4 space-y-2 overflow-y-auto">
+      {/* Horizontal Tab Navigation with Enhanced Spacing */}
+      <div className="flex items-center space-x-6 border-b border-gray-700/50 pb-6 px-8 overflow-x-auto scrollbar-hide">
         {categories.map((category, index) => {
           const IconComponent = category.icon;
           const isSelected = selectedCategory === category.id;
@@ -81,66 +81,49 @@ export const CategoryNavigator = ({ selectedCategory, onSelectCategory }: Catego
               key={category.id}
               onClick={() => onSelectCategory(category.id)}
               className={cn(
-                "w-full flex items-start p-4 rounded-xl text-left transition-all duration-300 group relative overflow-hidden",
-                "hover:scale-[1.02] hover:shadow-lg hover:shadow-electric",
+                "flex items-center gap-4 p-5 rounded-lg transition-all duration-300 group relative whitespace-nowrap min-w-fit",
+                "hover:scale-[1.02] hover:shadow-lg",
                 isSelected
-                  ? "bg-gradient-electric text-navy-deep shadow-electric-lg scale-[1.02]"
-                  : "text-text-secondary hover:bg-gradient-to-r hover:from-navy-medium/70 hover:to-navy-light/50 hover:text-text-primary border border-grey-700/30 hover:border-grey-600/50"
+                  ? "bg-navy-medium border-b-2 border-blue-electric text-text-primary shadow-lg"
+                  : "text-text-secondary hover:bg-navy-medium/50 hover:text-text-primary border-b-2 border-transparent hover:border-blue-electric/30"
               )}
               style={{
                 animationDelay: `${index * 100}ms`
               }}
             >
-              {/* Background glow effect for selected state */}
-              {isSelected && (
-                <div className="absolute inset-0 bg-gradient-to-r from-blue-electric/20 to-transparent opacity-50 animate-pulse"></div>
-              )}
-
-              {/* Enhanced Icon with better styling */}
+              {/* Enhanced Icon with Professional Styling */}
               <div className={cn(
-                "p-2.5 rounded-lg mr-4 transition-all duration-300 relative z-10",
+                "p-3 rounded-lg transition-all duration-300 shadow-sm",
                 isSelected
-                  ? "bg-navy-deep/20 text-navy-deep shadow-inner"
-                  : "bg-gray-700/50 text-text-secondary group-hover:bg-blue-electric/20 group-hover:text-blue-electric"
+                  ? "bg-blue-electric/20 text-blue-electric shadow-blue-electric/20"
+                  : "bg-gray-700/50 text-text-secondary group-hover:bg-blue-electric/10 group-hover:text-blue-electric group-hover:shadow-blue-electric/10"
               )}>
-                <IconComponent className="h-5 w-5" />
+                <IconComponent className="h-6 w-6" />
               </div>
 
-              {/* Enhanced Text Content */}
-              <div className="flex-1 min-w-0 relative z-10">
+              {/* Enhanced Text Content with Better Typography */}
+              <div className="flex flex-col items-start text-left space-y-1">
                 <div className={cn(
-                  "font-semibold text-sm tracking-wide mb-1 transition-colors duration-300",
-                  isSelected ? "text-navy-deep" : "text-text-primary group-hover:text-white"
+                  "font-bold text-base tracking-wide transition-colors duration-300 leading-tight",
+                  isSelected ? "text-text-primary" : "text-text-primary group-hover:text-white"
                 )}>
                   {category.name}
                 </div>
                 <div className={cn(
-                  "text-xs leading-relaxed transition-colors duration-300",
-                  isSelected ? "text-navy-deep/70" : "text-text-secondary/80 group-hover:text-text-secondary"
+                  "text-sm leading-relaxed transition-colors duration-300 font-medium max-w-48",
+                  isSelected ? "text-text-secondary" : "text-text-secondary/70 group-hover:text-text-secondary"
                 )}>
                   {category.description}
                 </div>
               </div>
 
-              {/* Selection indicator */}
+              {/* Active state indicator */}
               {isSelected && (
-                <div className="absolute right-2 top-1/2 transform -translate-y-1/2 w-1 h-8 bg-navy-deep/30 rounded-full"></div>
+                <div className="absolute inset-0 bg-gradient-to-r from-blue-electric/10 to-transparent opacity-50 rounded-lg"></div>
               )}
             </button>
           );
         })}
-      </div>
-
-      {/* Enhanced Footer */}
-      <div className="p-4 border-t border-grey-600/30 bg-gradient-to-r from-navy-medium/50 to-navy-light/30">
-        <div className="text-xs text-text-secondary/70 text-center space-y-1">
-          <div className="flex items-center justify-center gap-2">
-            <div className="w-1 h-1 rounded-full bg-blue-electric/60"></div>
-            <p className="font-medium">Select a category to explore</p>
-            <div className="w-1 h-1 rounded-full bg-blue-electric/60"></div>
-          </div>
-          <p className="text-text-secondary/50">Specialized AI agents for every task</p>
-        </div>
       </div>
     </nav>
   );

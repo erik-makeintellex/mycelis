@@ -44,9 +44,50 @@ body {
   font-size: 1rem;
 }
 
-h1, h2, h3, h4, h5, h6 {
+/* Enhanced Typography Hierarchy */
+h1 {
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: -0.015em;
+}
+
+h2 {
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: -0.01em;
+}
+
+h3 {
   font-weight: 600;
   color: var(--text-primary);
+  letter-spacing: -0.005em;
+}
+
+h4 {
+  font-weight: 600;
+  color: var(--text-primary);
+  letter-spacing: 0;
+}
+
+h5, h6 {
+  font-weight: 500;
+  color: var(--text-primary);
+  letter-spacing: 0.005em;
+}
+
+/* Enhanced body text readability */
+p {
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+/* Professional small text */
+.text-xs {
+  letter-spacing: 0.025em;
+}
+
+.text-sm {
+  letter-spacing: 0.015em;
 }
 
 button {
@@ -104,6 +145,15 @@ button:focus-visible {
 .animate-fade-in-up {
   animation: fade-in-up 0.6s ease-out forwards;
   opacity: 0;
+}
+
+/* Utility Classes */
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
 }
 
 @media (prefers-color-scheme: light) {
