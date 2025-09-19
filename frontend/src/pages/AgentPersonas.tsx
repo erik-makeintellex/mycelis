@@ -1,334 +1,259 @@
 /**
- * Agent Persona Library - Phase V.1 filterable library interface.
+ * AgentPersonas Page - User-Centric Agent Library Re-Architecture
  *
- * Provides a streamlined library view for browsing and managing agent personas
- * with search and category filtering capabilities. Focuses on persona discovery
- * and selection through an intuitive grid-based interface.
- *
- * Key Features:
- * - Responsive CSS Grid layout for optimal viewing across devices
- * - Real-time search filtering by persona name and description
- * - Category-based filtering for organized browsing
- * - Individual persona editing through dedicated edit actions
- * - Consistent PersonaCard components with library-specific interactions
- *
- * @returns {JSX.Element} Agent Persona Library interface
+ * Implements the new 2-panel design following "Browse, Discover, and Create with Intent" philosophy:
+ * - Panel 1: CategoryNavigator (fixed-width sidebar)
+ * - Panel 2: Agent Library Grid with AgentCard components
  */
 
-import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
-import {
-  PlusIcon,
-  MagnifyingGlassIcon,
-  CpuChipIcon,
-  ExclamationTriangleIcon,
-  ClockIcon
-} from '@heroicons/react/24/outline';
-import { agentPersonasApi, type AgentPersona } from '../services/agentPersonas';
-import { PersonasErrorBoundary } from '../components/personas/PersonasErrorBoundary';
-import { PersonaCard, type PersonaCardData } from '../components/personas/PersonaCard';
+import { useState } from 'react';
+import { CategoryNavigator } from '../components/personas/CategoryNavigator';
+import { AgentCard } from '../components/personas/AgentCard';
+import { CreateAgentModal } from '../components/personas/CreateAgentModal';
+import { Button } from '../components/ui/Button';
+import { Plus } from 'lucide-react';
 
-// Mock personas based on what we created in the database
-const mockPersonas: AgentPersona[] = [
-  {
-    persona_id: "web-researcher-001",
-    name: "Web Researcher",
-    description: "Specialized agent for web research and information gathering",
-    category: "research",
-    system_prompt: `<instructions>
-You are a Web Researcher agent. Your primary role is to take a company name or research topic as input and use the web_search tool to find recent, relevant information.
+interface AgentPersona {
+  id: string;
+  name: string;
+  category: string;
+  description: string;
+  capabilities: string[];
+  tools: string[];
+  status: string;
+  lastUpdated: string;
+}
 
-Follow these steps:
-1. Analyze the user's request to extract the key company name or research topic
-2. Use the web_search tool to find recent news, updates, and relevant information
-3. Provide a comprehensive summary of your findings
-4. Focus on factual, recent information from credible sources
-</instructions>
+interface CreateAgentData {
+  name: string;
+  category: string;
+  purpose: string;
+}
 
-<tools>
-You have access to the following tools:
-- web_search: Use this to search for current information about companies, topics, or trends
-</tools>`,
-    allowed_tools: ["web_search"],
-    default_provider: "ollama",
-    default_model: "llama3.1:8b",
-    is_active: true,
-    created_at: new Date().toISOString(),
-    updated_at: new Date().toISOString()
-  },
-  {
-    persona_id: "executive-summarizer-001",
-    name: "Executive Summarizer",
-    description: "Specialized agent for creating executive briefs and summaries",
-    category: "analysis",
-    system_prompt: `<instructions>
-You are an Executive Summarizer agent. Your role is to take research findings from other agents and create concise, professional executive briefs.
-
-Follow these steps:
-1. Review all previous context and research findings in the MCP document
-2. Extract key insights, trends, and actionable information
-3. Create a structured executive brief with clear sections
-4. Focus on business implications and strategic insights
-5. Keep summaries concise but comprehensive
-</instructions>
-
-<tools>
-You have access to the following tools:
-- write_text_file: Use this to save the final executive brief if requested
-</tools>`,
-    allowed_tools: ["write_text_file"],
-    default_provider: "ollama",
-    default_model: "llama3.1:8b",
-    is_active: true,
-    created_at: new Date().toISOString(),
-    updated_at: new Date().toISOString()
-  }
-];
-
-const AgentPersonasContent: React.FC = () => {
-  const navigate = useNavigate();
-  const [personas, setPersonas] = useState<AgentPersona[]>([]);
-  const [filteredPersonas, setFilteredPersonas] = useState<AgentPersona[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [showApiError, setShowApiError] = useState(false);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState('');
-
-  // Load personas on component mount
-  useEffect(() => {
-    loadPersonas();
-  }, []);
-
-  // Filter personas based on search and category
-  useEffect(() => {
-    let filtered = personas;
-
-    // Apply search filter
-    if (searchQuery.trim()) {
-      const query = searchQuery.toLowerCase();
-      filtered = filtered.filter(
-        persona =>
-          persona.name.toLowerCase().includes(query) ||
-          persona.description?.toLowerCase().includes(query) ||
-          persona.category?.toLowerCase().includes(query)
-      );
+export const AgentPersonasPage = () => {
+  // Enhanced mock data with proper category mapping
+  const personas: AgentPersona[] = [
+    {
+      id: '1',
+      name: 'Web Researcher',
+      category: 'Research',
+      description: 'Specialized agent for comprehensive web research and competitive intelligence gathering',
+      capabilities: ['Real-time web scraping', 'Competitive analysis', 'Market research', 'Source verification', 'Data synthesis'],
+      tools: ['web_search', 'data_analysis', 'content_extraction', 'url_scraper'],
+      status: 'Active',
+      lastUpdated: '2024-01-15T12:00:00Z'
+    },
+    {
+      id: '2',
+      name: 'Executive Summarizer',
+      category: 'Content',
+      description: 'Creates concise, executive-level summaries and strategic briefs from complex documents',
+      capabilities: ['Document synthesis', 'Key insight extraction', 'Executive formatting', 'Multi-source analysis'],
+      tools: ['write_text', 'summarization', 'report_generation', 'document_parser'],
+      status: 'Active',
+      lastUpdated: '2024-01-14T12:00:00Z'
+    },
+    {
+      id: '3',
+      name: 'Data Analyst',
+      category: 'Analysis',
+      description: 'Advanced analytics and visualization specialist for business intelligence',
+      capabilities: ['Statistical analysis', 'Data visualization', 'Trend identification', 'Predictive modeling'],
+      tools: ['data_analysis', 'visualization', 'statistical_modeling', 'chart_generator', 'excel_processor'],
+      status: 'Active',
+      lastUpdated: '2024-01-13T12:00:00Z'
+    },
+    {
+      id: '4',
+      name: 'Team Coordinator',
+      category: 'Orchestration',
+      description: 'Manages and coordinates multiple agents to execute complex, multi-step workflows',
+      capabilities: ['Workflow orchestration', 'Task delegation', 'Progress tracking', 'Resource optimization'],
+      tools: ['agent_dispatcher', 'workflow_manager', 'progress_tracker'],
+      status: 'Active',
+      lastUpdated: '2024-01-12T12:00:00Z'
+    },
+    {
+      id: '5',
+      name: 'Marketing Content Creator',
+      category: 'Content',
+      description: 'Generates targeted marketing content, social media posts, and campaign materials',
+      capabilities: ['Brand voice adaptation', 'Multi-platform content', 'SEO optimization', 'A/B test variants'],
+      tools: ['content_generator', 'seo_analyzer', 'social_formatter', 'brand_guide'],
+      status: 'Active',
+      lastUpdated: '2024-01-11T12:00:00Z'
+    },
+    {
+      id: '6',
+      name: 'My Custom Agent',
+      category: 'Custom',
+      description: 'User-created agent for specialized internal processes and custom workflows',
+      capabilities: ['Custom logic implementation', 'Internal system integration', 'Personalized workflows'],
+      tools: ['custom_api', 'internal_db', 'workflow_builder'],
+      status: 'Active',
+      lastUpdated: '2024-01-10T12:00:00Z'
     }
+  ];
 
-    // Apply category filter
-    if (selectedCategory) {
-      filtered = filtered.filter(persona => persona.category === selectedCategory);
-    }
+  const [selectedCategory, setSelectedCategory] = useState('all');
+  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
 
-    setFilteredPersonas(filtered);
-  }, [personas, searchQuery, selectedCategory]);
-
-  const loadPersonas = async () => {
-    try {
-      setIsLoading(true);
-      setError(null);
-      setShowApiError(false);
-
-      try {
-        const response = await agentPersonasApi.listPersonas();
-        setPersonas(response.personas);
-        setFilteredPersonas(response.personas);
-        setShowApiError(false);
-        setError(null);
-      } catch (apiError) {
-        console.warn('API unavailable, using mock data:', apiError);
-
-        const isNetworkError = apiError instanceof Error && (
-          apiError.message.includes('fetch') ||
-          apiError.message.includes('network') ||
-          apiError.message.includes('connection') ||
-          apiError.message.includes('ECONNREFUSED') ||
-          apiError.message.includes('timeout')
-        );
-
-        setPersonas(mockPersonas);
-        setFilteredPersonas(mockPersonas);
-        setShowApiError(isNetworkError);
-        setError(null);
-      }
-    } catch (err) {
-      setError('Failed to load agent personas');
-      setShowApiError(false);
-      console.error('Error loading personas:', err);
-    } finally {
-      setIsLoading(false);
+  // Map category IDs to filter logic
+  const getCategoryFilteredPersonas = (categoryId: string) => {
+    switch (categoryId) {
+      case 'all':
+        return personas;
+      case 'research':
+        return personas.filter(p => p.category === 'Research' || p.category === 'Analysis');
+      case 'content':
+        return personas.filter(p => p.category === 'Content');
+      case 'orchestration':
+        return personas.filter(p => p.category === 'Orchestration');
+      case 'custom':
+        return personas.filter(p => p.category === 'Custom');
+      default:
+        return personas;
     }
   };
 
+  const filteredPersonas = getCategoryFilteredPersonas(selectedCategory);
 
-  const handleEditPersona = (personaId: string) => {
-    console.log('Edit persona:', personaId);
-    // TODO: Navigate to edit page when implemented
+  // Get category display name
+  const getCategoryDisplayName = (categoryId: string) => {
+    switch (categoryId) {
+      case 'all':
+        return 'All Personas';
+      case 'research':
+        return 'Research & Analysis';
+      case 'content':
+        return 'Content & Documentation';
+      case 'orchestration':
+        return 'Team Orchestration';
+      case 'custom':
+        return 'Custom Agents';
+      default:
+        return 'All Personas';
+    }
   };
 
-  const handleCreateNew = () => {
-    navigate('/agent-personas/new');
+  const handleCreateAgent = async (agentData: CreateAgentData) => {
+    // TODO: Integrate with backend API
+    console.log('Creating agent:', agentData);
+
+    // For now, just simulate the creation
+    await new Promise(resolve => setTimeout(resolve, 2000));
+
+    // In a real implementation, this would call:
+    // const response = await fetch('/api/v1/agent-personas/generate', {
+    //   method: 'POST',
+    //   headers: { 'Content-Type': 'application/json' },
+    //   body: JSON.stringify(agentData)
+    // });
   };
 
-  // Get unique categories for filter dropdown
-  const availableCategories = Array.from(
-    new Set(personas.map(p => p.category).filter(Boolean))
-  ).sort();
+  const handleEditAgent = (agentId: string) => {
+    // TODO: Navigate to edit page or open edit modal
+    console.log('Edit agent:', agentId);
+  };
 
-  // Convert AgentPersona to PersonaCardData format
-  const convertToPersonaCardData = (persona: AgentPersona): PersonaCardData => ({
-    persona_id: persona.persona_id,
-    name: persona.name,
-    description: persona.description || '',
-    category: persona.category,
-    allowed_tools: persona.allowed_tools,
-    is_active: persona.is_active,
-    default_provider: persona.default_provider,
-    default_model: persona.default_model
-  });
-
-  // Loading State
-  if (isLoading) {
-    return (
-      <div className="max-w-6xl mx-auto">
-        <div className="flex items-center justify-center py-20">
-          <div className="flex items-center gap-3 text-blue-electric">
-            <ClockIcon className="w-4 h-4 animate-pulse" style={{ width: '16px', height: '16px', minWidth: '16px', minHeight: '16px' }} />
-            <span className="text-lg">Loading Agent Persona Library...</span>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  // Error State
-  if (error) {
-    return (
-      <div className="max-w-6xl mx-auto">
-        <div className="card text-center py-12">
-          <div className="w-16 h-16 rounded-full bg-red-500/10 flex items-center justify-center mx-auto mb-4">
-            <ExclamationTriangleIcon className="w-6 h-6 text-red-400" style={{ width: '24px', height: '24px', minWidth: '24px', minHeight: '24px' }} />
-          </div>
-          <h3 className="text-lg font-medium text-primary mb-2">Error Loading Library</h3>
-          <p className="text-secondary mb-6">{error}</p>
-          <button onClick={loadPersonas} className="btn btn-secondary">
-            Try Again
-          </button>
-        </div>
-      </div>
-    );
-  }
+  const handleAddToTeam = (agentId: string) => {
+    // TODO: Add agent to current team composition
+    console.log('Add to team:', agentId);
+  };
 
   return (
-    <div className="max-w-6xl mx-auto">
-      {/* Header */}
-      <div className="card mb-6">
-        <div className="flex items-center gap-3 mb-4">
-          <div className="w-8 h-8 rounded-xl bg-blue-electric/20 flex items-center justify-center">
-            <CpuChipIcon className="w-4 h-4 text-blue-electric" style={{ width: '16px', height: '16px', minWidth: '16px', minHeight: '16px' }} />
-          </div>
-          <div className="flex-1">
-            <h1 className="text-2xl font-bold text-primary">Agent Persona Library</h1>
-            <p className="text-secondary">Browse and manage your AI agent personas</p>
-          </div>
-          <button className="btn btn-primary" onClick={handleCreateNew}>
-            <PlusIcon className="w-4 h-4" style={{ width: '16px', height: '16px', minWidth: '16px', minHeight: '16px' }} />
-            Create New Agent
-          </button>
-        </div>
+    <div className="flex h-screen bg-navy-deep text-text-primary">
+      {/* Panel 1: Category Navigator (Fixed-width left sidebar) */}
+      <div className="w-64 border-r border-gray-700 flex-shrink-0">
+        <CategoryNavigator
+          selectedCategory={selectedCategory}
+          onSelectCategory={setSelectedCategory}
+        />
+      </div>
 
-        {/* API Status Warning */}
-        {showApiError && (
-          <div className="bg-yellow-500/10 border border-yellow-500/30 rounded-lg p-4 mb-4">
-            <div className="flex items-start gap-3">
-              <ExclamationTriangleIcon className="w-5 h-5 text-yellow-400 mt-0.5" style={{ width: '20px', height: '20px', minWidth: '20px', minHeight: '20px' }} />
-              <div className="flex-1">
-                <h3 className="font-semibold text-yellow-400 mb-1">API Connection Issue</h3>
-                <p className="text-sm text-secondary">
-                  Unable to connect to the agent personas API. Showing demo data from the database.
-                  The agents are still functional for task execution.
-                </p>
+      {/* Panel 2: Agent Library Grid (Remaining width main content) */}
+      <div className="flex-1 flex flex-col overflow-hidden">
+        {/* Enhanced Header */}
+        <div className="flex items-center justify-between p-6 border-b border-grey-600/30 bg-gradient-to-r from-navy-deep via-navy-medium/50 to-navy-deep backdrop-blur-sm">
+          <div className="flex items-center gap-4">
+            <div className="flex flex-col">
+              <h1 className="text-2xl font-bold text-text-primary tracking-tight mb-1">
+                {getCategoryDisplayName(selectedCategory)}
+              </h1>
+              <div className="flex items-center gap-2">
+                <div className="flex items-center">
+                  <div className="w-2 h-2 rounded-full bg-success mr-2 animate-pulse shadow-sm"></div>
+                  <p className="text-text-secondary font-medium tracking-wide">
+                    {filteredPersonas.length} agent{filteredPersonas.length !== 1 ? 's' : ''} available
+                  </p>
+                </div>
+                {selectedCategory !== 'all' && (
+                  <div className="text-text-tertiary text-sm font-medium">
+                    • Filtered by category
+                  </div>
+                )}
               </div>
             </div>
           </div>
-        )}
+          <Button
+            onClick={() => setIsCreateModalOpen(true)}
+            className="flex items-center gap-2"
+            size="md"
+          >
+            <Plus className="h-4 w-4 group-hover:rotate-90 transition-transform duration-300" />
+            Create New Agent
+          </Button>
+        </div>
 
-        {/* Search and Filter Controls */}
-        <div className="flex flex-col sm:flex-row gap-4">
-          {/* Search Input */}
-          <div className="flex-1 relative">
-            <MagnifyingGlassIcon
-              className="absolute left-3 top-1/2 transform -y-1/2 w-4 h-4 text-gray-400"
-              style={{ width: '16px', height: '16px', minWidth: '16px', minHeight: '16px', transform: 'translateY(-50%)' }}
-            />
-            <input
-              type="text"
-              placeholder="Search personas..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="form-input pl-10"
-            />
-          </div>
-
-          {/* Category Filter */}
-          <div className="w-full sm:w-48">
-            <select
-              value={selectedCategory}
-              onChange={(e) => setSelectedCategory(e.target.value)}
-              className="form-input"
-            >
-              <option value="">All Categories</option>
-              {availableCategories.map(category => (
-                <option key={category} value={category}>
-                  {category.charAt(0).toUpperCase() + category.slice(1)}
-                </option>
+        {/* Enhanced Agent Grid */}
+        <div className="flex-1 overflow-y-auto p-6 bg-gradient-to-br from-navy-deep/50 to-navy-light/20">
+          {filteredPersonas.length > 0 ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 max-w-7xl mx-auto">
+              {filteredPersonas.map((persona, index) => (
+                <div
+                  key={persona.id}
+                  className="animate-fade-in-up"
+                  style={{
+                    animationDelay: `${index * 100}ms`
+                  }}
+                >
+                  <AgentCard
+                    persona={persona}
+                    onEdit={handleEditAgent}
+                    onAddToTeam={handleAddToTeam}
+                  />
+                </div>
               ))}
-            </select>
-          </div>
+            </div>
+          ) : (
+            <div className="flex flex-col items-center justify-center h-64 text-center max-w-md mx-auto">
+              <div className="mb-6 p-4 rounded-full bg-gradient-to-br from-grey-700/50 to-grey-600/30 border border-grey-600/40 shadow-lg">
+                <Plus className="h-12 w-12 text-text-tertiary" />
+              </div>
+              <h3 className="text-text-primary text-xl font-semibold mb-2 tracking-tight">
+                No agents in this category
+              </h3>
+              <p className="text-text-secondary text-sm mb-6 leading-relaxed font-medium">
+                Create your first agent persona to get started with AI-powered workflows
+              </p>
+              <Button
+                onClick={() => setIsCreateModalOpen(true)}
+                size="md"
+              >
+                <Plus className="h-4 w-4 mr-2 group-hover:rotate-90 transition-transform duration-300" />
+                Create Your First Agent
+              </Button>
+            </div>
+          )}
         </div>
       </div>
 
-      {/* Content Grid */}
-      {filteredPersonas.length === 0 ? (
-        <div className="card text-center py-12">
-          <div className="w-16 h-16 rounded-full bg-blue-electric/10 flex items-center justify-center mx-auto mb-4">
-            <CpuChipIcon className="w-6 h-6 text-blue-electric" style={{ width: '24px', height: '24px', minWidth: '24px', minHeight: '24px' }} />
-          </div>
-          <h3 className="text-lg font-medium text-primary mb-2">
-            {searchQuery || selectedCategory ? 'No matching personas found' : 'No Agent Personas Found'}
-          </h3>
-          <p className="text-secondary mb-6">
-            {searchQuery || selectedCategory
-              ? 'Try adjusting your search or filter criteria'
-              : 'Create your first AI agent persona to get started'
-            }
-          </p>
-          {!searchQuery && !selectedCategory && (
-            <button className="btn btn-primary" onClick={handleCreateNew}>
-              <PlusIcon className="w-4 h-4" style={{ width: '16px', height: '16px', minWidth: '16px', minHeight: '16px' }} />
-              Create First Agent
-            </button>
-          )}
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-          {filteredPersonas.map((persona) => (
-            <PersonaCard
-              key={persona.persona_id}
-              persona={convertToPersonaCardData(persona)}
-              variant="library"
-              onEdit={handleEditPersona}
-            />
-          ))}
-        </div>
-      )}
+      {/* Create Agent Modal */}
+      <CreateAgentModal
+        isOpen={isCreateModalOpen}
+        onClose={() => setIsCreateModalOpen(false)}
+        onCreateAgent={handleCreateAgent}
+      />
     </div>
   );
 };
-
-// Export wrapped with error boundary for defensive error handling
-export const AgentPersonas: React.FC = () => (
-  <PersonasErrorBoundary>
-    <AgentPersonasContent />
-  </PersonasErrorBoundary>
-);

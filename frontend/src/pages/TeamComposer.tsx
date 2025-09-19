@@ -31,6 +31,8 @@ import {
 } from '@heroicons/react/24/outline';
 import { agentPersonasApi, type AgentPersona } from '../services/agentPersonas';
 import { PersonaCard, type PersonaCardData } from '../components/personas/PersonaCard';
+import { Input } from '../components/ui/Input';
+import { Select } from '../components/ui/Select';
 
 // Mock personas - same as Agent Library
 const mockPersonas: AgentPersona[] = [
@@ -288,21 +290,20 @@ export const TeamComposer: React.FC = () => {
                 className="absolute left-3 top-1/2 transform -y-1/2 w-4 h-4 text-gray-400"
                 style={{ width: '16px', height: '16px', minWidth: '16px', minHeight: '16px', transform: 'translateY(-50%)' }}
               />
-              <input
+              <Input
                 type="text"
                 placeholder="Search personas..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="form-input pl-10"
+                className="pl-10"
               />
             </div>
 
             {/* Category Filter */}
             <div className="w-full sm:w-48">
-              <select
+              <Select
                 value={selectedCategory}
                 onChange={(e) => setSelectedCategory(e.target.value)}
-                className="form-input"
               >
                 <option value="">All Categories</option>
                 {availableCategories.map(category => (
@@ -310,7 +311,7 @@ export const TeamComposer: React.FC = () => {
                     {category.charAt(0).toUpperCase() + category.slice(1)}
                   </option>
                 ))}
-              </select>
+              </Select>
             </div>
           </div>
 
@@ -363,12 +364,11 @@ export const TeamComposer: React.FC = () => {
             <label className="block text-sm font-medium text-primary mb-2">
               Team Name
             </label>
-            <input
+            <Input
               type="text"
               placeholder="Enter team name..."
               value={teamName}
               onChange={(e) => setTeamName(e.target.value)}
-              className="form-input"
             />
           </div>
 

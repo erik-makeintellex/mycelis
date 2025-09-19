@@ -28,6 +28,9 @@ import {
   CheckCircleIcon
 } from '@heroicons/react/24/outline';
 import { agentPersonasApi, type BasePersonaTemplate, type CreateAgentPersonaRequest } from '../services/agentPersonas';
+import { Input } from '../components/ui/Input';
+import { Select } from '../components/ui/Select';
+import { Textarea } from '../components/ui/Textarea';
 
 export const CreateAgentPersona: React.FC = () => {
   const navigate = useNavigate();
@@ -217,11 +220,10 @@ export const CreateAgentPersona: React.FC = () => {
                 <label className="block text-sm font-medium text-primary mb-2">
                   Persona Name *
                 </label>
-                <input
+                <Input
                   type="text"
                   value={formData.name}
                   onChange={(e) => handleInputChange('name', e.target.value)}
-                  className="form-input"
                   placeholder="e.g., Financial Analysis Agent"
                   required
                 />
@@ -231,10 +233,9 @@ export const CreateAgentPersona: React.FC = () => {
                 <label className="block text-sm font-medium text-primary mb-2">
                   Category
                 </label>
-                <select
+                <Select
                   value={formData.category}
                   onChange={(e) => handleInputChange('category', e.target.value)}
-                  className="form-input"
                 >
                   <option value="">Select Category</option>
                   <option value="financial">Financial</option>
@@ -243,7 +244,7 @@ export const CreateAgentPersona: React.FC = () => {
                   <option value="analysis">Analysis</option>
                   <option value="creative">Creative</option>
                   <option value="technical">Technical</option>
-                </select>
+                </Select>
               </div>
             </div>
 
@@ -251,10 +252,9 @@ export const CreateAgentPersona: React.FC = () => {
               <label className="block text-sm font-medium text-primary mb-2">
                 Description
               </label>
-              <textarea
+              <Textarea
                 value={formData.description}
                 onChange={(e) => handleInputChange('description', e.target.value)}
-                className="form-input"
                 rows={3}
                 placeholder="Describe the purpose and capabilities of this agent"
               />
@@ -269,10 +269,10 @@ export const CreateAgentPersona: React.FC = () => {
               This template includes the standardized MYCELIS communication structure.
             </p>
 
-            <textarea
+            <Textarea
               value={formData.system_prompt}
               onChange={(e) => handleInputChange('system_prompt', e.target.value)}
-              className="form-input font-mono text-sm"
+              className="font-mono text-sm"
               rows={15}
               required
             />
@@ -319,26 +319,24 @@ export const CreateAgentPersona: React.FC = () => {
                 <label className="block text-sm font-medium text-primary mb-2">
                   Provider
                 </label>
-                <select
+                <Select
                   value={formData.default_provider}
                   onChange={(e) => handleInputChange('default_provider', e.target.value)}
-                  className="form-input"
                 >
                   <option value="ollama">Ollama</option>
                   <option value="openai">OpenAI</option>
                   <option value="anthropic">Anthropic</option>
-                </select>
+                </Select>
               </div>
 
               <div>
                 <label className="block text-sm font-medium text-primary mb-2">
                   Model
                 </label>
-                <input
+                <Input
                   type="text"
                   value={formData.default_model}
                   onChange={(e) => handleInputChange('default_model', e.target.value)}
-                  className="form-input"
                   placeholder="e.g., llama3.1:latest"
                 />
               </div>

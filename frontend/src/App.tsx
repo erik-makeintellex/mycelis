@@ -6,7 +6,7 @@ import { ProfessionalDashboard } from './pages/ProfessionalDashboard';
 import { ExecutiveBrief } from './pages/ExecutiveBrief';
 import { ProfessionalExecutiveBrief } from './pages/ProfessionalExecutiveBrief';
 import { ProfessionalHealthMonitor } from './pages/ProfessionalHealthMonitor';
-import { AgentPersonas } from './pages/AgentPersonas';
+import { AgentPersonasPage } from './pages/AgentPersonas';
 import { CreateAgentPersona } from './pages/CreateAgentPersona';
 import { TeamComposer } from './pages/TeamComposer';
 import { McpContextViewer } from './pages/McpContextViewer';
@@ -44,7 +44,7 @@ function App() {
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/executive-brief" element={<ProfessionalExecutiveBrief />} />
           <Route path="/executive-brief-old" element={<ExecutiveBrief />} />
-          <Route path="/agent-personas" element={<AgentPersonas />} />
+          <Route path="/agent-personas" element={<AgentPersonasPage />} />
           <Route path="/agent-personas/new" element={<CreateAgentPersona />} />
           <Route path="/team-composer" element={<TeamComposer />} />
           <Route path="/mcp-context" element={<McpContextViewer />} />
