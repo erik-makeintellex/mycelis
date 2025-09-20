@@ -209,7 +209,7 @@ export const AgentPersonasPage = () => {
   };
 
   return (
-    <div className="flex flex-row h-screen bg-navy-deep text-text-primary" style={{ display: 'flex', flexDirection: 'row' }}>
+    <div className="flex flex-row h-screen bg-navy-deep text-text-primary -mx-4 -my-8 sm:-mx-6 lg:-mx-8" style={{ display: 'flex', flexDirection: 'row', height: '100vh' }}>
       {/* Left Sidebar: Teams */}
       <TeamsSidebar
         selectedTeams={selectedTeams}
