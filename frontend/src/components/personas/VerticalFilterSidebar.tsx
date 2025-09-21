@@ -79,7 +79,7 @@ export const VerticalFilterSidebar: React.FC<VerticalFilterSidebarProps> = ({
 
         {/* Individual Categories */}
         {CATEGORIES.map((category) => {
-          const isChecked = isAllSelected || selectedCategories.includes(category);
+          const isChecked = selectedCategories.includes(category);
 
           return (
             <div key={category} style={{ width: '100%' }}>
@@ -100,17 +100,15 @@ export const VerticalFilterSidebar: React.FC<VerticalFilterSidebarProps> = ({
                   type="checkbox"
                   checked={isChecked}
                   onChange={() => onCategoryToggle(category)}
-                  disabled={isAllSelected}
                   style={{
                     width: '16px',
                     height: '16px',
                     accentColor: '#00BFFF',
-                    cursor: isAllSelected ? 'not-allowed' : 'pointer',
-                    opacity: isAllSelected ? 0.5 : 1
+                    cursor: 'pointer'
                   }}
                 />
                 <span style={{
-                  color: isAllSelected ? '#8FA8CC' : '#FFFFFF',
+                  color: '#FFFFFF',
                   fontWeight: '500',
                   fontSize: '14px'
                 }}>

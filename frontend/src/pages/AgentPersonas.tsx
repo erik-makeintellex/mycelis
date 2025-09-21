@@ -101,20 +101,31 @@ export const AgentPersonasPage: React.FC = () => {
 
 
   // Filter personas based on selected categories
-  const filteredPersonas = selectedCategories.includes('all')
+  const filteredPersonas = selectedCategories.includes('all') || selectedCategories.length === 0
     ? MOCK_PERSONAS
     : MOCK_PERSONAS.filter(persona => selectedCategories.includes(persona.category));
 
   const handleCategoryToggle = (category: string) => {
     if (category === 'all') {
-      setSelectedCategories(['all']);
+      // If "All" is currently selected, uncheck it and clear all selections
+      // If "All" is not selected, select it and clear individual selections
+      if (selectedCategories.includes('all')) {
+        setSelectedCategories([]);
+      } else {
+        setSelectedCategories(['all']);
+      }
     } else {
       setSelectedCategories(prev => {
+        // Remove 'all' from selection when selecting individual categories
         const filtered = prev.filter(cat => cat !== 'all');
+
         if (filtered.includes(category)) {
+          // Remove this category
           const newCategories = filtered.filter(cat => cat !== category);
+          // If no categories left, default back to 'all'
           return newCategories.length === 0 ? ['all'] : newCategories;
         } else {
+          // Add this category
           return [...filtered, category];
         }
       });
@@ -136,9 +147,15 @@ export const AgentPersonasPage: React.FC = () => {
   };
 
   return (
-    <div className="flex h-full">
+    <div style={{ display: 'flex', minHeight: '100vh', width: '100%' }}>
       {/* Filter Sidebar (Next to main navigation) */}
-      <div className="w-64 bg-navy-medium border-r border-gray-700 flex-shrink-0">
+      <div style={{
+        width: '256px',
+        backgroundColor: '#1A2B47',
+        borderRight: '1px solid #374151',
+        flexShrink: 0,
+        height: '100vh'
+      }}>
         <VerticalFilterSidebar
           selectedCategories={selectedCategories}
           onCategoryToggle={handleCategoryToggle}
@@ -146,7 +163,13 @@ export const AgentPersonasPage: React.FC = () => {
       </div>
 
       {/* Main Content Area */}
-      <div className="flex-1 flex flex-col">
+      <div style={{
+        flex: 1,
+        display: 'flex',
+        flexDirection: 'column',
+        height: '100vh',
+        overflow: 'hidden'
+      }}>
         {/* Header */}
         <div className="bg-navy-medium border-b border-gray-700 p-6">
           <div className="flex items-center justify-between">
@@ -156,7 +179,7 @@ export const AgentPersonasPage: React.FC = () => {
               </h1>
               <p className="text-text-secondary mt-1">
                 {filteredPersonas.length} agent{filteredPersonas.length !== 1 ? 's' : ''} available
-                {!selectedCategories.includes('all') && (
+                {!selectedCategories.includes('all') && selectedCategories.length > 0 && (
                   <span> • {selectedCategories.length} categor{selectedCategories.length !== 1 ? 'ies' : 'y'} selected</span>
                 )}
               </p>
@@ -172,9 +195,17 @@ export const AgentPersonasPage: React.FC = () => {
         </div>
 
         {/* Agent List (Vertical Layout) */}
-        <div className="flex-1 overflow-y-auto p-6">
+        <div style={{
+          flex: 1,
+          overflowY: 'auto',
+          padding: '24px'
+        }}>
           {filteredPersonas.length > 0 ? (
-            <div className="space-y-4">
+            <div style={{
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '16px'
+            }}>
               {filteredPersonas.map((persona) => (
                 <AgentCard
                   key={persona.id}
