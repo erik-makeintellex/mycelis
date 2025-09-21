@@ -129,7 +129,7 @@ export const TeamComposer: React.FC = () => {
     persona_id: persona.persona_id,
     name: persona.name,
     description: persona.description || '',
-    category: persona.category,
+    category: persona.category || 'Custom',
     allowed_tools: persona.allowed_tools,
     is_active: persona.is_active,
   });

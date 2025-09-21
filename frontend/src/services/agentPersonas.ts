@@ -70,6 +70,7 @@ export interface AgentPersona {
   description?: string;
   is_active: boolean;
   created_at: string;
+  backend_connection_id?: string;
   updated_at: string;
   created_by?: string;
   metadata?: Record<string, any>;

@@ -12,6 +12,7 @@ import { TeamComposer } from './pages/TeamComposer';
 import { McpContextViewer } from './pages/McpContextViewer';
 import { AgentValidation } from './pages/AgentValidation';
 import { ConnectedServices } from './pages/ConnectedServices';
+import { BackendConnectionsPage } from './pages/BackendConnections';
 import './App.css';
 
 /**
@@ -46,6 +47,7 @@ function App() {
           <Route path="/executive-brief-old" element={<ExecutiveBrief />} />
           <Route path="/agent-personas" element={<AgentPersonasPage />} />
           <Route path="/agent-personas/new" element={<CreateAgentPersona />} />
+          <Route path="/backend-connections" element={<BackendConnectionsPage />} />
           <Route path="/team-composer" element={<TeamComposer />} />
           <Route path="/mcp-context" element={<McpContextViewer />} />
           <Route path="/validation" element={<AgentValidation />} />

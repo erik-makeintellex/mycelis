@@ -23,12 +23,15 @@ interface AgentPersona {
   tools: string[];
   status: string;
   lastUpdated: string;
+  backend_connection_id: string;
+  provider: string;  // Keep for display purposes until we fully migrate
 }
 
 interface CreateAgentData {
   name: string;
   category: string;
   purpose: string;
+  backend_connection_id: string;
 }
 
 // Mock data with categorized agents
@@ -41,7 +44,9 @@ const MOCK_PERSONAS: AgentPersona[] = [
     capabilities: ['Market analysis', 'Competitive intelligence', 'Data synthesis', 'Trend identification'],
     tools: ['web_search', 'data_analysis', 'market_scanner', 'report_generator'],
     status: 'Active',
-    lastUpdated: '2024-01-15T12:00:00Z'
+    lastUpdated: '2024-01-15T12:00:00Z',
+    backend_connection_id: 'default-ollama',
+    provider: 'Local Ollama'
   },
   {
     id: '2',
@@ -51,7 +56,9 @@ const MOCK_PERSONAS: AgentPersona[] = [
     capabilities: ['Technical writing', 'API documentation', 'User guides', 'Content structuring'],
     tools: ['write_text_file', 'markdown_processor', 'template_engine', 'version_control'],
     status: 'Active',
-    lastUpdated: '2024-01-14T12:00:00Z'
+    lastUpdated: '2024-01-14T12:00:00Z',
+    backend_connection_id: 'default-ollama',
+    provider: 'Local Ollama'
   },
   {
     id: '3',
@@ -61,7 +68,9 @@ const MOCK_PERSONAS: AgentPersona[] = [
     capabilities: ['Portfolio analysis', 'Risk assessment', 'Financial modeling', 'Investment research'],
     tools: ['financial_calculator', 'risk_analyzer', 'portfolio_optimizer', 'market_data'],
     status: 'Active',
-    lastUpdated: '2024-01-13T12:00:00Z'
+    lastUpdated: '2024-01-13T12:00:00Z',
+    backend_connection_id: 'default-ollama',
+    provider: 'Local Ollama'
   },
   {
     id: '4',
@@ -71,7 +80,9 @@ const MOCK_PERSONAS: AgentPersona[] = [
     capabilities: ['Creative writing', 'Brand storytelling', 'SEO optimization', 'Multi-format content'],
     tools: ['content_generator', 'seo_analyzer', 'brand_voice', 'style_guide'],
     status: 'Active',
-    lastUpdated: '2024-01-12T12:00:00Z'
+    lastUpdated: '2024-01-12T12:00:00Z',
+    backend_connection_id: 'default-ollama',
+    provider: 'Local Ollama'
   },
   {
     id: '5',
@@ -81,7 +92,9 @@ const MOCK_PERSONAS: AgentPersona[] = [
     capabilities: ['System diagnosis', 'Troubleshooting', 'Solution documentation', 'Process optimization'],
     tools: ['system_monitor', 'log_analyzer', 'diagnostic_tools', 'kb_search'],
     status: 'Active',
-    lastUpdated: '2024-01-11T12:00:00Z'
+    lastUpdated: '2024-01-11T12:00:00Z',
+    backend_connection_id: 'default-ollama',
+    provider: 'Local Ollama'
   },
   {
     id: '6',
@@ -91,19 +104,24 @@ const MOCK_PERSONAS: AgentPersona[] = [
     capabilities: ['Data transformation', 'Quality assessment', 'Batch processing', 'Pipeline automation'],
     tools: ['data_processor', 'quality_checker', 'transformation_engine', 'pipeline_manager'],
     status: 'Active',
-    lastUpdated: '2024-01-10T12:00:00Z'
+    lastUpdated: '2024-01-10T12:00:00Z',
+    backend_connection_id: 'default-ollama',
+    provider: 'Local Ollama'
   }
 ];
 
 export const AgentPersonasPage: React.FC = () => {
   const [selectedCategories, setSelectedCategories] = useState<string[]>(['all']);
+  const [selectedProviders, setSelectedProviders] = useState<string[]>(['all']);
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
 
 
-  // Filter personas based on selected categories
-  const filteredPersonas = selectedCategories.includes('all') || selectedCategories.length === 0
-    ? MOCK_PERSONAS
-    : MOCK_PERSONAS.filter(persona => selectedCategories.includes(persona.category));
+  // Filter personas based on selected categories and providers
+  const filteredPersonas = MOCK_PERSONAS.filter(persona => {
+    const categoryMatch = selectedCategories.includes('all') || selectedCategories.length === 0 || selectedCategories.includes(persona.category);
+    const providerMatch = selectedProviders.includes('all') || selectedProviders.length === 0 || selectedProviders.includes(persona.provider);
+    return categoryMatch && providerMatch;
+  });
 
   const handleCategoryToggle = (category: string) => {
     if (category === 'all') {
@@ -127,6 +145,33 @@ export const AgentPersonasPage: React.FC = () => {
         } else {
           // Add this category
           return [...filtered, category];
+        }
+      });
+    }
+  };
+
+  const handleProviderToggle = (provider: string) => {
+    if (provider === 'all') {
+      // If "All" is currently selected, uncheck it and clear all selections
+      // If "All" is not selected, select it and clear individual selections
+      if (selectedProviders.includes('all')) {
+        setSelectedProviders([]);
+      } else {
+        setSelectedProviders(['all']);
+      }
+    } else {
+      setSelectedProviders(prev => {
+        // Remove 'all' from selection when selecting individual providers
+        const filtered = prev.filter(prov => prov !== 'all');
+
+        if (filtered.includes(provider)) {
+          // Remove this provider
+          const newProviders = filtered.filter(prov => prov !== provider);
+          // If no providers left, default back to 'all'
+          return newProviders.length === 0 ? ['all'] : newProviders;
+        } else {
+          // Add this provider
+          return [...filtered, provider];
         }
       });
     }
@@ -158,7 +203,9 @@ export const AgentPersonasPage: React.FC = () => {
       }}>
         <VerticalFilterSidebar
           selectedCategories={selectedCategories}
+          selectedProviders={selectedProviders}
           onCategoryToggle={handleCategoryToggle}
+          onProviderToggle={handleProviderToggle}
         />
       </div>
 
@@ -183,6 +230,9 @@ export const AgentPersonasPage: React.FC = () => {
                 {filteredPersonas.length} agent{filteredPersonas.length !== 1 ? 's' : ''} available
                 {!selectedCategories.includes('all') && selectedCategories.length > 0 && (
                   <span> • {selectedCategories.length} categor{selectedCategories.length !== 1 ? 'ies' : 'y'} selected</span>
+                )}
+                {!selectedProviders.includes('all') && selectedProviders.length > 0 && (
+                  <span> • {selectedProviders.length} provider{selectedProviders.length !== 1 ? 's' : ''} selected</span>
                 )}
               </p>
             </div>
@@ -226,9 +276,12 @@ export const AgentPersonasPage: React.FC = () => {
                 No agents found
               </h3>
               <p className="text-text-secondary mb-4">
-                No agents match the selected categories.
+                No agents match the selected filters.
               </p>
-              <Button onClick={() => setSelectedCategories(['all'])}>
+              <Button onClick={() => {
+                setSelectedCategories(['all']);
+                setSelectedProviders(['all']);
+              }}>
                 Show All Agents
               </Button>
             </div>

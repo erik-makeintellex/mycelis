@@ -7,8 +7,8 @@ import React, { useState, useEffect } from 'react';
 import { Loader2, Users } from 'lucide-react';
 import { agentPersonasApi, AgentPersona } from '../services/agentPersonas';
 import { externalProvidersApi, ExternalProvider } from '../services/api/externalProvidersApi';
-import { PersonaSelectionGrid } from './PersonaSelectionGrid';
 import { SelectedPersonasSummary } from './SelectedPersonasSummary';
+import { AgentCard } from './personas/AgentCard';
 
 interface TeamComposerProps {
   onSubmit: (data: any) => Promise<void>;
@@ -215,14 +215,41 @@ export const TeamComposer: React.FC<TeamComposerProps> = ({
           Select Agent Personas ({formData.selectedPersonas.length} selected)
         </label>
         
-        <PersonaSelectionGrid
-          personas={availablePersonas}
-          selectedPersonas={formData.selectedPersonas}
-          isLoading={isLoadingPersonas}
-          error={personasError}
-          onPersonaToggle={handlePersonaToggle}
-          onRetry={loadAvailablePersonas}
-        />
+        {isLoadingPersonas ? (
+          <div style={{ textAlign: 'center', padding: '2rem' }}>
+            <Loader2 className="w-6 h-6 animate-spin" />
+            <p>Loading personas...</p>
+          </div>
+        ) : personasError ? (
+          <div style={{ textAlign: 'center', padding: '2rem' }}>
+            <p style={{ color: '#ef4444' }}>{personasError}</p>
+            <button onClick={loadAvailablePersonas} style={{ marginTop: '1rem', padding: '0.5rem 1rem', borderRadius: '0.25rem', backgroundColor: '#3b82f6', color: 'white', border: 'none' }}>
+              Retry
+            </button>
+          </div>
+        ) : (
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '1rem', marginTop: '1rem' }}>
+            {availablePersonas.map((persona) => (
+              <div key={persona.persona_id} onClick={() => handlePersonaToggle(persona.persona_id)} style={{ cursor: 'pointer' }}>
+                <AgentCard
+                  persona={{
+                    id: persona.persona_id,
+                    name: persona.name,
+                    category: persona.category || 'Custom',
+                    description: persona.description || 'No description',
+                    capabilities: persona.system_prompt ? [persona.system_prompt.substring(0, 100) + '...'] : [],
+                    tools: persona.allowed_tools,
+                    status: persona.is_active ? 'Active' : 'Inactive',
+                    lastUpdated: persona.updated_at || new Date().toISOString(),
+                    provider: 'Local System',
+                    backend_connection_id: persona.backend_connection_id || 'default-ollama'
+                  }}
+                  className={formData.selectedPersonas.includes(persona.persona_id) ? 'ring-2 ring-blue-electric' : ''}
+                />
+              </div>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* Selected Personas Summary */}

@@ -20,11 +20,25 @@ interface AgentCardProps {
     tools: string[];
     status: string;
     lastUpdated: string;
+    provider: string;
+    backend_connection_id: string;
   };
   onEdit?: (id: string) => void;
   onAddToTeam?: (id: string) => void;
   className?: string;
 }
+
+const getProviderLabel = (provider: string): string => {
+  const providerMap: Record<string, string> = {
+    'claude-3.5-sonnet': 'Claude 3.5 Sonnet',
+    'claude-3-haiku': 'Claude 3 Haiku',
+    'gpt-4o': 'GPT-4o',
+    'gpt-4o-mini': 'GPT-4o Mini',
+    'gemini-1.5-pro': 'Gemini 1.5 Pro',
+    'gemini-1.5-flash': 'Gemini 1.5 Flash'
+  };
+  return providerMap[provider] || provider;
+};
 
 export const AgentCard: React.FC<AgentCardProps> = ({
   persona,
@@ -52,9 +66,14 @@ export const AgentCard: React.FC<AgentCardProps> = ({
         <h3 className="text-xl font-semibold text-text-primary leading-tight" style={{ marginBottom: '12px' }}>
           {persona.name}
         </h3>
-        <p className="text-sm text-blue-electric font-medium px-2 py-1 bg-blue-electric/10 rounded-md inline-block">
-          {persona.category}
-        </p>
+        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+          <p className="text-sm text-blue-electric font-medium px-2 py-1 bg-blue-electric/10 rounded-md inline-block">
+            {persona.category}
+          </p>
+          <p className="text-sm text-purple-400 font-medium px-2 py-1 bg-purple-400/10 rounded-md inline-block">
+            {getProviderLabel(persona.provider)}
+          </p>
+        </div>
       </div>
 
       {/* Description */}

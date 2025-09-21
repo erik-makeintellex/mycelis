@@ -234,8 +234,8 @@ export const CreateAgentPersona: React.FC = () => {
                   Category
                 </label>
                 <Select
-                  value={formData.category}
-                  onChange={(e) => handleInputChange('category', e.target.value)}
+                  value={formData.category || ''}
+                  onChange={(value) => handleInputChange('category', value)}
                 >
                   <option value="">Select Category</option>
                   <option value="financial">Financial</option>
@@ -320,8 +320,8 @@ export const CreateAgentPersona: React.FC = () => {
                   Provider
                 </label>
                 <Select
-                  value={formData.default_provider}
-                  onChange={(e) => handleInputChange('default_provider', e.target.value)}
+                  value={formData.default_provider || ''}
+                  onChange={(value) => handleInputChange('default_provider', value)}
                 >
                   <option value="ollama">Ollama</option>
                   <option value="openai">OpenAI</option>
