@@ -33,10 +33,23 @@ export const AgentCard: React.FC<AgentCardProps> = ({
   className = ''
 }) => {
   return (
-    <div className={`bg-navy-medium border-2 border-gray-600 rounded-lg p-8 space-y-5 shadow-lg hover:border-blue-electric/50 transition-colors ${className}`}>
+    <div
+      className={`bg-navy-medium rounded-lg space-y-4 shadow-xl hover:shadow-2xl transition-all duration-300 ${className}`}
+      style={{
+        border: '2px solid rgba(59, 130, 246, 0.3)',
+        borderRadius: '8px',
+        padding: '0'
+      }}
+      onMouseEnter={(e) => {
+        e.currentTarget.style.border = '2px solid rgba(59, 130, 246, 0.8)';
+      }}
+      onMouseLeave={(e) => {
+        e.currentTarget.style.border = '2px solid rgba(59, 130, 246, 0.3)';
+      }}
+    >
       {/* Agent Name and Category */}
-      <div className="space-y-3">
-        <h3 className="text-xl font-semibold text-text-primary leading-tight">
+      <div style={{ margin: '24px', marginBottom: '16px' }}>
+        <h3 className="text-xl font-semibold text-text-primary leading-tight" style={{ marginBottom: '12px' }}>
           {persona.name}
         </h3>
         <p className="text-sm text-blue-electric font-medium px-2 py-1 bg-blue-electric/10 rounded-md inline-block">
@@ -45,26 +58,26 @@ export const AgentCard: React.FC<AgentCardProps> = ({
       </div>
 
       {/* Description */}
-      <div className="px-2">
+      <div style={{ margin: '0 24px 16px 24px' }}>
         <p className="text-text-secondary text-sm leading-relaxed">
           {persona.description}
         </p>
       </div>
 
       {/* Capabilities */}
-      <div className="px-2">
-        <h4 className="text-sm font-medium text-text-primary mb-3">
+      <div style={{ margin: '0 24px 16px 24px' }}>
+        <h4 className="text-sm font-medium text-text-primary" style={{ marginBottom: '12px' }}>
           Key Capabilities
         </h4>
-        <ul className="space-y-2 ml-2">
+        <ul style={{ paddingLeft: '8px' }}>
           {persona.capabilities.slice(0, 3).map((capability, index) => (
-            <li key={index} className="text-sm text-text-secondary flex items-center">
+            <li key={index} className="text-sm text-text-secondary flex items-center" style={{ marginBottom: '8px' }}>
               <span className="w-1.5 h-1.5 bg-blue-electric rounded-full mr-3 flex-shrink-0"></span>
               {capability}
             </li>
           ))}
           {persona.capabilities.length > 3 && (
-            <li className="text-xs text-text-tertiary italic ml-5">
+            <li className="text-xs text-text-tertiary italic" style={{ marginLeft: '20px' }}>
               +{persona.capabilities.length - 3} more capabilities
             </li>
           )}
@@ -72,8 +85,8 @@ export const AgentCard: React.FC<AgentCardProps> = ({
       </div>
 
       {/* Tools */}
-      <div className="px-2">
-        <h4 className="text-sm font-medium text-text-primary mb-3">
+      <div style={{ margin: '0 24px 16px 24px' }}>
+        <h4 className="text-sm font-medium text-text-primary" style={{ marginBottom: '12px' }}>
           Available Tools
         </h4>
         <div className="flex flex-wrap gap-2">
@@ -94,7 +107,7 @@ export const AgentCard: React.FC<AgentCardProps> = ({
       </div>
 
       {/* Status */}
-      <div className="pt-4 border-t border-gray-600 px-2">
+      <div className="border-t border-gray-600" style={{ margin: '16px 24px 16px 24px', paddingTop: '16px' }}>
         <div className="flex items-center justify-between">
           <div className="flex items-center space-x-3">
             <div className={`w-3 h-3 rounded-full ${
@@ -110,7 +123,7 @@ export const AgentCard: React.FC<AgentCardProps> = ({
       </div>
 
       {/* Action Buttons */}
-      <div className="flex space-x-3 pt-3 px-2">
+      <div className="flex space-x-3" style={{ margin: '16px 24px 24px 24px' }}>
         <button
           onClick={() => onEdit?.(persona.id)}
           className="flex items-center justify-center space-x-2 px-4 py-2.5 bg-gray-600 hover:bg-gray-500 text-white text-sm rounded-md transition-colors flex-1 border border-gray-500"
