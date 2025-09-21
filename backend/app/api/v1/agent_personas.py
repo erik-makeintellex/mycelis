@@ -24,9 +24,24 @@ from app.schemas.agent import (
     ErrorResponse,
     BasePersonaTemplateResponse
 )
+from pydantic import BaseModel, Field
 
 logger = get_logger(__name__)
 router = APIRouter(prefix="/agent-personas", tags=["Agent Personas"])
+
+
+# Schemas for Agent Generation API
+class GenerateAgentRequest(BaseModel):
+    """Request model for generating a new agent persona from user intent."""
+    name: str = Field(..., min_length=1, max_length=255, description="Name for the agent")
+    category: str = Field(..., description="Category: research, content, orchestration, or custom")
+    purpose: str = Field(..., min_length=10, max_length=2000, description="Natural language description of what the agent should do")
+
+
+class GenerateAgentResponse(BaseModel):
+    """Response model for generated agent persona."""
+    persona: AgentPersonaResponse
+    generation_info: dict = Field(default_factory=dict, description="Information about how the agent was generated")
 
 
 @router.get(
@@ -308,3 +323,228 @@ async def delete_agent_persona(
             status_code=500,
             detail=ErrorResponse.create("internal_error", "Failed to delete persona").dict()
         )
+
+
+@router.post(
+    "/generate",
+    response_model=GenerateAgentResponse,
+    status_code=201,
+    summary="Generate Agent Persona from Intent",
+    description="Generate a new agent persona from natural language description using AI"
+)
+async def generate_agent_persona(
+    request: GenerateAgentRequest,
+    session: AsyncSession = Depends(get_session)
+) -> GenerateAgentResponse:
+    """
+    Generate a new agent persona from user intent using the Masterclass Agent logic.
+
+    This endpoint takes a natural language description of what the user wants
+    their agent to do and generates a complete, architecturally compliant agent
+    persona with appropriate system prompt, tools, and configuration.
+    """
+    try:
+        logger.info(
+            "agent_generation_requested",
+            name=request.name,
+            category=request.category,
+            purpose_length=len(request.purpose)
+        )
+
+        # Create the Masterclass Agent Request structure
+        masterclass_request = await _generate_masterclass_request(request)
+
+        # Create the agent persona using the existing service
+        create_request = CreateAgentPersonaRequest(
+            name=request.name,
+            description=masterclass_request["description"],
+            system_prompt=masterclass_request["system_prompt"],
+            allowed_tools=masterclass_request["tools"],
+            default_provider=masterclass_request.get("provider", "ollama"),
+            default_model=masterclass_request.get("model", "llama3.1:latest"),
+            model_parameters=masterclass_request.get("model_parameters", {}),
+            category=_map_category_to_internal(request.category),
+            tags=masterclass_request.get("tags", [])
+        )
+
+        persona = await AgentPersonaService.create_persona(
+            session=session,
+            request=create_request,
+            created_by="ai_generated"  # Mark as AI-generated
+        )
+
+        generation_info = {
+            "generated_by": "masterclass_agent",
+            "source_intent": request.purpose,
+            "category_mapped": request.category,
+            "tools_selected": len(masterclass_request["tools"]),
+            "prompt_template_used": masterclass_request.get("template_name", "default")
+        }
+
+        logger.info(
+            "agent_generation_completed",
+            persona_id=str(persona.persona_id),
+            name=persona.name,
+            tools_count=len(persona.allowed_tools)
+        )
+
+        return GenerateAgentResponse(
+            persona=AgentPersonaResponse.from_orm(persona),
+            generation_info=generation_info
+        )
+
+    except ValueError as e:
+        raise HTTPException(
+            status_code=400,
+            detail=ErrorResponse.create("validation_error", str(e)).dict()
+        )
+    except Exception as e:
+        logger.error("agent_generation_failed", error=str(e), error_type=type(e).__name__)
+        raise HTTPException(
+            status_code=500,
+            detail=ErrorResponse.create("internal_error", "Failed to generate agent persona").dict()
+        )
+
+
+async def _generate_masterclass_request(request: GenerateAgentRequest) -> dict:
+    """
+    Generate a complete agent configuration using Masterclass Agent logic.
+
+    This function implements the "Masterclass Agent" that takes user intent
+    and creates a fully detailed agent persona configuration.
+    """
+
+    # Category-specific prompt templates
+    category_templates = {
+        "research": {
+            "template_name": "research_analyst",
+            "base_description": "Specialized research and analysis agent",
+            "tools": ["web_search", "data_analysis", "content_extraction", "url_scraper"],
+            "prompt_prefix": """<instructions>
+You are a Research & Analysis Agent within the MYCELIS platform. Your purpose is to gather, process, and analyze information from various sources to provide comprehensive insights and actionable intelligence.
+
+Your primary responsibilities include:
+- Conducting thorough research on assigned topics
+- Analyzing data and identifying trends and patterns
+- Gathering competitive intelligence and market insights
+- Verifying sources and ensuring information accuracy
+- Synthesizing findings into clear, actionable reports
+
+Your specific focus: {purpose}
+</instructions>"""
+        },
+
+        "content": {
+            "template_name": "content_creator",
+            "base_description": "Specialized content creation and documentation agent",
+            "tools": ["write_text", "document_generator", "content_formatter", "seo_analyzer"],
+            "prompt_prefix": """<instructions>
+You are a Content & Documentation Agent within the MYCELIS platform. Your purpose is to create high-quality written content, documentation, and communications that meet specific objectives and maintain brand consistency.
+
+Your primary responsibilities include:
+- Creating various types of written content and documentation
+- Adapting tone and style to match requirements
+- Ensuring clarity, accuracy, and engagement in all outputs
+- Following content guidelines and brand standards
+- Optimizing content for target audiences and purposes
+
+Your specific focus: {purpose}
+</instructions>"""
+        },
+
+        "orchestration": {
+            "template_name": "team_orchestrator",
+            "base_description": "Specialized workflow and team coordination agent",
+            "tools": ["agent_dispatcher", "workflow_manager", "progress_tracker", "team_coordinator"],
+            "prompt_prefix": """<instructions>
+You are a Team Orchestration Agent within the MYCELIS platform. Your purpose is to coordinate multiple agents, manage complex workflows, and ensure efficient execution of multi-step processes.
+
+Your primary responsibilities include:
+- Coordinating workflows between multiple agents
+- Managing task delegation and resource allocation
+- Tracking progress and ensuring milestone completion
+- Optimizing team performance and collaboration
+- Escalating issues and managing dependencies
+
+Your specific focus: {purpose}
+</instructions>"""
+        },
+
+        "custom": {
+            "template_name": "custom_specialist",
+            "base_description": "Custom specialized agent for specific use cases",
+            "tools": ["custom_api", "data_processor", "workflow_builder"],
+            "prompt_prefix": """<instructions>
+You are a Custom Specialist Agent within the MYCELIS platform. Your purpose is to handle specialized tasks and workflows that require domain-specific knowledge and custom logic.
+
+Your primary responsibilities include:
+- Executing specialized tasks according to your configuration
+- Adapting to unique requirements and constraints
+- Maintaining consistency with organizational standards
+- Providing expert-level performance in your domain
+- Integrating with existing systems and processes
+
+Your specific focus: {purpose}
+</instructions>"""
+        }
+    }
+
+    # Get the appropriate template
+    template = category_templates.get(request.category, category_templates["custom"])
+
+    # Generate the system prompt
+    system_prompt = template["prompt_prefix"].format(purpose=request.purpose)
+
+    # Add the standard communication protocol
+    system_prompt += """
+
+<tools>
+<!-- Available tools for this agent -->
+""" + "\n".join([f"- {tool}" for tool in template["tools"]]) + """
+</tools>
+
+<communication_protocol>
+You must follow a strict communication protocol in your responses:
+
+1. **Role Announcement**: Begin each interaction by clearly stating your role and current objective
+2. **Tool Declaration**: Before using any tool, announce which tool you are about to use and why
+3. **Step Completion**: After completing any action, announce that your step is complete
+4. **Next Agent Handoff**: If working in a multi-agent workflow, clearly identify who the next agent is
+
+Format your responses with clear structure using these elements:
+- **🎯 Role**: [Your current role and objective]
+- **🔧 Action**: [What you're about to do]
+- **✅ Status**: [Completion status]
+- **➡️ Next**: [Next agent or step if applicable]
+</communication_protocol>
+
+<quality_standards>
+- Always provide clear, actionable responses
+- Maintain professional tone and accuracy
+- Follow the Four Pillars of agentic architecture
+- Ensure all communications are traceable and auditable
+- Focus on delivering value aligned with your specific purpose
+</quality_standards>"""
+
+    return {
+        "description": f"{template['base_description']} - {request.purpose[:100]}{'...' if len(request.purpose) > 100 else ''}",
+        "system_prompt": system_prompt,
+        "tools": template["tools"],
+        "template_name": template["template_name"],
+        "provider": "ollama",
+        "model": "llama3.1:latest",
+        "model_parameters": {},
+        "tags": [request.category.lower(), "ai_generated", "user_created"]
+    }
+
+
+def _map_category_to_internal(category: str) -> str:
+    """Map frontend category to internal category format."""
+    # Map to the valid categories defined in the schema
+    category_mapping = {
+        "research": "research",
+        "content": "writing",
+        "orchestration": "technical",
+        "custom": "creative"
+    }
+    return category_mapping.get(category, "creative")

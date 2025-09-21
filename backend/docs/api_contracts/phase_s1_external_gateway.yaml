@@ -1,0 +1,748 @@
+openapi: 3.0.3
+info:
+  title: MYCELIS Phase S.1 External Gateway API
+  description: |
+    API contract for External Agent Gateway, Guardian Agent configuration, and team composition with external agents.
+    Part of the Six Pillars architecture implementation for secure external provider integration.
+  version: 1.0.0
+  contact:
+    name: MYCELIS API Team
+    url: https://github.com/mycelis/api
+
+servers:
+  - url: http://localhost:8000/api/v1
+    description: Development server
+
+paths:
+  /external-providers:
+    get:
+      summary: List external providers
+      description: Retrieve all configured external AI providers
+      tags:
+        - External Providers
+      responses:
+        '200':
+          description: List of external providers
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ExternalProvider'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+    post:
+      summary: Create external provider
+      description: Register a new external AI provider with encrypted credentials
+      tags:
+        - External Providers
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateExternalProviderRequest'
+      responses:
+        '201':
+          description: External provider created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExternalProvider'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /external-providers/{provider_id}:
+    get:
+      summary: Get external provider
+      description: Retrieve details of a specific external provider
+      tags:
+        - External Providers
+      parameters:
+        - $ref: '#/components/parameters/ProviderId'
+      responses:
+        '200':
+          description: External provider details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExternalProvider'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+    put:
+      summary: Update external provider
+      description: Update external provider configuration and credentials
+      tags:
+        - External Providers
+      parameters:
+        - $ref: '#/components/parameters/ProviderId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateExternalProviderRequest'
+      responses:
+        '200':
+          description: External provider updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExternalProvider'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+    delete:
+      summary: Delete external provider
+      description: Remove external provider and revoke credentials
+      tags:
+        - External Providers
+      parameters:
+        - $ref: '#/components/parameters/ProviderId'
+      responses:
+        '204':
+          description: External provider deleted successfully
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /guardian/configuration:
+    get:
+      summary: Get Guardian Agent configuration
+      description: Retrieve current Guardian Agent monitoring configuration
+      tags:
+        - Guardian Agent
+      responses:
+        '200':
+          description: Guardian Agent configuration
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GuardianConfiguration'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+    put:
+      summary: Update Guardian Agent configuration
+      description: Configure Guardian Agent monitoring settings and audit policies
+      tags:
+        - Guardian Agent
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateGuardianConfigurationRequest'
+      responses:
+        '200':
+          description: Guardian configuration updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GuardianConfiguration'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /guardian/audit-logs:
+    get:
+      summary: Get Guardian Agent audit logs
+      description: Retrieve audit logs from Guardian Agent monitoring
+      tags:
+        - Guardian Agent
+      parameters:
+        - name: start_time
+          in: query
+          description: Start time for log filtering (ISO 8601)
+          schema:
+            type: string
+            format: date-time
+        - name: end_time
+          in: query
+          description: End time for log filtering (ISO 8601)
+          schema:
+            type: string
+            format: date-time
+        - name: limit
+          in: query
+          description: Maximum number of logs to return
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 1000
+            default: 100
+      responses:
+        '200':
+          description: Guardian audit logs
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  logs:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/GuardianAuditLog'
+                  total_count:
+                    type: integer
+                  has_more:
+                    type: boolean
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /teams/external-composition:
+    post:
+      summary: Create team with external agents
+      description: Create a new team composition that includes external agent providers
+      tags:
+        - Team Composition
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateExternalTeamRequest'
+      responses:
+        '201':
+          description: External team created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExternalTeamComposition'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /teams/external-composition/{team_id}:
+    get:
+      summary: Get external team composition
+      description: Retrieve team composition details including external agents
+      tags:
+        - Team Composition
+      parameters:
+        - name: team_id
+          in: path
+          required: true
+          description: Team composition identifier
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: External team composition details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExternalTeamComposition'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /gateway/request:
+    post:
+      summary: Send request to external agent
+      description: Route request through External Agent Gateway to external provider
+      tags:
+        - Gateway
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GatewayRequest'
+      responses:
+        '200':
+          description: Gateway response from external provider
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GatewayResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+components:
+  schemas:
+    ExternalProvider:
+      type: object
+      required:
+        - provider_id
+        - name
+        - provider_type
+        - is_active
+        - created_at
+        - updated_at
+      properties:
+        provider_id:
+          type: string
+          format: uuid
+          description: Unique identifier for the external provider
+        name:
+          type: string
+          maxLength: 255
+          description: Human-readable name for the provider
+        provider_type:
+          type: string
+          enum: [anthropic, openai, google, cohere]
+          description: Type of external AI provider
+        description:
+          type: string
+          description: Optional description of the provider
+        api_endpoint:
+          type: string
+          format: uri
+          description: API endpoint URL for the provider
+        model_mapping:
+          type: object
+          description: Mapping of internal model names to provider-specific models
+          additionalProperties:
+            type: string
+        rate_limits:
+          type: object
+          properties:
+            requests_per_minute:
+              type: integer
+            tokens_per_minute:
+              type: integer
+            concurrent_requests:
+              type: integer
+        is_active:
+          type: boolean
+          description: Whether the provider is currently active
+        has_credentials:
+          type: boolean
+          description: Whether encrypted credentials are stored
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+
+    CreateExternalProviderRequest:
+      type: object
+      required:
+        - name
+        - provider_type
+        - api_key
+      properties:
+        name:
+          type: string
+          maxLength: 255
+        provider_type:
+          type: string
+          enum: [anthropic, openai, google, cohere]
+        description:
+          type: string
+        api_endpoint:
+          type: string
+          format: uri
+        api_key:
+          type: string
+          description: API key for the external provider (will be encrypted)
+        model_mapping:
+          type: object
+          additionalProperties:
+            type: string
+        rate_limits:
+          type: object
+          properties:
+            requests_per_minute:
+              type: integer
+            tokens_per_minute:
+              type: integer
+            concurrent_requests:
+              type: integer
+
+    UpdateExternalProviderRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 255
+        description:
+          type: string
+        api_endpoint:
+          type: string
+          format: uri
+        api_key:
+          type: string
+          description: New API key (optional, will be encrypted if provided)
+        model_mapping:
+          type: object
+          additionalProperties:
+            type: string
+        rate_limits:
+          type: object
+          properties:
+            requests_per_minute:
+              type: integer
+            tokens_per_minute:
+              type: integer
+            concurrent_requests:
+              type: integer
+        is_active:
+          type: boolean
+
+    GuardianConfiguration:
+      type: object
+      required:
+        - is_enabled
+        - monitor_all_subjects
+        - audit_log_retention_days
+        - created_at
+        - updated_at
+      properties:
+        is_enabled:
+          type: boolean
+          description: Whether Guardian Agent monitoring is active
+        monitor_all_subjects:
+          type: boolean
+          description: Whether to monitor all NATS subjects or only specified ones
+        monitored_subjects:
+          type: array
+          items:
+            type: string
+          description: Specific NATS subjects to monitor (if not monitoring all)
+        audit_log_retention_days:
+          type: integer
+          minimum: 1
+          maximum: 365
+          default: 30
+          description: Number of days to retain audit logs
+        alert_rules:
+          type: array
+          items:
+            type: object
+            properties:
+              rule_name:
+                type: string
+              condition:
+                type: string
+              action:
+                type: string
+                enum: [log, alert, block]
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+
+    UpdateGuardianConfigurationRequest:
+      type: object
+      properties:
+        is_enabled:
+          type: boolean
+        monitor_all_subjects:
+          type: boolean
+        monitored_subjects:
+          type: array
+          items:
+            type: string
+        audit_log_retention_days:
+          type: integer
+          minimum: 1
+          maximum: 365
+        alert_rules:
+          type: array
+          items:
+            type: object
+            properties:
+              rule_name:
+                type: string
+              condition:
+                type: string
+              action:
+                type: string
+                enum: [log, alert, block]
+
+    GuardianAuditLog:
+      type: object
+      required:
+        - log_id
+        - timestamp
+        - subject
+        - message_type
+        - message_data
+      properties:
+        log_id:
+          type: string
+          format: uuid
+        timestamp:
+          type: string
+          format: date-time
+        subject:
+          type: string
+          description: NATS subject that was monitored
+        message_type:
+          type: string
+          description: Type of message intercepted
+        message_data:
+          type: object
+          description: Sanitized message data for audit purposes
+        source_agent:
+          type: string
+          description: Agent that sent the message
+        destination_agent:
+          type: string
+          description: Agent that received the message
+        task_id:
+          type: string
+          format: uuid
+          description: Associated task ID if applicable
+        alert_triggered:
+          type: boolean
+          description: Whether this log entry triggered an alert
+        alert_rule:
+          type: string
+          description: Alert rule that was triggered (if any)
+
+    CreateExternalTeamRequest:
+      type: object
+      required:
+        - team_name
+        - external_agents
+      properties:
+        team_name:
+          type: string
+          maxLength: 255
+        description:
+          type: string
+        external_agents:
+          type: array
+          items:
+            type: object
+            required:
+              - provider_id
+              - role
+            properties:
+              provider_id:
+                type: string
+                format: uuid
+              role:
+                type: string
+                enum: [researcher, analyzer, writer, reviewer, team_lead, lead_communicator]
+              model_override:
+                type: string
+                description: Override default model for this agent
+              parameters:
+                type: object
+                description: Agent-specific parameters
+        local_agents:
+          type: array
+          items:
+            type: object
+            required:
+              - persona_id
+              - role
+            properties:
+              persona_id:
+                type: string
+                format: uuid
+              role:
+                type: string
+                enum: [researcher, analyzer, writer, reviewer, team_lead, lead_communicator]
+
+    ExternalTeamComposition:
+      type: object
+      required:
+        - team_id
+        - team_name
+        - external_agents
+        - local_agents
+        - created_at
+        - updated_at
+      properties:
+        team_id:
+          type: string
+          format: uuid
+        team_name:
+          type: string
+        description:
+          type: string
+        external_agents:
+          type: array
+          items:
+            type: object
+            properties:
+              provider_id:
+                type: string
+                format: uuid
+              provider_name:
+                type: string
+              provider_type:
+                type: string
+              role:
+                type: string
+              model_override:
+                type: string
+              parameters:
+                type: object
+        local_agents:
+          type: array
+          items:
+            type: object
+            properties:
+              persona_id:
+                type: string
+                format: uuid
+              persona_name:
+                type: string
+              role:
+                type: string
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+
+    GatewayRequest:
+      type: object
+      required:
+        - provider_id
+        - mcp_document
+      properties:
+        provider_id:
+          type: string
+          format: uuid
+          description: External provider to route the request to
+        mcp_document:
+          type: object
+          description: MCP Document with conversation turns
+          properties:
+            turns:
+              type: array
+              items:
+                type: object
+                properties:
+                  role:
+                    type: string
+                    enum: [user, assistant, tool_code, tool_output]
+                  content:
+                    oneOf:
+                      - type: string
+                      - type: object
+        task_id:
+          type: string
+          format: uuid
+          description: Associated task ID for tracking
+        timeout_seconds:
+          type: integer
+          minimum: 1
+          maximum: 300
+          default: 60
+          description: Request timeout in seconds
+
+    GatewayResponse:
+      type: object
+      required:
+        - success
+        - response_data
+        - processing_time_ms
+      properties:
+        success:
+          type: boolean
+          description: Whether the request was successful
+        response_data:
+          type: object
+          description: Response from external provider transformed to MCP format
+          properties:
+            turn:
+              type: object
+              properties:
+                role:
+                  type: string
+                  enum: [assistant, tool_code, tool_output]
+                content:
+                  oneOf:
+                    - type: string
+                    - type: object
+        error_message:
+          type: string
+          description: Error message if success is false
+        processing_time_ms:
+          type: integer
+          description: Total processing time in milliseconds
+        provider_response_time_ms:
+          type: integer
+          description: Time taken by external provider
+        tokens_used:
+          type: integer
+          description: Number of tokens consumed by the request
+
+  parameters:
+    ProviderId:
+      name: provider_id
+      in: path
+      required: true
+      description: External provider identifier
+      schema:
+        type: string
+        format: uuid
+
+  responses:
+    BadRequest:
+      description: Bad request - invalid input parameters
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: object
+
+    Unauthorized:
+      description: Unauthorized - invalid or missing credentials
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+                default: "Unauthorized"
+
+    NotFound:
+      description: Resource not found
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+                default: "Resource not found"
+
+    InternalServerError:
+      description: Internal server error
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+                default: "Internal server error"

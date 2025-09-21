@@ -57,12 +57,11 @@ class AgentWorkflowOrchestrator:
         next step in the agent workflow sequence, triggering appropriate
         continuation or completion events via NATS messaging.
 
-        Workflow Management:
-        - Agent sequence position tracking and navigation
-        - Next agent identification and triggering
-        - Task completion detection and notification
-        - Comprehensive workflow state management
-        - Event-driven coordination via NATS messaging
+        Enhanced with Pillar V Agentic Society Framework:
+        - Team Lead role identification and sequencing
+        - Lead Communicator final output responsibility
+        - Multi-agent team coordination
+        - Role-based workflow progression
 
         :param task_id: Unique identifier of the task being processed
         :type task_id: str
@@ -73,25 +72,103 @@ class AgentWorkflowOrchestrator:
         execution_state = context.get("execution_state", {})
         agent_sequence = execution_state.get("agent_sequence", [])
         current_agent = execution_state.get("last_agent", "")
+        team_composition = execution_state.get("team_composition", {})
 
         logger.debug(
             "workflow_continuation_analysis",
             task_id=task_id,
             current_agent=current_agent,
             agent_sequence=agent_sequence,
-            sequence_length=len(agent_sequence)
+            sequence_length=len(agent_sequence),
+            team_composition=team_composition
         )
 
-        # Find current position in sequence
+        # Enhanced role-based workflow logic
         current_index = self._find_agent_position_in_sequence(
             agent_sequence, current_agent
         )
 
-        # Determine next agent
+        # Check if we have role-based team composition
+        if team_composition and "agents" in team_composition:
+            await self._handle_role_based_workflow(
+                task_id, context, current_index, team_composition
+            )
+        else:
+            # Fallback to legacy sequence-based workflow
+            await self._handle_sequence_based_workflow(
+                task_id, context, current_index, agent_sequence, current_agent
+            )
+
+    async def _handle_role_based_workflow(
+        self,
+        task_id: str,
+        context: Dict[str, Any],
+        current_index: int,
+        team_composition: Dict[str, Any]
+    ) -> None:
+        """Handle workflow with Agentic Society Framework roles.
+
+        Implements Team Lead and Lead Communicator coordination logic.
+
+        :param task_id: Task identifier
+        :param context: Task context
+        :param current_index: Current agent position
+        :param team_composition: Team structure with roles
+        """
+        agents = team_composition.get("agents", [])
+        execution_state = context.get("execution_state", {})
+
+        # Identify agent roles
+        team_lead = self._find_agent_by_role(agents, "team_lead")
+        lead_communicator = self._find_agent_by_role(agents, "lead_communicator")
+        worker_agents = self._find_agents_by_role(agents, "worker")
+
+        # Team Lead orchestrates worker sequence
+        if team_lead and current_index >= 0 and current_index + 1 < len(worker_agents):
+            next_worker = worker_agents[current_index + 1]
+
+            # Publish to next worker agent
+            await event_publisher.publish_agent_process(
+                task_id, next_worker["agent_type"], context
+            )
+
+            logger.info(
+                "team_lead_workflow_continuation",
+                task_id=task_id,
+                team_lead=team_lead["agent_type"],
+                next_worker=next_worker["agent_type"],
+                remaining_workers=len(worker_agents) - (current_index + 2)
+            )
+
+        elif lead_communicator and self._all_workers_complete(agents, execution_state):
+            # All workers complete, trigger Lead Communicator
+            await event_publisher.publish_agent_process(
+                task_id, lead_communicator["agent_type"], context
+            )
+
+            logger.info(
+                "lead_communicator_triggered",
+                task_id=task_id,
+                lead_communicator=lead_communicator["agent_type"],
+                completed_workers=len(worker_agents)
+            )
+
+        else:
+            # Workflow complete
+            await self._complete_workflow(task_id, context)
+
+    async def _handle_sequence_based_workflow(
+        self,
+        task_id: str,
+        context: Dict[str, Any],
+        current_index: int,
+        agent_sequence: list,
+        current_agent: str
+    ) -> None:
+        """Handle legacy sequence-based workflow."""
         if current_index >= 0 and current_index + 1 < len(agent_sequence):
             next_agent_type = agent_sequence[current_index + 1]
 
-            # Publish to next agent's processing subject
             await event_publisher.publish_agent_process(
                 task_id, next_agent_type, context
             )
@@ -105,16 +182,39 @@ class AgentWorkflowOrchestrator:
                 total_agents=len(agent_sequence)
             )
         else:
-            # Workflow complete
-            context["execution_state"]["completion_status"] = "completed"
-            await event_publisher.publish_task_complete(task_id, context)
+            await self._complete_workflow(task_id, context)
 
-            logger.info(
-                "workflow_completed",
-                task_id=task_id,
-                final_agent=current_agent,
-                total_agents_processed=len(agent_sequence)
-            )
+    async def _complete_workflow(self, task_id: str, context: Dict[str, Any]) -> None:
+        """Complete the workflow and publish task completion."""
+        context["execution_state"]["completion_status"] = "completed"
+        await event_publisher.publish_task_complete(task_id, context)
+
+        logger.info(
+            "workflow_completed",
+            task_id=task_id,
+            completion_timestamp=context.get("timestamp")
+        )
+
+    def _find_agent_by_role(self, agents: list, role: str) -> Dict[str, Any]:
+        """Find agent with specific role in team composition."""
+        for agent in agents:
+            if agent.get("role") == role:
+                return agent
+        return None
+
+    def _find_agents_by_role(self, agents: list, role: str) -> list:
+        """Find all agents with specific role."""
+        return [agent for agent in agents if agent.get("role") == role]
+
+    def _all_workers_complete(self, agents: list, execution_state: Dict[str, Any]) -> bool:
+        """Check if all worker agents have completed their tasks."""
+        worker_agents = self._find_agents_by_role(agents, "worker")
+        completed_agents = execution_state.get("completed_agents", [])
+
+        for worker in worker_agents:
+            if worker["agent_type"] not in completed_agents:
+                return False
+        return True
 
     def _find_agent_position_in_sequence(
         self,

@@ -53,6 +53,7 @@ class Settings(BaseSettings):
     
     # NATS JetStream Configuration
     NATS_URL: str = "nats://localhost:4222"
+    NATS_DOMAIN: str = "mycelis-app"  # JetStream domain for app isolation
     NATS_MAX_RECONNECT_ATTEMPTS: int = 10
     NATS_RECONNECT_TIME_WAIT: int = 2  # seconds
     

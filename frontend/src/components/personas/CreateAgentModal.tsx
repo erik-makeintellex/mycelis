@@ -8,7 +8,7 @@ import { Button } from '../ui/Button';
 import { Input } from '../ui/Input';
 import { Textarea } from '../ui/Textarea';
 import { Select } from '../ui/Select';
-import { X, Wand2 } from 'lucide-react';
+import { Wand2 } from 'lucide-react';
 
 interface CreateAgentModalProps {
   isOpen: boolean;
@@ -79,32 +79,33 @@ export const CreateAgentModal = ({ isOpen, onClose, onCreateAgent }: CreateAgent
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-      <div className="bg-navy-deep border border-gray-700 rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+    <div className="w-full h-full flex flex-col bg-navy-deep border-l border-gray-700 overflow-y-auto">
         {/* Header */}
-        <div className="flex items-center justify-between p-6 border-b border-gray-700">
-          <div>
-            <h2 className="text-xl font-semibold text-text-primary">
+        <div className="border-b border-gray-700" style={{ padding: '40px 40px 32px 40px' }}>
+          <div style={{ marginLeft: '16px', marginTop: '16px' }}>
+            <h2 className="text-3xl font-bold text-text-primary">
               Create a New Agent Persona
             </h2>
-            <p className="text-sm text-text-secondary mt-1">
+            <p className="text-lg text-text-secondary mt-2">
               Describe what you need and we'll generate a specialized agent for you
             </p>
           </div>
-          <button
-            onClick={handleClose}
-            disabled={isGenerating}
-            className="text-text-secondary hover:text-text-primary transition-colors p-1"
-          >
-            <X className="h-5 w-5" />
-          </button>
         </div>
 
         {/* Form */}
-        <form onSubmit={handleSubmit} className="p-6 space-y-6">
+        <form onSubmit={handleSubmit} style={{ padding: '40px', display: 'flex', flexDirection: 'column', gap: '32px', flex: 1 }}>
           {/* Agent Name */}
-          <div>
-            <label htmlFor="agent-name" className="block text-sm font-medium text-text-primary mb-2">
+          <div style={{ marginLeft: '16px', marginRight: '16px' }}>
+            <label
+              htmlFor="agent-name"
+              className="block text-text-primary"
+              style={{
+                fontSize: '18px',
+                fontWeight: '700',
+                marginBottom: '12px',
+                color: '#FFFFFF'
+              }}
+            >
               Agent Name
             </label>
             <Input
@@ -115,13 +116,33 @@ export const CreateAgentModal = ({ isOpen, onClose, onCreateAgent }: CreateAgent
               onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
               disabled={isGenerating}
               required
+              style={{
+                fontSize: '16px',
+                padding: '16px',
+                height: '48px',
+                border: '2px solid #4B5563',
+                backgroundColor: '#1E3A5F',
+                borderRadius: '8px',
+                fontWeight: '500',
+                width: '90%',
+                maxWidth: '500px'
+              }}
             />
           </div>
 
           {/* Category Selection */}
-          <div>
-            <label htmlFor="agent-category" className="block text-sm font-medium text-text-primary mb-2">
-              Category <span className="text-red-400">*</span>
+          <div style={{ marginLeft: '16px', marginRight: '16px' }}>
+            <label
+              htmlFor="agent-category"
+              className="block text-text-primary"
+              style={{
+                fontSize: '18px',
+                fontWeight: '700',
+                marginBottom: '12px',
+                color: '#FFFFFF'
+              }}
+            >
+              Category <span style={{ color: '#F87171', fontSize: '16px' }}>*</span>
             </label>
             <Select
               id="agent-category"
@@ -130,6 +151,18 @@ export const CreateAgentModal = ({ isOpen, onClose, onCreateAgent }: CreateAgent
               disabled={isGenerating}
               placeholder="Choose the agent's primary function"
               required
+              style={{
+                fontSize: '16px',
+                padding: '12px 16px',
+                height: '52px',
+                border: '2px solid #4B5563',
+                backgroundColor: '#1E3A5F',
+                borderRadius: '8px',
+                fontWeight: '500',
+                width: '90%',
+                maxWidth: '500px',
+                lineHeight: '1.4'
+              }}
             >
               {categories.map((category) => (
                 <Select.Option key={category.value} value={category.value}>
@@ -137,15 +170,24 @@ export const CreateAgentModal = ({ isOpen, onClose, onCreateAgent }: CreateAgent
                 </Select.Option>
               ))}
             </Select>
-            <p className="text-xs text-text-secondary mt-1">
+            <p style={{ fontSize: '14px', color: '#9CA3AF', marginTop: '8px', lineHeight: '1.5' }}>
               This helps determine what tools and capabilities the agent will have
             </p>
           </div>
 
           {/* Purpose Description */}
-          <div>
-            <label htmlFor="agent-purpose" className="block text-sm font-medium text-text-primary mb-2">
-              Purpose & Intent <span className="text-red-400">*</span>
+          <div style={{ flex: 1, marginLeft: '16px', marginRight: '16px' }}>
+            <label
+              htmlFor="agent-purpose"
+              className="block text-text-primary"
+              style={{
+                fontSize: '18px',
+                fontWeight: '700',
+                marginBottom: '12px',
+                color: '#FFFFFF'
+              }}
+            >
+              Purpose & Intent <span style={{ color: '#F87171', fontSize: '16px' }}>*</span>
             </label>
             <Textarea
               id="agent-purpose"
@@ -155,47 +197,59 @@ Example: I need an agent that can research competitors' pricing strategies, anal
               value={formData.purpose}
               onChange={(e) => setFormData(prev => ({ ...prev, purpose: e.target.value }))}
               disabled={isGenerating}
-              rows={6}
+              rows={12}
               required
-              className="resize-none"
+              style={{
+                fontSize: '16px',
+                padding: '16px',
+                border: '2px solid #4B5563',
+                backgroundColor: '#1E3A5F',
+                borderRadius: '8px',
+                minHeight: '240px',
+                lineHeight: '1.5',
+                resize: 'none',
+                fontWeight: '500',
+                width: '95%',
+                maxWidth: '650px'
+              }}
             />
-            <p className="text-xs text-text-secondary mt-1">
+            <p style={{ fontSize: '14px', color: '#9CA3AF', marginTop: '8px', lineHeight: '1.5' }}>
               The more specific you are, the better your agent will be at helping you achieve your goals
             </p>
           </div>
 
           {/* Actions */}
-          <div className="flex justify-end gap-3 pt-4 border-t border-gray-700/30">
+          <div className="flex justify-end gap-6 pt-8 border-t border-gray-700/30 mt-auto">
             <Button
               type="button"
               variant="ghost"
-              size="md"
+              size="lg"
               onClick={handleClose}
               disabled={isGenerating}
+              className="text-lg px-8 py-4 h-14 font-semibold"
             >
               Cancel
             </Button>
             <Button
               type="submit"
-              size="md"
+              size="lg"
               disabled={isGenerating || !formData.name.trim() || !formData.category || !formData.purpose.trim()}
-              className="min-w-[150px]"
+              className="min-w-[200px] text-lg px-8 py-4 h-14 font-bold text-navy-deep bg-blue-electric hover:bg-blue-electric/90"
             >
               {isGenerating ? (
                 <>
-                  <div className="animate-spin h-4 w-4 mr-2 border-2 border-current border-t-transparent rounded-full" />
+                  <div className="animate-spin h-5 w-5 mr-3 border-2 border-current border-t-transparent rounded-full" />
                   Generating...
                 </>
               ) : (
                 <>
-                  <Wand2 className="h-4 w-4 mr-2 group-hover:animate-pulse" />
+                  <Wand2 className="h-5 w-5 mr-3 group-hover:animate-pulse" />
                   Generate Agent
                 </>
               )}
             </Button>
           </div>
         </form>
-      </div>
     </div>
   );
 };

@@ -13,6 +13,7 @@ from app.api.v1.tasks import router as tasks_router
 from app.api.v1.agent_personas import router as agent_personas_router
 from app.api.v1.persona_analytics import router as persona_analytics_router
 from app.api.v1.tool_definitions import router as tool_definitions_router
+from app.api.v1.external_providers import router as external_providers_router
 
 # Create main API router for v1
 api_router = APIRouter()
@@ -53,4 +54,10 @@ api_router.include_router(
 api_router.include_router(
     tool_definitions_router,
     tags=["tools"],
+)
+
+# Include External Providers management routes
+api_router.include_router(
+    external_providers_router,
+    tags=["external-providers"],
 )

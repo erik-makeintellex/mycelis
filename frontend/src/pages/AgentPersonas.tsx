@@ -147,7 +147,7 @@ export const AgentPersonasPage: React.FC = () => {
   };
 
   return (
-    <div style={{ display: 'flex', minHeight: '100vh', width: '100%' }}>
+    <div style={{ display: 'flex', minHeight: '100vh', width: '100%', position: 'relative' }}>
       {/* Filter Sidebar (Next to main navigation) */}
       <div style={{
         width: '256px',
@@ -168,7 +168,9 @@ export const AgentPersonasPage: React.FC = () => {
         display: 'flex',
         flexDirection: 'column',
         height: '100vh',
-        overflow: 'hidden'
+        overflow: 'hidden',
+        transform: isCreateModalOpen ? 'translateX(-600px)' : 'translateX(0)',
+        transition: 'transform 0.3s ease-in-out'
       }}>
         {/* Header */}
         <div className="bg-navy-medium border-b border-gray-700 p-6">
@@ -234,12 +236,43 @@ export const AgentPersonasPage: React.FC = () => {
         </div>
       </div>
 
-      {/* Create Agent Modal */}
-      <CreateAgentModal
-        isOpen={isCreateModalOpen}
-        onClose={() => setIsCreateModalOpen(false)}
-        onCreateAgent={handleCreateAgent}
-      />
+      {/* Create Agent Slide-out Panel */}
+      <div style={{
+        position: 'fixed',
+        top: 0,
+        right: isCreateModalOpen ? '0' : '-700px',
+        width: '700px',
+        height: '100vh',
+        backgroundColor: '#0B1426',
+        borderLeft: '1px solid #374151',
+        transition: 'right 0.3s ease-in-out',
+        zIndex: 50,
+        display: 'flex',
+        flexDirection: 'column',
+        boxShadow: isCreateModalOpen ? '-10px 0 30px rgba(0, 0, 0, 0.3)' : 'none'
+      }}>
+        <CreateAgentModal
+          isOpen={isCreateModalOpen}
+          onClose={() => setIsCreateModalOpen(false)}
+          onCreateAgent={handleCreateAgent}
+        />
+      </div>
+
+      {/* Backdrop */}
+      {isCreateModalOpen && (
+        <div
+          style={{
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            backgroundColor: 'rgba(0, 0, 0, 0.3)',
+            zIndex: 40
+          }}
+          onClick={() => setIsCreateModalOpen(false)}
+        />
+      )}
     </div>
   );
 };
