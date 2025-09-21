@@ -9,6 +9,7 @@
 
 import React from 'react';
 import { Edit3, Plus } from 'lucide-react';
+import { Button } from '../ui/Button';
 
 interface AgentCardProps {
   persona: {
@@ -142,21 +143,27 @@ export const AgentCard: React.FC<AgentCardProps> = ({
       </div>
 
       {/* Action Buttons */}
-      <div className="flex space-x-3" style={{ margin: '16px 24px 24px 24px' }}>
-        <button
-          onClick={() => onEdit?.(persona.id)}
-          className="flex items-center justify-center space-x-2 px-4 py-2.5 bg-gray-600 hover:bg-gray-500 text-white text-sm rounded-md transition-colors flex-1 border border-gray-500"
-        >
-          <Edit3 className="h-4 w-4" />
-          <span>Edit</span>
-        </button>
-        <button
-          onClick={() => onAddToTeam?.(persona.id)}
-          className="flex items-center justify-center space-x-2 px-4 py-2.5 bg-blue-electric hover:bg-blue-electric/80 text-navy-deep text-sm rounded-md transition-colors flex-1 border border-blue-electric/50 font-medium"
-        >
-          <Plus className="h-4 w-4" />
-          <span>Add to Team</span>
-        </button>
+      <div style={{ margin: '16px 24px 24px 24px' }}>
+        <div style={{ display: 'flex', gap: '16px', alignItems: 'center' }}>
+          <Button
+            onClick={() => onEdit?.(persona.id)}
+            variant="secondary"
+            size="sm"
+            style={{ flex: '1', minWidth: '100px' }}
+          >
+            <Edit3 className="h-4 w-4 mr-2" />
+            Edit
+          </Button>
+          <Button
+            onClick={() => onAddToTeam?.(persona.id)}
+            variant="primary"
+            size="sm"
+            style={{ flex: '1', minWidth: '120px' }}
+          >
+            <Plus className="h-4 w-4 mr-2" />
+            Add to Team
+          </Button>
+        </div>
       </div>
     </div>
   );

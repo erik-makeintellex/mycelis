@@ -20,6 +20,7 @@ import {
   Cpu,
   Database
 } from 'lucide-react';
+import { Button } from '../ui/Button';
 
 interface BackendConnection {
   connection_id: string;
@@ -272,28 +273,34 @@ export const BackendConnectionCard: React.FC<BackendConnectionCardProps> = ({
 
       {/* Action Buttons */}
       <div className="border-t border-gray-600" style={{ margin: '20px 24px 0 24px', paddingTop: '20px', paddingBottom: '24px' }}>
-        <div className="flex space-x-3">
-          <button
+        <div style={{ display: 'flex', gap: '16px', alignItems: 'center' }}>
+          <Button
             onClick={() => onTest?.(connection.connection_id)}
-            className="flex items-center justify-center space-x-2 px-4 py-2.5 bg-green-600 hover:bg-green-500 text-white text-sm rounded-md transition-colors flex-1 border border-green-500"
+            variant="success"
+            size="sm"
             disabled={!connection.is_active}
+            style={{ flex: '1', minWidth: '80px' }}
           >
-            <TestTube className="h-4 w-4" />
-            <span>Test</span>
-          </button>
-          <button
+            <TestTube className="h-4 w-4 mr-2" />
+            Test
+          </Button>
+          <Button
             onClick={() => onEdit?.(connection.connection_id)}
-            className="flex items-center justify-center space-x-2 px-4 py-2.5 bg-gray-600 hover:bg-gray-500 text-white text-sm rounded-md transition-colors flex-1 border border-gray-500"
+            variant="secondary"
+            size="sm"
+            style={{ flex: '1', minWidth: '80px' }}
           >
-            <Edit3 className="h-4 w-4" />
-            <span>Edit</span>
-          </button>
-          <button
+            <Edit3 className="h-4 w-4 mr-2" />
+            Edit
+          </Button>
+          <Button
             onClick={() => onDelete?.(connection.connection_id)}
-            className="flex items-center justify-center space-x-2 px-4 py-2.5 bg-red-600 hover:bg-red-500 text-white text-sm rounded-md transition-colors border border-red-500"
+            variant="danger"
+            size="sm"
+            style={{ padding: '0 16px', minWidth: '50px' }}
           >
             <Trash2 className="h-4 w-4" />
-          </button>
+          </Button>
         </div>
       </div>
     </div>

@@ -12,6 +12,7 @@ import { Button } from '../components/ui/Button';
 import { BackendConnectionCard } from '../components/backend/BackendConnectionCard';
 import { CreateConnectionModal } from '../components/backend/CreateConnectionModal';
 import { ConnectionFilterSidebar } from '../components/backend/ConnectionFilterSidebar';
+import { ollamaService } from '../services/ollamaService';
 
 interface BackendConnection {
   connection_id: string;
@@ -40,121 +41,94 @@ interface BackendConnection {
 }
 
 
-// Mock data for development
-const MOCK_CONNECTIONS: BackendConnection[] = [
+// Real backend connections - using environment variable for host
+const OLLAMA_HOST = import.meta.env.VITE_OLLAMA_HOST || '192.168.50.156';
+const OLLAMA_PORT = parseInt(import.meta.env.VITE_OLLAMA_PORT || '11434');
+
+const REAL_CONNECTIONS: BackendConnection[] = [
   {
-    connection_id: '1',
-    name: 'Local Ollama Server',
-    description: 'Development Ollama instance running locally',
+    connection_id: 'ollama-network-1',
+    name: 'Ollama Server',
+    description: `Ollama instance running on ${OLLAMA_HOST}:${OLLAMA_PORT}`,
     connection_type: 'ollama',
-    host: 'localhost',
-    port: 11434,
+    host: OLLAMA_HOST,
+    port: OLLAMA_PORT,
     is_active: true,
     health_status: 'healthy',
-    last_health_check: '2024-01-20T15:30:00Z',
+    last_health_check: new Date().toISOString(),
     available_models: [
-      { model_id: 'llama2', display_name: 'Llama 2 7B', context_length: 4096, capabilities: ['chat', 'completion'] },
-      { model_id: 'mistral', display_name: 'Mistral 7B', context_length: 8192, capabilities: ['chat', 'completion'] }
-    ],
-    avg_response_time_ms: 250,
-    total_requests: 1543,
-    successful_requests: 1521,
-    failed_requests: 22,
-    created_at: '2024-01-15T10:00:00Z',
-    updated_at: '2024-01-20T15:30:00Z',
-    created_by: 'admin'
-  },
-  {
-    connection_id: '2',
-    name: 'Production vLLM Cluster',
-    description: 'High-performance vLLM cluster for production workloads',
-    connection_type: 'vllm',
-    host: '192.168.1.100',
-    port: 8000,
-    is_active: true,
-    health_status: 'healthy',
-    last_health_check: '2024-01-20T15:28:00Z',
-    available_models: [
-      { model_id: 'llama-2-70b-chat', display_name: 'Llama 2 70B Chat', context_length: 4096, capabilities: ['chat'] }
-    ],
-    avg_response_time_ms: 180,
-    total_requests: 8932,
-    successful_requests: 8901,
-    failed_requests: 31,
-    created_at: '2024-01-10T09:00:00Z',
-    updated_at: '2024-01-20T15:28:00Z',
-    created_by: 'admin'
-  },
-  {
-    connection_id: '3',
-    name: 'LM Studio Development',
-    description: 'Local LM Studio for testing and development',
-    connection_type: 'lm_studio',
-    host: 'localhost',
-    port: 1234,
-    is_active: true,
-    health_status: 'degraded',
-    last_health_check: '2024-01-20T15:25:00Z',
-    available_models: [
-      { model_id: 'local-model', display_name: 'Local Model', context_length: 2048, capabilities: ['chat', 'tools'] }
+      { model_id: 'qwen2.5-coder:7b-instruct', display_name: 'Qwen2.5 Coder 7B Instruct', context_length: 32768, capabilities: ['chat', 'code', 'instruct'] },
+      { model_id: 'llama3.1:latest', display_name: 'Llama 3.1 8B', context_length: 128000, capabilities: ['chat', 'completion'] },
+      { model_id: 'deepseek-coder-v2:16b', display_name: 'DeepSeek Coder v2 16B', context_length: 16384, capabilities: ['chat', 'code', 'completion'] },
+      { model_id: 'qwen2.5-coder:32b', display_name: 'Qwen2.5 Coder 32B', context_length: 32768, capabilities: ['chat', 'code', 'instruct'] },
+      { model_id: 'deepseek-r1:8b', display_name: 'DeepSeek R1 8B', context_length: 8192, capabilities: ['chat', 'reasoning'] },
+      { model_id: 'qwen3:32b', display_name: 'Qwen3 32B', context_length: 32768, capabilities: ['chat', 'completion'] }
     ],
     avg_response_time_ms: 450,
-    total_requests: 234,
-    successful_requests: 220,
-    failed_requests: 14,
-    created_at: '2024-01-18T14:00:00Z',
-    updated_at: '2024-01-20T15:25:00Z',
-    created_by: 'developer'
-  },
-  {
-    connection_id: '4',
-    name: 'Anthropic Claude API',
-    description: 'External Anthropic Claude API connection',
-    connection_type: 'external_api',
-    base_url: 'https://api.anthropic.com',
-    is_active: true,
-    health_status: 'healthy',
-    last_health_check: '2024-01-20T15:32:00Z',
-    available_models: [
-      { model_id: 'claude-3-sonnet', display_name: 'Claude 3 Sonnet', context_length: 100000, capabilities: ['chat', 'analysis'] },
-      { model_id: 'claude-3-haiku', display_name: 'Claude 3 Haiku', context_length: 100000, capabilities: ['chat', 'analysis'] }
-    ],
-    avg_response_time_ms: 320,
-    total_requests: 2156,
-    successful_requests: 2148,
-    failed_requests: 8,
-    created_at: '2024-01-12T11:00:00Z',
-    updated_at: '2024-01-20T15:32:00Z',
-    created_by: 'admin'
-  },
-  {
-    connection_id: '5',
-    name: 'Staging vLLM Server',
-    description: 'Staging environment for testing new models',
-    connection_type: 'vllm',
-    host: '192.168.1.101',
-    port: 8000,
-    is_active: false,
-    health_status: 'down',
-    last_health_check: '2024-01-20T14:45:00Z',
-    available_models: [],
-    avg_response_time_ms: undefined,
-    total_requests: 45,
-    successful_requests: 23,
-    failed_requests: 22,
-    created_at: '2024-01-19T16:00:00Z',
-    updated_at: '2024-01-20T14:45:00Z',
-    created_by: 'developer'
+    total_requests: 0,
+    successful_requests: 0,
+    failed_requests: 0,
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+    created_by: 'system'
   }
 ];
 
 export const BackendConnectionsPage: React.FC = () => {
-  const [connections] = useState<BackendConnection[]>(MOCK_CONNECTIONS);
-  const [filteredConnections, setFilteredConnections] = useState<BackendConnection[]>(MOCK_CONNECTIONS);
+  const [connections, setConnections] = useState<BackendConnection[]>(REAL_CONNECTIONS);
+  const [filteredConnections, setFilteredConnections] = useState<BackendConnection[]>(REAL_CONNECTIONS);
   const [selectedTypes, setSelectedTypes] = useState<string[]>(['all']);
   const [selectedStatuses, setSelectedStatuses] = useState<string[]>(['all']);
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
+  const [isLoading, setIsLoading] = useState(true);
+
+  // Initialize connections with real data
+  useEffect(() => {
+    const initializeConnections = async () => {
+      setIsLoading(true);
+
+      const updatedConnections = await Promise.all(
+        REAL_CONNECTIONS.map(async (connection) => {
+          if (connection.connection_type === 'ollama') {
+            try {
+              // Test connectivity
+              const healthCheck = await ollamaService.testConnection(connection.host!, connection.port!);
+
+              // Fetch real models if healthy
+              let availableModels = connection.available_models;
+              if (healthCheck.status === 'healthy') {
+                const ollamaModels = await ollamaService.fetchModels(connection.host!, connection.port!);
+                availableModels = ollamaModels.map(model => ollamaService.convertToInternalFormat(model));
+              }
+
+              return {
+                ...connection,
+                health_status: healthCheck.status,
+                last_health_check: new Date().toISOString(),
+                available_models: availableModels,
+                avg_response_time_ms: healthCheck.response_time_ms,
+                is_active: healthCheck.status === 'healthy'
+              };
+            } catch (error) {
+              console.error('Failed to initialize Ollama connection:', error);
+              return {
+                ...connection,
+                health_status: 'down' as const,
+                is_active: false
+              };
+            }
+          }
+          return connection;
+        })
+      );
+
+      setConnections(updatedConnections);
+      setIsLoading(false);
+    };
+
+    initializeConnections();
+  }, []);
 
   // Filter connections based on selected filters
   useEffect(() => {
@@ -232,8 +206,36 @@ export const BackendConnectionsPage: React.FC = () => {
     console.log('Edit connection:', connectionId);
   };
 
-  const handleTestConnection = (connectionId: string) => {
-    console.log('Test connection:', connectionId);
+  const handleTestConnection = async (connectionId: string) => {
+    const connection = connections.find(c => c.connection_id === connectionId);
+    if (!connection) return;
+
+    console.log('Testing connection:', connectionId);
+
+    if (connection.connection_type === 'ollama') {
+      try {
+        const healthCheck = await ollamaService.testConnection(connection.host!, connection.port!);
+
+        // Update the connection with new health status
+        const updatedConnections = connections.map(c =>
+          c.connection_id === connectionId
+            ? {
+                ...c,
+                health_status: healthCheck.status,
+                last_health_check: new Date().toISOString(),
+                avg_response_time_ms: healthCheck.response_time_ms,
+                is_active: healthCheck.status === 'healthy'
+              }
+            : c
+        );
+
+        setConnections(updatedConnections);
+
+        console.log(`Connection test result: ${healthCheck.status}`, healthCheck);
+      } catch (error) {
+        console.error('Connection test failed:', error);
+      }
+    }
   };
 
   const handleDeleteConnection = (connectionId: string) => {
@@ -296,43 +298,51 @@ export const BackendConnectionsPage: React.FC = () => {
       }}>
         {/* Header */}
         <div className="bg-navy-medium border-b border-gray-700" style={{ padding: '24px' }}>
-          <div className="flex items-center justify-between">
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '32px' }}>
             <div>
-              <h1 className="text-3xl font-bold text-text-primary">
-                Backend Connections
-              </h1>
-              <p className="text-text-secondary mt-2 text-lg">
-                Manage vLLM servers, Ollama installations, LM Studio, and external API connections
-              </p>
+              <div className="flex items-center space-x-3 mb-2">
+                <Server className="h-7 w-7 text-blue-electric" />
+                <div>
+                  <h1 className="text-3xl font-bold text-text-primary">
+                    AI Backend Connections
+                  </h1>
+                  <p className="text-blue-electric text-sm font-medium -mt-1">
+                    Connection Health & Status Monitor
+                  </p>
+                </div>
+              </div>
 
-              {/* Connection Statistics */}
-              <div className="flex items-center space-x-6 mt-4">
+              {/* Compact Status Overview */}
+              <div className="flex items-center space-x-6 mt-3">
                 <div className="flex items-center space-x-2">
-                  <span className="text-text-tertiary">Total:</span>
+                  <span className="text-text-tertiary text-sm">Total:</span>
                   <span className="text-text-primary font-semibold">{filteredConnections.length}</span>
                 </div>
                 <div className="flex items-center space-x-2">
                   {getHealthIcon('healthy')}
-                  <span className="text-green-400 font-medium">{statusCounts.healthy}</span>
+                  <span className="text-green-400 font-medium">{statusCounts.healthy} Healthy</span>
                 </div>
                 <div className="flex items-center space-x-2">
                   {getHealthIcon('degraded')}
-                  <span className="text-yellow-400 font-medium">{statusCounts.degraded}</span>
+                  <span className="text-yellow-400 font-medium">{statusCounts.degraded} Degraded</span>
                 </div>
                 <div className="flex items-center space-x-2">
                   {getHealthIcon('down')}
-                  <span className="text-red-400 font-medium">{statusCounts.down}</span>
+                  <span className="text-red-400 font-medium">{statusCounts.down} Down</span>
                 </div>
               </div>
             </div>
-            <Button
-              onClick={() => setIsCreateModalOpen(true)}
-              className="flex items-center space-x-2 bg-blue-electric hover:bg-blue-electric/90 text-navy-deep"
-              size="lg"
-            >
-              <Plus className="h-5 w-5" />
-              <span>Add Connection</span>
-            </Button>
+            <div style={{ marginLeft: 'auto', paddingLeft: '24px' }}>
+              <Button
+                onClick={() => setIsCreateModalOpen(true)}
+                variant="primary"
+                size="md"
+                style={{ padding: '0 24px', minWidth: '160px' }}
+              >
+                <Plus className="h-5 w-5 mr-2" />
+                Add Connection
+              </Button>
+            </div>
           </div>
         </div>
 
@@ -369,11 +379,14 @@ export const BackendConnectionsPage: React.FC = () => {
               <p className="text-text-secondary mb-4">
                 No connections match the selected filters.
               </p>
-              <Button onClick={() => {
-                setSelectedTypes(['all']);
-                setSelectedStatuses(['all']);
-                setSearchTerm('');
-              }}>
+              <Button
+                onClick={() => {
+                  setSelectedTypes(['all']);
+                  setSelectedStatuses(['all']);
+                  setSearchTerm('');
+                }}
+                variant="secondary"
+              >
                 Show All Connections
               </Button>
             </div>
