@@ -1,17 +1,18 @@
 /**
- * AgentPersonas Page - User-Centric Agent Library Re-Architecture
+ * AgentPersonas Page - Prescriptive "Filterable Grid" Implementation
  *
- * Implements the modern tab-based design following "Browse, Discover, and Create with Intent" philosophy:
- * - Header: CategoryNavigator (horizontal tab navigation)
- * - Main: Agent Library Grid with AgentCard components
+ * Phase 2 Architecture:
+ * - Filter Sidebar (Left Panel): Fixed-width w-72 with category checkboxes
+ * - Agent Grid (Main Content): Responsive grid with AgentCard components
+ * - Clean, spacious, production-quality UI
  */
 
-import { useState } from 'react';
-import { TeamsSidebar } from '../components/personas/TeamsSidebar';
+import React, { useState } from 'react';
+import { Plus } from 'lucide-react';
+import { VerticalFilterSidebar } from '../components/personas/VerticalFilterSidebar';
 import { AgentCard } from '../components/personas/AgentCard';
 import { CreateAgentModal } from '../components/personas/CreateAgentModal';
 import { Button } from '../components/ui/Button';
-import { Plus } from 'lucide-react';
 
 interface AgentPersona {
   id: string;
@@ -30,263 +31,172 @@ interface CreateAgentData {
   purpose: string;
 }
 
-export const AgentPersonasPage = () => {
-  // Enhanced mock data with proper category mapping
-  const personas: AgentPersona[] = [
-    {
-      id: '1',
-      name: 'Web Researcher',
-      category: 'Research',
-      description: 'Specialized agent for comprehensive web research and competitive intelligence gathering',
-      capabilities: ['Real-time web scraping', 'Competitive analysis', 'Market research', 'Source verification', 'Data synthesis'],
-      tools: ['web_search', 'data_analysis', 'content_extraction', 'url_scraper'],
-      status: 'Active',
-      lastUpdated: '2024-01-15T12:00:00Z'
-    },
-    {
-      id: '2',
-      name: 'Executive Summarizer',
-      category: 'Content',
-      description: 'Creates concise, executive-level summaries and strategic briefs from complex documents',
-      capabilities: ['Document synthesis', 'Key insight extraction', 'Executive formatting', 'Multi-source analysis'],
-      tools: ['write_text', 'summarization', 'report_generation', 'document_parser'],
-      status: 'Active',
-      lastUpdated: '2024-01-14T12:00:00Z'
-    },
-    {
-      id: '3',
-      name: 'Data Analyst',
-      category: 'Analysis',
-      description: 'Advanced analytics and visualization specialist for business intelligence',
-      capabilities: ['Statistical analysis', 'Data visualization', 'Trend identification', 'Predictive modeling'],
-      tools: ['data_analysis', 'visualization', 'statistical_modeling', 'chart_generator', 'excel_processor'],
-      status: 'Active',
-      lastUpdated: '2024-01-13T12:00:00Z'
-    },
-    {
-      id: '4',
-      name: 'Team Coordinator',
-      category: 'Orchestration',
-      description: 'Manages and coordinates multiple agents to execute complex, multi-step workflows',
-      capabilities: ['Workflow orchestration', 'Task delegation', 'Progress tracking', 'Resource optimization'],
-      tools: ['agent_dispatcher', 'workflow_manager', 'progress_tracker'],
-      status: 'Active',
-      lastUpdated: '2024-01-12T12:00:00Z'
-    },
-    {
-      id: '5',
-      name: 'Marketing Content Creator',
-      category: 'Content',
-      description: 'Generates targeted marketing content, social media posts, and campaign materials',
-      capabilities: ['Brand voice adaptation', 'Multi-platform content', 'SEO optimization', 'A/B test variants'],
-      tools: ['content_generator', 'seo_analyzer', 'social_formatter', 'brand_guide'],
-      status: 'Active',
-      lastUpdated: '2024-01-11T12:00:00Z'
-    },
-    {
-      id: '6',
-      name: 'My Custom Agent',
-      category: 'Custom',
-      description: 'User-created agent for specialized internal processes and custom workflows',
-      capabilities: ['Custom logic implementation', 'Internal system integration', 'Personalized workflows'],
-      tools: ['custom_api', 'internal_db', 'workflow_builder'],
-      status: 'Active',
-      lastUpdated: '2024-01-10T12:00:00Z'
-    }
-  ];
+// Mock data with categorized agents
+const MOCK_PERSONAS: AgentPersona[] = [
+  {
+    id: '1',
+    name: 'Market Research Analyst',
+    category: 'Research & Analysis',
+    description: 'Specialized in comprehensive market research, competitive analysis, and industry trend identification',
+    capabilities: ['Market analysis', 'Competitive intelligence', 'Data synthesis', 'Trend identification'],
+    tools: ['web_search', 'data_analysis', 'market_scanner', 'report_generator'],
+    status: 'Active',
+    lastUpdated: '2024-01-15T12:00:00Z'
+  },
+  {
+    id: '2',
+    name: 'Technical Documentation Writer',
+    category: 'Content & Documentation',
+    description: 'Creates comprehensive technical documentation, API guides, and user manuals',
+    capabilities: ['Technical writing', 'API documentation', 'User guides', 'Content structuring'],
+    tools: ['write_text_file', 'markdown_processor', 'template_engine', 'version_control'],
+    status: 'Active',
+    lastUpdated: '2024-01-14T12:00:00Z'
+  },
+  {
+    id: '3',
+    name: 'Financial Portfolio Analyzer',
+    category: 'Financial Analysis',
+    description: 'Advanced financial modeling, portfolio optimization, and risk assessment specialist',
+    capabilities: ['Portfolio analysis', 'Risk assessment', 'Financial modeling', 'Investment research'],
+    tools: ['financial_calculator', 'risk_analyzer', 'portfolio_optimizer', 'market_data'],
+    status: 'Active',
+    lastUpdated: '2024-01-13T12:00:00Z'
+  },
+  {
+    id: '4',
+    name: 'Creative Content Generator',
+    category: 'Creative Writing',
+    description: 'Generates engaging marketing copy, blog posts, and creative content across multiple formats',
+    capabilities: ['Creative writing', 'Brand storytelling', 'SEO optimization', 'Multi-format content'],
+    tools: ['content_generator', 'seo_analyzer', 'brand_voice', 'style_guide'],
+    status: 'Active',
+    lastUpdated: '2024-01-12T12:00:00Z'
+  },
+  {
+    id: '5',
+    name: 'System Troubleshooter',
+    category: 'Technical Support',
+    description: 'Diagnoses technical issues, provides solutions, and maintains system documentation',
+    capabilities: ['System diagnosis', 'Troubleshooting', 'Solution documentation', 'Process optimization'],
+    tools: ['system_monitor', 'log_analyzer', 'diagnostic_tools', 'kb_search'],
+    status: 'Active',
+    lastUpdated: '2024-01-11T12:00:00Z'
+  },
+  {
+    id: '6',
+    name: 'Data Processing Engine',
+    category: 'Data Processing',
+    description: 'Handles large-scale data transformation, cleaning, and analysis workflows',
+    capabilities: ['Data transformation', 'Quality assessment', 'Batch processing', 'Pipeline automation'],
+    tools: ['data_processor', 'quality_checker', 'transformation_engine', 'pipeline_manager'],
+    status: 'Active',
+    lastUpdated: '2024-01-10T12:00:00Z'
+  }
+];
 
-  const [selectedTeams, setSelectedTeams] = useState(['all']);
+export const AgentPersonasPage: React.FC = () => {
+  const [selectedCategories, setSelectedCategories] = useState<string[]>(['all']);
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
 
-  // Map team IDs to filter logic for multiple teams
-  const getMultiTeamFilteredPersonas = (teamIds: string[]) => {
-    if (teamIds.includes('all')) {
-      return personas;
+
+  // Filter personas based on selected categories
+  const filteredPersonas = selectedCategories.includes('all')
+    ? MOCK_PERSONAS
+    : MOCK_PERSONAS.filter(persona => selectedCategories.includes(persona.category));
+
+  const handleCategoryToggle = (category: string) => {
+    if (category === 'all') {
+      setSelectedCategories(['all']);
+    } else {
+      setSelectedCategories(prev => {
+        const filtered = prev.filter(cat => cat !== 'all');
+        if (filtered.includes(category)) {
+          const newCategories = filtered.filter(cat => cat !== category);
+          return newCategories.length === 0 ? ['all'] : newCategories;
+        } else {
+          return [...filtered, category];
+        }
+      });
     }
-
-    const allFilteredPersonas = new Set<AgentPersona>();
-
-    teamIds.forEach(teamId => {
-      let teamPersonas: AgentPersona[] = [];
-
-      switch (teamId) {
-        case 'research-team':
-          teamPersonas = personas.filter(p => p.category === 'Research' || p.category === 'Analysis');
-          break;
-        case 'content-team':
-          teamPersonas = personas.filter(p => p.category === 'Content');
-          break;
-        case 'analysis-team':
-          teamPersonas = personas.filter(p => p.category === 'Analysis');
-          break;
-        case 'orchestration-team':
-          teamPersonas = personas.filter(p => p.category === 'Orchestration');
-          break;
-        case 'custom-team':
-          teamPersonas = personas.filter(p => p.category === 'Custom');
-          break;
-      }
-
-      teamPersonas.forEach(persona => allFilteredPersonas.add(persona));
-    });
-
-    return Array.from(allFilteredPersonas);
-  };
-
-  const filteredPersonas = getMultiTeamFilteredPersonas(selectedTeams);
-  console.log('Selected teams:', selectedTeams, 'Filtered personas:', filteredPersonas.length);
-
-  // Get display name for multiple teams
-  const getSelectedTeamsDisplayName = (teamIds: string[]) => {
-    if (teamIds.includes('all') || teamIds.length === 0) {
-      return 'All Agents';
-    }
-
-    if (teamIds.length === 1) {
-      const teamId = teamIds[0];
-      switch (teamId) {
-        case 'research-team': return 'Research Team';
-        case 'content-team': return 'Content Team';
-        case 'analysis-team': return 'Analysis Team';
-        case 'orchestration-team': return 'Orchestration Team';
-        case 'custom-team': return 'Custom Team';
-        default: return 'Selected Team';
-      }
-    }
-
-    return `${teamIds.length} Teams Selected`;
   };
 
   const handleCreateAgent = async (agentData: CreateAgentData) => {
     // TODO: Integrate with backend API
     console.log('Creating agent:', agentData);
-
-    // For now, just simulate the creation
     await new Promise(resolve => setTimeout(resolve, 2000));
-
-    // In a real implementation, this would call:
-    // const response = await fetch('/api/v1/agent-personas/generate', {
-    //   method: 'POST',
-    //   headers: { 'Content-Type': 'application/json' },
-    //   body: JSON.stringify(agentData)
-    // });
   };
 
   const handleEditAgent = (agentId: string) => {
-    // TODO: Navigate to edit page or open edit modal
     console.log('Edit agent:', agentId);
   };
 
   const handleAddToTeam = (agentId: string) => {
-    // TODO: Add agent to current team composition
     console.log('Add to team:', agentId);
   };
 
-  const handleToggleTeam = (teamId: string) => {
-    setSelectedTeams(prev => {
-      console.log('Toggling team:', teamId, 'Current selection:', prev);
-
-      if (teamId === 'all') {
-        return ['all'];
-      }
-
-      // Remove 'all' when selecting specific teams
-      const filteredTeams = prev.filter(id => id !== 'all');
-
-      if (filteredTeams.includes(teamId)) {
-        // Remove team
-        const newTeams = filteredTeams.filter(id => id !== teamId);
-        const result = newTeams.length === 0 ? ['all'] : newTeams;
-        console.log('Removing team, new selection:', result);
-        return result;
-      } else {
-        // Add team
-        const result = [...filteredTeams, teamId];
-        console.log('Adding team, new selection:', result);
-        return result;
-      }
-    });
-  };
-
   return (
-    <div className="flex flex-row h-screen bg-navy-deep text-text-primary -mx-4 -my-8 sm:-mx-6 lg:-mx-8" style={{ display: 'flex', flexDirection: 'row', height: '100vh' }}>
-      {/* Left Sidebar: Teams */}
-      <TeamsSidebar
-        selectedTeams={selectedTeams}
-        onToggleTeam={handleToggleTeam}
-      />
+    <div className="flex h-full">
+      {/* Filter Sidebar (Next to main navigation) */}
+      <div className="w-64 bg-navy-medium border-r border-gray-700 flex-shrink-0">
+        <VerticalFilterSidebar
+          selectedCategories={selectedCategories}
+          onCategoryToggle={handleCategoryToggle}
+        />
+      </div>
 
-      {/* Main Content: Agent Library */}
-      <div className="flex-1 flex flex-col overflow-hidden">
-        {/* Enhanced Content Header with Professional Typography */}
-        <div className="flex items-center justify-between p-6 md:p-8 border-b border-grey-600/30 bg-gradient-to-r from-navy-deep via-navy-medium/50 to-navy-deep backdrop-blur-sm">
-          <div className="flex items-center gap-6">
-            <div className="flex flex-col space-y-3">
-              <h1 className="text-3xl font-bold text-text-primary tracking-tight leading-tight">
-                {getSelectedTeamsDisplayName(selectedTeams)}
+      {/* Main Content Area */}
+      <div className="flex-1 flex flex-col">
+        {/* Header */}
+        <div className="bg-navy-medium border-b border-gray-700 p-6">
+          <div className="flex items-center justify-between">
+            <div>
+              <h1 className="text-2xl font-bold text-text-primary">
+                Agent Persona Library
               </h1>
-              <div className="flex items-center gap-4">
-                <div className="flex items-center">
-                  <div className="w-2.5 h-2.5 rounded-full bg-success mr-3 animate-pulse shadow-sm"></div>
-                  <p className="text-text-secondary font-medium text-base tracking-wide">
-                    {filteredPersonas.length} agent{filteredPersonas.length !== 1 ? 's' : ''} available
-                  </p>
-                </div>
-                {!selectedTeams.includes('all') && selectedTeams.length > 0 && (
-                  <div className="text-text-tertiary text-sm font-medium bg-navy-medium/60 px-3 py-1 rounded-full border border-grey-600/40">
-                    • {selectedTeams.length} team{selectedTeams.length !== 1 ? 's' : ''} selected
-                  </div>
+              <p className="text-text-secondary mt-1">
+                {filteredPersonas.length} agent{filteredPersonas.length !== 1 ? 's' : ''} available
+                {!selectedCategories.includes('all') && (
+                  <span> • {selectedCategories.length} categor{selectedCategories.length !== 1 ? 'ies' : 'y'} selected</span>
                 )}
-              </div>
+              </p>
             </div>
+            <Button
+              onClick={() => setIsCreateModalOpen(true)}
+              className="flex items-center space-x-2"
+            >
+              <Plus className="h-4 w-4" />
+              <span>Create New Agent</span>
+            </Button>
           </div>
-          <Button
-            onClick={() => setIsCreateModalOpen(true)}
-            className="flex items-center gap-2"
-            size="md"
-          >
-            <Plus className="h-4 w-4 group-hover:rotate-90 transition-transform duration-300" />
-            Create New Agent
-          </Button>
         </div>
 
-        {/* Enhanced Agent Grid with Improved Spacing */}
-        <div className="flex-1 overflow-y-auto p-6 md:p-8 bg-gradient-to-br from-navy-deep/50 to-navy-light/20">
+        {/* Agent List (Vertical Layout) */}
+        <div className="flex-1 overflow-y-auto p-6">
           {filteredPersonas.length > 0 ? (
-            <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-6 md:gap-8">
-              {filteredPersonas.map((persona, index) => (
-                <div
+            <div className="space-y-4">
+              {filteredPersonas.map((persona) => (
+                <AgentCard
                   key={persona.id}
-                  className="animate-fade-in-up"
-                  style={{
-                    animationDelay: `${index * 100}ms`
-                  }}
-                >
-                  <AgentCard
-                    persona={persona}
-                    onEdit={handleEditAgent}
-                    onAddToTeam={handleAddToTeam}
-                  />
-                </div>
+                  persona={persona}
+                  onEdit={handleEditAgent}
+                  onAddToTeam={handleAddToTeam}
+                />
               ))}
             </div>
           ) : (
-            <div className="flex flex-col items-center justify-center h-80 text-center max-w-lg mx-auto px-6">
-              <div className="mb-8 p-6 rounded-full bg-gradient-to-br from-grey-700/50 to-grey-600/30 border border-grey-600/40 shadow-lg">
-                <Plus className="h-16 w-16 text-text-tertiary" />
+            <div className="flex flex-col items-center justify-center h-64 text-center">
+              <div className="mb-4 p-4 rounded-full bg-navy-medium border border-gray-700">
+                <Plus className="h-12 w-12 text-text-tertiary" />
               </div>
-              <h3 className="text-text-primary text-2xl font-semibold mb-4 tracking-tight leading-tight">
-                No agents in this team
+              <h3 className="text-lg font-semibold text-text-primary mb-2">
+                No agents found
               </h3>
-              <p className="text-text-secondary text-base mb-8 leading-relaxed font-medium max-w-md">
-                Create your first agent persona to get started with AI-powered workflows and unlock powerful automation capabilities.
+              <p className="text-text-secondary mb-4">
+                No agents match the selected categories.
               </p>
-              <Button
-                onClick={() => setIsCreateModalOpen(true)}
-                size="md"
-              >
-                <Plus className="h-4 w-4 mr-2 group-hover:rotate-90 transition-transform duration-300" />
-                Create Your First Agent
+              <Button onClick={() => setSelectedCategories(['all'])}>
+                Show All Agents
               </Button>
             </div>
           )}
