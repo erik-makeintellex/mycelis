@@ -9,6 +9,7 @@ from typing import Sequence, Union
 
 from alembic import op
 import sqlalchemy as sa
+from sqlalchemy.dialects import postgresql
 
 
 # revision identifiers, used by Alembic.
@@ -27,9 +28,9 @@ def upgrade() -> None:
         sa.Column('id', sa.UUID(), nullable=False, comment='Unique identifier for the structured output record'),
         sa.Column('agent_id', sa.String(length=255), nullable=False, comment='Unique identifier of the agent that created this record'),
         sa.Column('record_type', sa.String(length=100), nullable=False, comment='Type classification for the record (e.g., task_result, shared_state)'),
-        sa.Column('data', sa.JSON(), nullable=False, comment='Main structured data payload as JSON'),
-        sa.Column('metadata', sa.JSON(), nullable=True, comment='Additional metadata and context information as JSON'),
-        sa.Column('tags', sa.JSON(), nullable=True, comment='Array of tags for categorization and filtering'),
+        sa.Column('data', postgresql.JSONB(), nullable=False, comment='Main structured data payload as JSON'),
+        sa.Column('metadata', postgresql.JSONB(), nullable=True, comment='Additional metadata and context information as JSON'),
+        sa.Column('tags', postgresql.JSONB(), nullable=True, comment='Array of tags for categorization and filtering'),
         sa.Column('created_at', sa.DateTime(timezone=True), server_default=sa.text('now()'), nullable=False, comment='Timestamp when the record was created'),
         sa.Column('updated_at', sa.DateTime(timezone=True), server_default=sa.text('now()'), nullable=False, comment='Timestamp when the record was last updated'),
         sa.Column('expires_at', sa.DateTime(timezone=True), nullable=True, comment='Optional expiration timestamp for automatic cleanup'),

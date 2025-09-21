@@ -25,6 +25,7 @@ interface CreateConnectionData {
   name: string;
   description: string;
   connection_type: 'vllm' | 'ollama' | 'lm_studio' | 'external_api';
+  selected_model_id?: string;
   host?: string;
   port?: number;
   base_url?: string;
@@ -96,19 +97,30 @@ const externalProviders = [
     value: 'anthropic',
     label: 'Anthropic Claude',
     defaultUrl: 'https://api.anthropic.com',
-    models: ['claude-3-opus-20240229', 'claude-3-sonnet-20240229', 'claude-3-haiku-20240307']
+    models: [
+      { id: 'claude-3-opus-20240229', name: 'Claude 3 Opus', context: 200000 },
+      { id: 'claude-3-sonnet-20240229', name: 'Claude 3 Sonnet', context: 200000 },
+      { id: 'claude-3-haiku-20240307', name: 'Claude 3 Haiku', context: 200000 }
+    ]
   },
   {
     value: 'openai',
     label: 'OpenAI GPT',
     defaultUrl: 'https://api.openai.com/v1',
-    models: ['gpt-4', 'gpt-4-turbo', 'gpt-3.5-turbo']
+    models: [
+      { id: 'gpt-4', name: 'GPT-4', context: 8192 },
+      { id: 'gpt-4-turbo', name: 'GPT-4 Turbo', context: 128000 },
+      { id: 'gpt-3.5-turbo', name: 'GPT-3.5 Turbo', context: 16385 }
+    ]
   },
   {
     value: 'google',
     label: 'Google Gemini',
     defaultUrl: 'https://generativelanguage.googleapis.com/v1',
-    models: ['gemini-pro', 'gemini-pro-vision']
+    models: [
+      { id: 'gemini-pro', name: 'Gemini Pro', context: 32768 },
+      { id: 'gemini-pro-vision', name: 'Gemini Pro Vision', context: 16384 }
+    ]
   },
   {
     value: 'custom',
@@ -117,6 +129,27 @@ const externalProviders = [
     models: []
   }
 ];
+
+const localModels = {
+  ollama: [
+    { id: 'llama3.1:latest', name: 'Llama 3.1 8B', context: 128000 },
+    { id: 'qwen2.5-coder:7b-instruct', name: 'Qwen2.5 Coder 7B Instruct', context: 32768 },
+    { id: 'deepseek-coder-v2:16b', name: 'DeepSeek Coder v2 16B', context: 16384 },
+    { id: 'qwen2.5-coder:32b', name: 'Qwen2.5 Coder 32B', context: 32768 },
+    { id: 'deepseek-r1:8b', name: 'DeepSeek R1 8B', context: 8192 },
+    { id: 'qwen3:32b', name: 'Qwen3 32B', context: 32768 }
+  ],
+  vllm: [
+    { id: 'llama-3.1-8b-instruct', name: 'Llama 3.1 8B Instruct', context: 128000 },
+    { id: 'mistral-7b-instruct', name: 'Mistral 7B Instruct', context: 32768 },
+    { id: 'codellama-13b-instruct', name: 'CodeLlama 13B Instruct', context: 16384 }
+  ],
+  lm_studio: [
+    { id: 'llama-3.1-8b-chat', name: 'Llama 3.1 8B Chat', context: 128000 },
+    { id: 'mistral-7b-chat', name: 'Mistral 7B Chat', context: 32768 },
+    { id: 'phi-3-mini-instruct', name: 'Phi-3 Mini Instruct', context: 128000 }
+  ]
+};
 
 export const CreateConnectionModal = ({ isOpen, onClose, onCreateConnection }: CreateConnectionModalProps) => {
   const [formData, setFormData] = useState<CreateConnectionData>({
@@ -229,7 +262,7 @@ export const CreateConnectionModal = ({ isOpen, onClose, onCreateConnection }: C
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!formData.name.trim() || !formData.connection_type) {
+    if (!formData.name.trim() || !formData.connection_type || !formData.selected_model_id) {
       return;
     }
 
@@ -370,6 +403,44 @@ export const CreateConnectionModal = ({ isOpen, onClose, onCreateConnection }: C
               <span className="text-sm text-text-secondary">Use default template settings</span>
             </label>
           </div>
+        </div>
+
+        {/* Model Selection */}
+        <div style={{ marginLeft: '16px', marginRight: '16px' }}>
+          <label className="block text-text-primary" style={{
+            fontSize: '18px',
+            fontWeight: '700',
+            marginBottom: '12px',
+            color: '#FFFFFF'
+          }}>
+            AI Model <span style={{ color: '#F87171', fontSize: '16px' }}>*</span>
+          </label>
+          <Select
+            value={formData.selected_model_id || ''}
+            onChange={(value) => setFormData(prev => ({ ...prev, selected_model_id: value }))}
+            disabled={isCreating}
+            className="text-base p-3 h-13 border-2 border-gray-600 bg-navy-medium rounded-lg font-medium w-full max-w-lg"
+          >
+            <Select.Option value="">Select an AI model...</Select.Option>
+            {formData.connection_type === 'external_api' ? (
+              externalProviders
+                .find(p => p.value === formData.external_api_config?.provider_type)
+                ?.models.map((model) => (
+                  <Select.Option key={model.id} value={model.id}>
+                    {model.name} ({model.context.toLocaleString()} tokens)
+                  </Select.Option>
+                )) || []
+            ) : (
+              localModels[formData.connection_type as keyof typeof localModels]?.map((model) => (
+                <Select.Option key={model.id} value={model.id}>
+                  {model.name} ({model.context.toLocaleString()} tokens)
+                </Select.Option>
+              )) || []
+            )}
+          </Select>
+          <p style={{ fontSize: '12px', color: '#9CA3AF', marginTop: '6px' }}>
+            Select the specific AI model this connection will use
+          </p>
         </div>
 
         {/* Basic Information */}
@@ -692,7 +763,7 @@ export const CreateConnectionModal = ({ isOpen, onClose, onCreateConnection }: C
           <Button
             type="submit"
             size="lg"
-            disabled={isCreating || !formData.name.trim() || !formData.connection_type}
+            disabled={isCreating || !formData.name.trim() || !formData.connection_type || !formData.selected_model_id}
             className="min-w-[200px] text-lg px-8 py-4 h-14 font-bold text-navy-deep bg-blue-electric hover:bg-blue-electric/90"
           >
             {isCreating ? (

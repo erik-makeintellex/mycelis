@@ -7,6 +7,7 @@
 
 import React from 'react';
 import { CpuChipIcon, PlusIcon, XMarkIcon, CogIcon } from '@heroicons/react/24/outline';
+import { Button } from '../ui/Button';
 
 export interface AgentCardData {
   persona_id: string;
@@ -33,44 +34,77 @@ export const AgentCard: React.FC<AgentCardProps> = ({
   onConfigure
 }) => {
   return (
-    <div className="bg-navy-medium p-4 rounded-lg mb-4">
+    <div
+      className="bg-navy-medium rounded-lg shadow-lg hover:shadow-xl transition-all duration-300"
+      style={{
+        border: '2px solid rgba(59, 130, 246, 0.3)',
+        borderRadius: '8px',
+        padding: '20px',
+        marginBottom: '16px'
+      }}
+      onMouseEnter={(e) => {
+        e.currentTarget.style.border = '2px solid rgba(59, 130, 246, 0.8)';
+      }}
+      onMouseLeave={(e) => {
+        e.currentTarget.style.border = '2px solid rgba(59, 130, 246, 0.3)';
+      }}
+    >
       <div className="flex items-start justify-between">
-        <div className="flex items-start space-x-3 flex-1">
-          <CpuChipIcon className="w-5 h-5 text-blue-electric mt-0.5 flex-shrink-0" />
+        <div className="flex items-start space-x-4 flex-1">
+          <div className="p-2 bg-blue-electric/20 rounded-lg border border-blue-electric/30 flex-shrink-0">
+            <CpuChipIcon className="w-5 h-5 text-blue-electric" />
+          </div>
           <div className="flex-1 min-w-0">
-            <h4 className="text-white font-medium text-sm">{agent.name}</h4>
-            <p className="text-gray-400 text-xs mt-1 line-clamp-2">{agent.description}</p>
+            <h4 className="text-text-primary font-semibold text-base leading-tight" style={{ marginBottom: '8px' }}>
+              {agent.name}
+            </h4>
+            <div className="bg-navy-light/15 rounded-lg p-3 border border-gray-600/15">
+              <p className="text-text-secondary text-sm leading-relaxed line-clamp-2">
+                {agent.description}
+              </p>
+            </div>
+            <div className="mt-3">
+              <span className="text-xs text-blue-electric font-medium px-2 py-1 bg-blue-electric/10 rounded-md border border-blue-electric/20">
+                {agent.category}
+              </span>
+            </div>
           </div>
         </div>
 
-        <div className="flex items-center space-x-2 ml-3">
+        <div className="flex items-start space-x-2 ml-4">
           {variant === 'library' && onAddToTeam && (
-            <button
+            <Button
               onClick={() => onAddToTeam(agent)}
-              className="bg-blue-electric hover:bg-blue-electric/80 text-white px-3 py-1 rounded text-xs font-medium flex items-center space-x-1"
+              variant="primary"
+              size="sm"
+              style={{ minWidth: '120px' }}
             >
-              <PlusIcon className="w-3 h-3" />
-              <span>Add to Team</span>
-            </button>
+              <PlusIcon className="w-4 h-4 mr-2" />
+              Add to Team
+            </Button>
           )}
 
           {variant === 'team' && (
             <>
               {onConfigure && (
-                <button
+                <Button
                   onClick={() => onConfigure(agent.persona_id)}
-                  className="text-gray-400 hover:text-white p-1"
+                  variant="secondary"
+                  size="sm"
+                  style={{ padding: '0 12px', minWidth: '44px' }}
                 >
                   <CogIcon className="w-4 h-4" />
-                </button>
+                </Button>
               )}
               {onRemoveFromTeam && (
-                <button
+                <Button
                   onClick={() => onRemoveFromTeam(agent.persona_id)}
-                  className="text-red-400 hover:text-red-300 p-1"
+                  variant="danger"
+                  size="sm"
+                  style={{ padding: '0 12px', minWidth: '44px' }}
                 >
                   <XMarkIcon className="w-4 h-4" />
-                </button>
+                </Button>
               )}
             </>
           )}

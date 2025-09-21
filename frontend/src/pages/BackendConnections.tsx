@@ -11,6 +11,7 @@ import { Plus, Server, Activity, AlertCircle, CheckCircle } from 'lucide-react';
 import { Button } from '../components/ui/Button';
 import { BackendConnectionCard } from '../components/backend/BackendConnectionCard';
 import { CreateConnectionModal } from '../components/backend/CreateConnectionModal';
+import { EditConnectionModal } from '../components/backend/EditConnectionModal';
 import { ConnectionFilterSidebar } from '../components/backend/ConnectionFilterSidebar';
 import { ollamaService } from '../services/ollamaService';
 
@@ -25,6 +26,12 @@ interface BackendConnection {
   is_active: boolean;
   health_status: 'healthy' | 'degraded' | 'down' | 'unknown';
   last_health_check?: string;
+  selected_model?: {
+    model_id: string;
+    display_name: string;
+    context_length?: number;
+    capabilities: string[];
+  };
   available_models: Array<{
     model_id: string;
     display_name: string;
@@ -56,6 +63,12 @@ const REAL_CONNECTIONS: BackendConnection[] = [
     is_active: true,
     health_status: 'healthy',
     last_health_check: new Date().toISOString(),
+    selected_model: {
+      model_id: 'qwen2.5-coder:7b-instruct',
+      display_name: 'Qwen2.5 Coder 7B Instruct',
+      context_length: 32768,
+      capabilities: ['chat', 'code', 'instruct']
+    },
     available_models: [
       { model_id: 'qwen2.5-coder:7b-instruct', display_name: 'Qwen2.5 Coder 7B Instruct', context_length: 32768, capabilities: ['chat', 'code', 'instruct'] },
       { model_id: 'llama3.1:latest', display_name: 'Llama 3.1 8B', context_length: 128000, capabilities: ['chat', 'completion'] },
@@ -80,6 +93,8 @@ export const BackendConnectionsPage: React.FC = () => {
   const [selectedTypes, setSelectedTypes] = useState<string[]>(['all']);
   const [selectedStatuses, setSelectedStatuses] = useState<string[]>(['all']);
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [editingConnection, setEditingConnection] = useState<BackendConnection | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [isLoading, setIsLoading] = useState(true);
 
@@ -202,8 +217,28 @@ export const BackendConnectionsPage: React.FC = () => {
     await new Promise(resolve => setTimeout(resolve, 2000));
   };
 
+  const handleUpdateConnection = async (connectionId: string, updateData: Partial<BackendConnection>) => {
+    // TODO: Integrate with backend API
+    console.log('Updating connection:', connectionId, updateData);
+
+    // Update local state
+    const updatedConnections = connections.map(c =>
+      c.connection_id === connectionId
+        ? { ...c, ...updateData }
+        : c
+    );
+
+    setConnections(updatedConnections);
+    setIsEditModalOpen(false);
+    setEditingConnection(null);
+  };
+
   const handleEditConnection = (connectionId: string) => {
-    console.log('Edit connection:', connectionId);
+    const connection = connections.find(c => c.connection_id === connectionId);
+    if (connection) {
+      setEditingConnection(connection);
+      setIsEditModalOpen(true);
+    }
   };
 
   const handleTestConnection = async (connectionId: string) => {
@@ -416,8 +451,34 @@ export const BackendConnectionsPage: React.FC = () => {
         />
       </div>
 
+      {/* Edit Connection Slide-out Panel */}
+      <div style={{
+        position: 'fixed',
+        top: 0,
+        right: isEditModalOpen ? '0' : '-700px',
+        width: '700px',
+        height: '100vh',
+        backgroundColor: '#0B1426',
+        borderLeft: '1px solid #374151',
+        transition: 'right 0.3s ease-in-out',
+        zIndex: 50,
+        display: 'flex',
+        flexDirection: 'column',
+        boxShadow: isEditModalOpen ? '-10px 0 30px rgba(0, 0, 0, 0.3)' : 'none'
+      }}>
+        <EditConnectionModal
+          isOpen={isEditModalOpen}
+          connection={editingConnection}
+          onClose={() => {
+            setIsEditModalOpen(false);
+            setEditingConnection(null);
+          }}
+          onUpdateConnection={handleUpdateConnection}
+        />
+      </div>
+
       {/* Backdrop */}
-      {isCreateModalOpen && (
+      {(isCreateModalOpen || isEditModalOpen) && (
         <div
           style={{
             position: 'fixed',
@@ -428,7 +489,13 @@ export const BackendConnectionsPage: React.FC = () => {
             backgroundColor: 'rgba(0, 0, 0, 0.3)',
             zIndex: 40
           }}
-          onClick={() => setIsCreateModalOpen(false)}
+          onClick={() => {
+            if (isCreateModalOpen) setIsCreateModalOpen(false);
+            if (isEditModalOpen) {
+              setIsEditModalOpen(false);
+              setEditingConnection(null);
+            }
+          }}
         />
       )}
     </div>

@@ -14,6 +14,7 @@ from app.api.v1.agent_personas import router as agent_personas_router
 from app.api.v1.persona_analytics import router as persona_analytics_router
 from app.api.v1.tool_definitions import router as tool_definitions_router
 from app.api.v1.external_providers import router as external_providers_router
+from app.api.v1.backend_connections import router as backend_connections_router
 
 # Create main API router for v1
 api_router = APIRouter()
@@ -60,4 +61,11 @@ api_router.include_router(
 api_router.include_router(
     external_providers_router,
     tags=["external-providers"],
+)
+
+# Include Backend Connections management routes
+api_router.include_router(
+    backend_connections_router,
+    prefix="/backend-connections",
+    tags=["backend-connections"],
 )

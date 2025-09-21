@@ -67,9 +67,9 @@ services:
     image: nats:2.10-alpine
     container_name: mycelis-nats
     ports:
-      - "4222:4222"  # Client connections
-      - "8222:8222"  # HTTP monitoring
-      - "6222:6222"  # Clustering
+      - "4223:4222"  # Client connections (different port to avoid conflict)
+      - "8223:8222"  # HTTP monitoring (different port)
+      - "6223:6222"  # Clustering (different port)
     volumes:
       - nats_data:/data
       - ./nats/nats.conf:/etc/nats/nats.conf
