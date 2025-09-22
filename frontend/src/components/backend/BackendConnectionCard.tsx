@@ -166,44 +166,36 @@ export const BackendConnectionCard: React.FC<BackendConnectionCardProps> = ({
       }}
     >
       {/* Header */}
-      <div style={{ margin: '28px', marginBottom: '32px' }}>
-        <div className="flex items-start justify-between">
-          <div className="flex items-start space-x-5">
-            <div className="p-4 bg-blue-electric/20 rounded-xl border border-blue-electric/30 flex-shrink-0">
+      <div style={{ margin: '20px', marginBottom: '20px' }}>
+        <div className="flex items-center justify-between">
+          <div className="flex items-center space-x-4">
+            <div className="p-3 bg-blue-electric/20 rounded-lg border border-blue-electric/30 flex-shrink-0">
               {getConnectionTypeIcon(connection.connection_type)}
             </div>
-            <div className="flex-1 min-w-0">
-              <h3 className="text-2xl font-bold text-text-primary leading-tight" style={{ marginBottom: '24px' }}>
+            <div>
+              <h3 className="text-xl font-bold text-text-primary leading-tight" style={{ marginBottom: '8px' }}>
                 {connection.name}
               </h3>
-              <div className="grid grid-cols-1 gap-4">
-                <div className="bg-navy-light/25 rounded-lg p-4 border border-gray-600/25">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <span className="text-xs text-text-tertiary font-medium uppercase tracking-wider block mb-2">Connection Type</span>
-                      <span className="text-base text-blue-electric font-semibold">
-                        {getConnectionTypeLabel(connection.connection_type)}
-                      </span>
-                    </div>
-                    <div className="text-right">
-                      <span className="text-xs text-text-tertiary font-medium uppercase tracking-wider block mb-2">Health Status</span>
-                      <div className="flex items-center space-x-2">
-                        {getHealthIcon(connection.health_status)}
-                        <span className={`text-base font-semibold capitalize ${getHealthStatusColor(connection.health_status)}`}>
-                          {connection.health_status}
-                        </span>
-                      </div>
-                    </div>
-                    <div className="text-right">
-                      <span className="text-xs text-text-tertiary font-medium uppercase tracking-wider block mb-2">Status</span>
-                      <div className="flex items-center space-x-2">
-                        <div className={`w-3 h-3 rounded-full ${connection.is_active ? 'bg-green-400' : 'bg-gray-500'}`} />
-                        <span className={`text-base font-semibold ${connection.is_active ? 'text-green-400' : 'text-gray-500'}`}>
-                          {connection.is_active ? 'Active' : 'Inactive'}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
+              <div className="flex items-center space-x-6">
+                <div className="flex items-center space-x-2">
+                  <span className="text-xs text-text-tertiary font-medium">Type:</span>
+                  <span className="text-sm text-blue-electric font-semibold">
+                    {getConnectionTypeLabel(connection.connection_type)}
+                  </span>
+                </div>
+                <div className="flex items-center space-x-2">
+                  {getHealthIcon(connection.health_status)}
+                  <span className="text-xs text-text-tertiary font-medium">Health:</span>
+                  <span className={`text-sm font-semibold capitalize ${getHealthStatusColor(connection.health_status)}`}>
+                    {connection.health_status}
+                  </span>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <div className={`w-2 h-2 rounded-full ${connection.is_active ? 'bg-green-400' : 'bg-gray-500'}`} />
+                  <span className="text-xs text-text-tertiary font-medium">Status:</span>
+                  <span className={`text-sm font-semibold ${connection.is_active ? 'text-green-400' : 'text-gray-500'}`}>
+                    {connection.is_active ? 'Active' : 'Inactive'}
+                  </span>
                 </div>
               </div>
             </div>
@@ -211,160 +203,158 @@ export const BackendConnectionCard: React.FC<BackendConnectionCardProps> = ({
         </div>
       </div>
 
-      {/* Main Content Flexbox - Two Columns */}
-      <div style={{ margin: '0 28px 24px 28px' }}>
-        <div style={{ display: 'flex', gap: '32px' }}>
+      {/* Main Content - Ultra Compact Layout */}
+      <div style={{ margin: '0 20px 12px 20px' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
 
           {/* Left Column */}
-          <div style={{ flex: '1', minWidth: '0' }} className="space-y-6">
-            {/* Description and Endpoint */}
-            <div>
-              {connection.description && (
-                <div className="mb-4">
-                  <span className="text-xs text-text-tertiary font-medium uppercase tracking-wider block mb-2">Description</span>
-                  <p className="text-text-secondary text-sm leading-relaxed bg-navy-light/15 rounded-lg p-3 border border-gray-600/15">
-                    {connection.description}
-                  </p>
-                </div>
-              )}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+            {/* Description */}
+            {connection.description && (
               <div>
-                <span className="text-xs text-text-tertiary font-medium uppercase tracking-wider block mb-2">Connection Endpoint</span>
-                <div className="bg-navy-light/25 rounded-lg p-3 border border-gray-600/25">
-                  <code className="text-blue-electric bg-blue-electric/15 px-3 py-2 rounded text-sm font-mono border border-blue-electric/20 block">
-                    {endpoint}
-                  </code>
+                <div style={{ fontSize: '10px', color: '#9CA3AF', fontWeight: '500', textTransform: 'uppercase', letterSpacing: '0.025em', marginBottom: '4px' }}>
+                  Description
                 </div>
+                <div style={{ backgroundColor: 'rgba(30, 41, 59, 0.4)', border: '1px solid rgba(100, 116, 139, 0.2)', borderRadius: '6px', padding: '8px' }}>
+                  <div style={{ color: '#D1D5DB', fontSize: '12px', lineHeight: '1.4', margin: '0' }}>
+                    {connection.description}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Endpoint */}
+            <div>
+              <div style={{ fontSize: '10px', color: '#9CA3AF', fontWeight: '500', textTransform: 'uppercase', letterSpacing: '0.025em', marginBottom: '4px' }}>
+                Endpoint
+              </div>
+              <div style={{ backgroundColor: 'rgba(30, 41, 59, 0.4)', border: '1px solid rgba(100, 116, 139, 0.2)', borderRadius: '6px', padding: '8px' }}>
+                <code style={{ color: '#60A5FA', backgroundColor: 'rgba(96, 165, 250, 0.1)', padding: '2px 6px', borderRadius: '4px', fontSize: '11px', fontFamily: 'monospace', border: '1px solid rgba(96, 165, 250, 0.2)' }}>
+                  {endpoint}
+                </code>
               </div>
             </div>
 
-            {/* Performance Metrics */}
+            {/* Performance Metrics Compact Table */}
             <div>
-              <span className="text-xs text-text-tertiary font-medium uppercase tracking-wider block mb-3">Performance Metrics</span>
-              <div className="grid grid-cols-3 gap-3">
-                <div className="bg-navy-light/20 rounded-lg p-3 text-center border border-gray-600/20">
-                  <div className="text-xs text-text-tertiary font-medium mb-1">Response</div>
-                  <div className="text-lg font-bold text-text-primary">
-                    {connection.avg_response_time_ms ? `${connection.avg_response_time_ms}ms` : 'N/A'}
-                  </div>
-                </div>
-                <div className="bg-navy-light/20 rounded-lg p-3 text-center border border-gray-600/20">
-                  <div className="text-xs text-text-tertiary font-medium mb-1">Requests</div>
-                  <div className="text-lg font-bold text-text-primary">
-                    {connection.total_requests.toLocaleString()}
-                  </div>
-                </div>
-                <div className="bg-navy-light/20 rounded-lg p-3 text-center border border-gray-600/20">
-                  <div className="text-xs text-text-tertiary font-medium mb-1">Success</div>
-                  <div className="text-lg font-bold text-green-400">
-                    {successRate.toFixed(1)}%
-                  </div>
-                </div>
+              <div style={{ fontSize: '10px', color: '#9CA3AF', fontWeight: '500', textTransform: 'uppercase', letterSpacing: '0.025em', marginBottom: '4px' }}>
+                Performance Metrics
+              </div>
+              <div style={{ backgroundColor: 'rgba(30, 41, 59, 0.4)', border: '1px solid rgba(100, 116, 139, 0.2)', borderRadius: '6px', padding: '8px' }}>
+                <table style={{ width: '100%', fontSize: '11px', borderSpacing: '0' }}>
+                  <tbody>
+                    <tr>
+                      <td style={{ color: '#9CA3AF', paddingBottom: '2px', width: '50%' }}>Response Time</td>
+                      <td style={{ color: '#F9FAFB', fontWeight: '600', textAlign: 'right', paddingBottom: '2px' }}>
+                        {connection.avg_response_time_ms ? `${connection.avg_response_time_ms}ms` : 'N/A'}
+                      </td>
+                    </tr>
+                    <tr>
+                      <td style={{ color: '#9CA3AF', paddingBottom: '2px' }}>Total Requests</td>
+                      <td style={{ color: '#F9FAFB', fontWeight: '600', textAlign: 'right', paddingBottom: '2px' }}>{connection.total_requests}</td>
+                    </tr>
+                    <tr>
+                      <td style={{ color: '#9CA3AF', paddingBottom: '2px' }}>Success Count</td>
+                      <td style={{ color: '#34D399', fontWeight: '600', textAlign: 'right', paddingBottom: '2px' }}>{connection.successful_requests}</td>
+                    </tr>
+                    <tr>
+                      <td style={{ color: '#9CA3AF' }}>Success Rate</td>
+                      <td style={{ color: '#34D399', fontWeight: '600', textAlign: 'right' }}>{successRate.toFixed(1)}%</td>
+                    </tr>
+                  </tbody>
+                </table>
               </div>
             </div>
 
-            {/* System Monitoring */}
-            <div>
-              <span className="text-xs text-text-tertiary font-medium uppercase tracking-wider block mb-3">System Monitoring</span>
-              <div className="bg-navy-light/20 rounded-lg p-4 border border-gray-600/20">
-                <div className="flex items-center space-x-3">
-                  <Clock className="h-4 w-4 text-text-tertiary flex-shrink-0" />
-                  <div>
-                    <div className="text-xs text-text-tertiary font-medium">Last Health Check</div>
-                    <div className="text-sm font-semibold text-text-secondary">
-                      {connection.last_health_check
-                        ? formatRelativeTime(connection.last_health_check)
-                        : 'Never checked'
-                      }
-                    </div>
-                  </div>
-                </div>
-              </div>
+            {/* Health Check */}
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+              <Clock className="h-3 w-3 text-gray-400" />
+              <span style={{ fontSize: '10px', color: '#9CA3AF', fontWeight: '500' }}>Last Check:</span>
+              <span style={{ fontSize: '11px', color: '#F9FAFB', fontWeight: '600' }}>
+                {connection.last_health_check
+                  ? formatRelativeTime(connection.last_health_check)
+                  : 'Never checked'
+                }
+              </span>
             </div>
           </div>
 
-          {/* Right Column */}
-          <div style={{ flex: '1', minWidth: '0' }}>
-            {/* Selected Model */}
-            <div>
-              <span className="text-xs text-text-tertiary font-medium uppercase tracking-wider block mb-3">
-                Active AI Model
-              </span>
-              {connection.selected_model ? (
-                <div className="bg-navy-light/20 rounded-lg p-5 border border-gray-600/20">
-                  <div className="bg-purple-400/15 rounded-lg p-4 border border-purple-400/25">
-                    <div className="mb-4">
-                      <div className="text-lg font-bold text-purple-400 mb-1">
-                        {connection.selected_model.display_name}
-                      </div>
-                      <div className="text-xs text-text-tertiary">
-                        {connection.selected_model.model_id}
-                      </div>
-                    </div>
-                    <div className="space-y-4">
-                      <div>
-                        <span className="text-xs text-text-tertiary font-medium uppercase tracking-wider block mb-1">Context Window</span>
-                        <div className="text-base font-semibold text-text-primary">
-                          {connection.selected_model.context_length ? connection.selected_model.context_length.toLocaleString() : 'Unknown'} tokens
-                        </div>
-                      </div>
-                      <div>
-                        <span className="text-xs text-text-tertiary font-medium uppercase tracking-wider block mb-2">Capabilities</span>
-                        <div className="flex flex-wrap gap-2">
-                          {connection.selected_model.capabilities.map((capability, capIndex) => (
-                            <span key={capIndex} className="text-xs px-2 py-1 bg-purple-400/20 text-purple-300 rounded border border-purple-400/30 font-medium">
-                              {capability}
-                            </span>
-                          ))}
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              ) : (
-                <div className="bg-navy-light/20 rounded-lg p-5 border border-gray-600/20">
-                  <div className="text-text-tertiary text-base text-center">
-                    No AI model selected for this connection
-                  </div>
-                  <div className="text-text-secondary text-sm text-center mt-2">
-                    Edit connection to select a model from {connection.available_models.length} available options
-                  </div>
-                </div>
-              )}
+          {/* Right Column - AI Model */}
+          <div>
+            <div style={{ fontSize: '10px', color: '#9CA3AF', fontWeight: '500', textTransform: 'uppercase', letterSpacing: '0.025em', marginBottom: '4px' }}>
+              Active AI Model
             </div>
+            {connection.selected_model ? (
+              <div style={{ backgroundColor: 'rgba(147, 51, 234, 0.1)', border: '1px solid rgba(147, 51, 234, 0.25)', borderRadius: '6px', padding: '12px' }}>
+                <div style={{ marginBottom: '8px' }}>
+                  <div style={{ fontSize: '14px', fontWeight: 'bold', color: '#A855F7' }}>
+                    {connection.selected_model.display_name}
+                  </div>
+                </div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <span style={{ fontSize: '10px', color: '#9CA3AF' }}>Context Length</span>
+                    <span style={{ fontSize: '11px', color: '#F9FAFB', fontWeight: '600' }}>
+                      {connection.selected_model.context_length ? connection.selected_model.context_length.toLocaleString() : 'Unknown'} tokens
+                    </span>
+                  </div>
+                  <div>
+                    <div style={{ fontSize: '10px', color: '#9CA3AF', marginBottom: '3px' }}>
+                      Capabilities
+                    </div>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '3px' }}>
+                      {connection.selected_model.capabilities.map((capability, capIndex) => (
+                        <span key={capIndex} style={{ fontSize: '9px', padding: '2px 5px', backgroundColor: 'rgba(147, 51, 234, 0.2)', color: '#C084FC', borderRadius: '3px', border: '1px solid rgba(147, 51, 234, 0.3)' }}>
+                          {capability}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <div style={{ backgroundColor: 'rgba(30, 41, 59, 0.4)', border: '1px solid rgba(100, 116, 139, 0.2)', borderRadius: '6px', padding: '12px', textAlign: 'center' }}>
+                <div style={{ color: '#9CA3AF', fontSize: '12px', marginBottom: '4px' }}>
+                  No model selected
+                </div>
+                <div style={{ color: '#6B7280', fontSize: '10px' }}>
+                  {connection.available_models.length} models available
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </div>
 
       {/* Action Buttons */}
-      <div className="border-t border-gray-600" style={{ margin: '24px 28px 0 28px', paddingTop: '24px', paddingBottom: '28px' }}>
-        <span className="text-xs text-text-tertiary font-medium uppercase tracking-wider block mb-4">Connection Actions</span>
-        <div style={{ display: 'flex', gap: '20px', alignItems: 'center' }}>
+      <div style={{ borderTop: '1px solid #4B5563', margin: '12px 20px 0 20px', paddingTop: '12px', paddingBottom: '16px' }}>
+        <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
           <Button
             onClick={() => onTest?.(connection.connection_id)}
             variant="success"
-            size="md"
+            size="sm"
             disabled={!connection.is_active}
-            style={{ flex: '1', minWidth: '120px' }}
+            style={{ flex: '1', minWidth: '100px', fontSize: '12px', padding: '8px 12px' }}
           >
-            <TestTube className="h-4 w-4 mr-2" />
-            Test Connection
+            <TestTube className="h-3 w-3 mr-1" />
+            Test
           </Button>
           <Button
             onClick={() => onEdit?.(connection.connection_id)}
             variant="secondary"
-            size="md"
-            style={{ flex: '1', minWidth: '120px' }}
+            size="sm"
+            style={{ flex: '1', minWidth: '100px', fontSize: '12px', padding: '8px 12px' }}
           >
-            <Edit3 className="h-4 w-4 mr-2" />
-            Edit Configuration
+            <Edit3 className="h-3 w-3 mr-1" />
+            Edit
           </Button>
           <Button
             onClick={() => onDelete?.(connection.connection_id)}
             variant="danger"
-            size="md"
-            style={{ padding: '0 20px', minWidth: '60px' }}
+            size="sm"
+            style={{ padding: '8px 12px', minWidth: '40px', fontSize: '12px' }}
           >
-            <Trash2 className="h-4 w-4" />
+            <Trash2 className="h-3 w-3" />
           </Button>
         </div>
       </div>

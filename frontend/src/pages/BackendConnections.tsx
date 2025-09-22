@@ -107,21 +107,24 @@ export const BackendConnectionsPage: React.FC = () => {
         REAL_CONNECTIONS.map(async (connection) => {
           if (connection.connection_type === 'ollama') {
             try {
-              // Test connectivity
-              const healthCheck = await ollamaService.testConnection(connection.host!, connection.port!);
-
-              // Fetch real models if healthy
+              // Always try to fetch models first (works even if models aren't loaded)
               let availableModels = connection.available_models;
-              if (healthCheck.status === 'healthy') {
+              try {
                 const ollamaModels = await ollamaService.fetchModels(connection.host!, connection.port!);
                 availableModels = ollamaModels.map(model => ollamaService.convertToInternalFormat(model));
+                console.log(`📊 Fetched ${availableModels.length} models from ${connection.host}:${connection.port}`);
+              } catch (modelError) {
+                console.warn('Could not fetch models, using defaults:', modelError);
               }
+
+              // Test health (this will determine if models are actually functional)
+              const healthCheck = await ollamaService.testConnection(connection.host!, connection.port!);
 
               return {
                 ...connection,
                 health_status: healthCheck.status,
                 last_health_check: new Date().toISOString(),
-                available_models: availableModels,
+                available_models: availableModels, // Always include models, regardless of health
                 avg_response_time_ms: healthCheck.response_time_ms,
                 is_active: healthCheck.status === 'healthy'
               };
@@ -243,13 +246,18 @@ export const BackendConnectionsPage: React.FC = () => {
 
   const handleTestConnection = async (connectionId: string) => {
     const connection = connections.find(c => c.connection_id === connectionId);
-    if (!connection) return;
+    if (!connection) {
+      console.error('❌ Connection not found:', connectionId);
+      return;
+    }
 
-    console.log('Testing connection:', connectionId);
+    console.log('🧪 Testing connection:', connectionId, 'host:', connection.host, 'port:', connection.port);
 
     if (connection.connection_type === 'ollama') {
       try {
         const healthCheck = await ollamaService.testConnection(connection.host!, connection.port!);
+
+        console.log(`🧪 Health check result:`, healthCheck);
 
         // Update the connection with new health status
         const updatedConnections = connections.map(c =>
@@ -266,7 +274,12 @@ export const BackendConnectionsPage: React.FC = () => {
 
         setConnections(updatedConnections);
 
-        console.log(`Connection test result: ${healthCheck.status}`, healthCheck);
+        console.log(`✅ Connection test complete: ${healthCheck.status}`, {
+          connectionId,
+          status: healthCheck.status,
+          responseTime: healthCheck.response_time_ms,
+          version: healthCheck.version
+        });
       } catch (error) {
         console.error('Connection test failed:', error);
       }

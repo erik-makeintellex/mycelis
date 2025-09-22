@@ -36,32 +36,101 @@ class OllamaService {
   }
 
   /**
-   * Test connectivity to Ollama server
+   * Test connectivity to Ollama server with three-tier health check
    */
   async testConnection(host: string, port: number): Promise<OllamaHealthResponse> {
     const baseUrl = this.getBaseUrl(host, port);
     const startTime = Date.now();
 
+    console.log(`🔍 Starting three-tier health check for: ${baseUrl}`);
+
     try {
-      const response = await fetch(`${baseUrl}/api/version`, {
+      // TIER 1: Basic Connectivity Test
+      console.log(`📡 Tier 1: Testing basic connectivity to ${baseUrl}/api/version`);
+      const versionResponse = await fetch(`${baseUrl}/api/version`, {
         method: 'GET',
-        signal: AbortSignal.timeout(5000) // 5 second timeout
+        signal: AbortSignal.timeout(5000)
       });
 
-      const responseTime = Date.now() - startTime;
-
-      if (response.ok) {
-        const data = await response.json();
-        return {
-          status: 'healthy',
-          version: data.version,
-          response_time_ms: responseTime
-        };
-      } else {
+      if (!versionResponse.ok) {
+        console.log(`❌ Tier 1 failed: HTTP ${versionResponse.status}`);
         return { status: 'down' };
       }
+
+      const versionData = await versionResponse.json();
+      console.log(`✅ Tier 1 passed: Ollama v${versionData.version} responding`);
+
+      // TIER 2: Model Availability Test
+      console.log(`📊 Tier 2: Testing model availability at ${baseUrl}/api/tags`);
+      const modelsResponse = await fetch(`${baseUrl}/api/tags`, {
+        method: 'GET',
+        signal: AbortSignal.timeout(5000)
+      });
+
+      if (!modelsResponse.ok) {
+        console.log(`❌ Tier 2 failed: HTTP ${modelsResponse.status}`);
+        return { status: 'down' };
+      }
+
+      const modelsData = await modelsResponse.json();
+      const modelCount = modelsData.models?.length || 0;
+      console.log(`📊 Tier 2 passed: ${modelCount} models available`);
+
+      if (modelCount === 0) {
+        console.log(`⚠️ No models installed - marking as down`);
+        return {
+          status: 'down',
+          version: versionData.version,
+          response_time_ms: Date.now() - startTime
+        };
+      }
+
+      // TIER 3: Functional Test - Try to use the first available model
+      const firstModel = modelsData.models[0];
+      console.log(`🧪 Tier 3: Testing model functionality with ${firstModel.name}`);
+
+      const functionalStartTime = Date.now();
+      const generateResponse = await fetch(`${baseUrl}/api/generate`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          model: firstModel.name,
+          prompt: 'Hi',
+          stream: false
+        }),
+        signal: AbortSignal.timeout(3000) // Short timeout for functional test
+      });
+
+      const functionalTime = Date.now() - functionalStartTime;
+      const totalTime = Date.now() - startTime;
+
+      if (generateResponse.ok) {
+        console.log(`✅ Tier 3 passed: Model functional in ${functionalTime}ms`);
+        return {
+          status: 'healthy',
+          version: versionData.version,
+          response_time_ms: totalTime
+        };
+      } else {
+        console.log(`⚠️ Tier 3 failed: Model not responding (HTTP ${generateResponse.status})`);
+        return {
+          status: 'degraded',
+          version: versionData.version,
+          response_time_ms: totalTime
+        };
+      }
+
     } catch (error) {
-      console.error('Ollama connection test failed:', error);
+      const totalTime = Date.now() - startTime;
+      console.error('❌ Health check failed:', error);
+      console.log(`🔧 Error: ${error.constructor.name} - ${error.message}`);
+
+      // If it's a timeout during functional test, models aren't loaded
+      if (error.name === 'TimeoutError' || error.message.includes('timeout')) {
+        console.log(`⚠️ Timeout detected - likely no models loaded, marking as down`);
+        return { status: 'down' };
+      }
+
       return { status: 'down' };
     }
   }
