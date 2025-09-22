@@ -264,29 +264,6 @@ export const CompactAgentCard: React.FC<CompactAgentCardProps> = ({
             </div>
           </div>
 
-          {/* Tools */}
-          <div style={{ marginBottom: '20px' }}>
-            <span className="text-xs text-text-tertiary font-medium uppercase tracking-wider block mb-3">
-              Available Tools
-            </span>
-            <div className="bg-navy-light/20 rounded p-4 border border-gray-600/20">
-              <div className="flex flex-wrap gap-2">
-                {persona.tools.slice(0, 6).map((tool, index) => (
-                  <span
-                    key={index}
-                    className="inline-flex items-center px-3 py-1.5 rounded text-xs font-medium bg-blue-electric/20 text-blue-electric border border-blue-electric/30 break-words max-w-full overflow-hidden"
-                  >
-                    {tool}
-                  </span>
-                ))}
-                {persona.tools.length > 6 && (
-                  <span className="inline-flex items-center px-3 py-1.5 rounded text-xs font-medium bg-gray-600/50 text-gray-300 border border-gray-500">
-                    +{persona.tools.length - 6}
-                  </span>
-                )}
-              </div>
-            </div>
-          </div>
 
           {/* Expanded Actions */}
           {variant === 'library' && onEdit && (
@@ -298,27 +275,41 @@ export const CompactAgentCard: React.FC<CompactAgentCardProps> = ({
               position: 'relative',
               zIndex: 10
             }}>
-              <Button
+              <button
                 onClick={(e) => {
                   e.stopPropagation();
                   e.preventDefault();
                   console.log('Edit button clicked for agent:', persona.id);
-                  onEdit(persona.id);
+                  if (onEdit) {
+                    onEdit(persona.id);
+                  }
                 }}
-                variant="secondary"
-                size="sm"
                 style={{
                   padding: '10px 16px',
                   fontSize: '13px',
                   fontWeight: '600',
                   cursor: 'pointer',
+                  backgroundColor: '#374151',
+                  color: 'white',
+                  border: '1px solid #6B7280',
+                  borderRadius: '6px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '8px',
+                  transition: 'all 0.2s',
                   position: 'relative',
-                  zIndex: 20
+                  zIndex: 30
+                }}
+                onMouseOver={(e) => {
+                  e.currentTarget.style.backgroundColor = '#4B5563';
+                }}
+                onMouseOut={(e) => {
+                  e.currentTarget.style.backgroundColor = '#374151';
                 }}
               >
-                <Edit3 className="w-4 h-4 mr-2" />
+                <Edit3 className="w-4 h-4" />
                 Edit Configuration
-              </Button>
+              </button>
             </div>
           )}
         </div>

@@ -14,6 +14,14 @@ interface CreateAgentModalProps {
   isOpen: boolean;
   onClose: () => void;
   onCreateAgent: (agentData: CreateAgentData) => void;
+  editingAgent?: {
+    id: string;
+    name: string;
+    category: string;
+    description: string;
+    backend_connection_id: string;
+  } | null;
+  onUpdateAgent?: (agentData: CreateAgentData & { id: string }) => void;
 }
 
 interface CreateAgentData {
@@ -47,7 +55,8 @@ interface BackendConnection {
   }>;
 }
 
-export const CreateAgentModal = ({ isOpen, onClose, onCreateAgent }: CreateAgentModalProps) => {
+export const CreateAgentModal = ({ isOpen, onClose, onCreateAgent, editingAgent, onUpdateAgent }: CreateAgentModalProps) => {
+  const isEditMode = !!editingAgent;
   const [formData, setFormData] = useState<CreateAgentData>({
     name: '',
     category: '',
@@ -65,6 +74,26 @@ export const CreateAgentModal = ({ isOpen, onClose, onCreateAgent }: CreateAgent
       fetchBackendConnections();
     }
   }, [isOpen]);
+
+  // Pre-fill form data when editing an agent
+  useEffect(() => {
+    if (isEditMode && editingAgent) {
+      setFormData({
+        name: editingAgent.name,
+        category: editingAgent.category,
+        purpose: editingAgent.description, // Map description to purpose
+        backend_connection_id: editingAgent.backend_connection_id
+      });
+    } else if (!isEditMode) {
+      // Reset form when in create mode
+      setFormData({
+        name: '',
+        category: '',
+        purpose: '',
+        backend_connection_id: backendConnections.length > 0 ? backendConnections[0].id : ''
+      });
+    }
+  }, [isEditMode, editingAgent, backendConnections]);
 
   const fetchBackendConnections = async () => {
     setIsLoadingConnections(true);
@@ -123,7 +152,16 @@ export const CreateAgentModal = ({ isOpen, onClose, onCreateAgent }: CreateAgent
     setIsGenerating(true);
 
     try {
-      await onCreateAgent(formData);
+      if (isEditMode && editingAgent && onUpdateAgent) {
+        // Update existing agent
+        await onUpdateAgent({
+          ...formData,
+          id: editingAgent.id
+        });
+      } else {
+        // Create new agent
+        await onCreateAgent(formData);
+      }
 
       // Reset form
       setFormData({
@@ -135,7 +173,7 @@ export const CreateAgentModal = ({ isOpen, onClose, onCreateAgent }: CreateAgent
 
       onClose();
     } catch (error) {
-      console.error('Error creating agent:', error);
+      console.error(`Error ${isEditMode ? 'updating' : 'creating'} agent:`, error);
     } finally {
       setIsGenerating(false);
     }
@@ -161,10 +199,13 @@ export const CreateAgentModal = ({ isOpen, onClose, onCreateAgent }: CreateAgent
       <div className="border-b border-gray-700" style={{ padding: '40px 40px 32px 40px' }}>
         <div style={{ marginLeft: '16px', marginTop: '16px' }}>
           <h2 className="text-3xl font-bold text-text-primary">
-            Create a New Agent Persona
+            {isEditMode ? 'Edit Agent Persona' : 'Create a New Agent Persona'}
           </h2>
           <p className="text-lg text-text-secondary mt-2">
-            Describe what you need and we'll generate a specialized agent for you
+            {isEditMode
+              ? 'Update the configuration and settings for this agent'
+              : 'Describe what you need and we\'ll generate a specialized agent for you'
+            }
           </p>
         </div>
       </div>
@@ -354,12 +395,12 @@ Example: I need an agent that can research competitors' pricing strategies, anal
             {isGenerating ? (
               <>
                 <div className="animate-spin h-5 w-5 mr-3 border-2 border-current border-t-transparent rounded-full" />
-                Generating...
+                {isEditMode ? 'Updating...' : 'Generating...'}
               </>
             ) : (
               <>
                 <Wand2 className="h-5 w-5 mr-3 group-hover:animate-pulse" />
-                Generate Agent
+                {isEditMode ? 'Update Agent' : 'Generate Agent'}
               </>
             )}
           </Button>

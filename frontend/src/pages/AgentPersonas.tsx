@@ -195,6 +195,7 @@ const AgentPersonasContent: React.FC = () => {
   const [selectedCategories, setSelectedCategories] = useState<string[]>(['all']);
   const [selectedProviders, setSelectedProviders] = useState<string[]>(['all']);
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+  const [editingAgent, setEditingAgent] = useState<AgentPersona | null>(null);
 
 
   // Filter personas based on selected categories and providers
@@ -265,7 +266,24 @@ const AgentPersonasContent: React.FC = () => {
   };
 
   const handleEditAgent = (agentId: string) => {
-    console.log('Edit agent:', agentId);
+    const agent = MOCK_PERSONAS.find(p => p.id === agentId);
+    if (agent) {
+      setEditingAgent(agent);
+      setIsCreateModalOpen(true);
+    }
+  };
+
+  const handleUpdateAgent = async (agentData: any) => {
+    // TODO: Integrate with backend API
+    console.log('Updating agent:', agentData);
+
+    // Simulate API call
+    await new Promise(resolve => setTimeout(resolve, 1000));
+
+    // For now, just close the modal and show success
+    setIsCreateModalOpen(false);
+    setEditingAgent(null);
+    alert(`Agent "${agentData.name}" updated successfully!`);
   };
 
   return (
@@ -384,10 +402,16 @@ const AgentPersonasContent: React.FC = () => {
       }}>
         <CreateAgentModal
           isOpen={isCreateModalOpen}
-          onClose={() => setIsCreateModalOpen(false)}
+          onClose={() => {
+            setIsCreateModalOpen(false);
+            setEditingAgent(null);
+          }}
           onCreateAgent={handleCreateAgent}
+          editingAgent={editingAgent}
+          onUpdateAgent={handleUpdateAgent}
         />
       </div>
+
 
       {/* Team Builder Panel */}
       <TeamBuilderPanel />
@@ -404,7 +428,10 @@ const AgentPersonasContent: React.FC = () => {
             backgroundColor: 'rgba(0, 0, 0, 0.3)',
             zIndex: 40
           }}
-          onClick={() => setIsCreateModalOpen(false)}
+          onClick={() => {
+            setIsCreateModalOpen(false);
+            setEditingAgent(null);
+          }}
         />
       )}
     </div>

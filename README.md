@@ -18,8 +18,10 @@ MYCELIS is a self-hosted AI Workforce Platform that enables business leaders to 
 - 🔒 **Security-First Design**: Local models prioritized, zero external dependencies option
 - 🏢 **Enterprise-Ready**: Air-gapped deployment, RBAC, audit logging, compliance frameworks
 - 📊 **Professional Results**: Built-in QA agents ensure business-grade output quality
-- 🔧 **Model Agnostic**: Support for Ollama, LocalAI, OpenAI, Anthropic, and more
+- 🔧 **Model Agnostic**: Support for Ollama, vLLM, LM Studio, OpenAI, Anthropic, and more
+- 🖥️ **Backend Connection Management**: Multi-provider AI backend health monitoring and configuration
 - 📈 **Scalable Architecture**: Stateless services with horizontal scaling capabilities
+- 🛡️ **Intelligent Health Checks**: Three-tier monitoring for service connectivity, model availability, and functional inference
 
 ## Quick Start
 
@@ -76,6 +78,13 @@ make health
 - **API**: http://localhost:9000 (Backend)
 - **API Docs**: http://localhost:9000/docs
 - **Database Admin**: http://localhost:8082 (dev mode)
+
+### 5. Configure AI Backends
+
+1. Navigate to Settings → Backend Connections
+2. Add your AI providers (Ollama, vLLM, LM Studio, External APIs)
+3. Test connectivity and health status
+4. Select models for each connection
 
 ## Architecture
 
@@ -198,6 +207,35 @@ docker compose logs -f mycelis-command --tail=100
 - `AUDIT_LEVEL`: Audit logging level (`basic`, `detailed`, `comprehensive`)
 
 ### AI Model Configuration
+
+#### Backend Connections Management
+
+MYCELIS supports multiple AI backend providers with intelligent health monitoring:
+
+**Supported Providers:**
+- **Ollama**: Local model hosting with automatic model detection
+- **vLLM**: High-performance inference server for large models
+- **LM Studio**: Local AI development environment
+- **External APIs**: OpenAI, Anthropic, etc.
+
+**Three-Tier Health Check System:**
+1. **Connectivity**: Service endpoint accessibility
+2. **Availability**: Model catalog and readiness
+3. **Functionality**: Actual inference capability
+
+```bash
+# Configure via UI: Settings → Backend Connections
+# Or via API:
+curl -X POST http://localhost:8000/api/v1/backend-connections \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "Local Ollama",
+    "connection_type": "ollama",
+    "host": "localhost",
+    "port": 11434,
+    "description": "Local Ollama instance"
+  }'
+```
 
 #### Local Models (Ollama)
 ```bash
