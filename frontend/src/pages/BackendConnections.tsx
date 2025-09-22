@@ -14,38 +14,7 @@ import { CreateConnectionModal } from '../components/backend/CreateConnectionMod
 import { EditConnectionModal } from '../components/backend/EditConnectionModal';
 import { ConnectionFilterSidebar } from '../components/backend/ConnectionFilterSidebar';
 import { ollamaService } from '../services/ollamaService';
-
-interface BackendConnection {
-  connection_id: string;
-  name: string;
-  description?: string;
-  connection_type: 'vllm' | 'ollama' | 'lm_studio' | 'external_api';
-  host?: string;
-  port?: number;
-  base_url?: string;
-  is_active: boolean;
-  health_status: 'healthy' | 'degraded' | 'down' | 'unknown';
-  last_health_check?: string;
-  selected_model?: {
-    model_id: string;
-    display_name: string;
-    context_length?: number;
-    capabilities: string[];
-  };
-  available_models: Array<{
-    model_id: string;
-    display_name: string;
-    context_length?: number;
-    capabilities: string[];
-  }>;
-  avg_response_time_ms?: number;
-  total_requests: number;
-  successful_requests: number;
-  failed_requests: number;
-  created_at: string;
-  updated_at: string;
-  created_by?: string;
-}
+import backendConnectionsApi, { BackendConnection } from '../services/backendConnectionsApi';
 
 
 // Real backend connections - using environment variable for host
@@ -88,8 +57,8 @@ const REAL_CONNECTIONS: BackendConnection[] = [
 ];
 
 export const BackendConnectionsPage: React.FC = () => {
-  const [connections, setConnections] = useState<BackendConnection[]>(REAL_CONNECTIONS);
-  const [filteredConnections, setFilteredConnections] = useState<BackendConnection[]>(REAL_CONNECTIONS);
+  const [connections, setConnections] = useState<BackendConnection[]>([]);
+  const [filteredConnections, setFilteredConnections] = useState<BackendConnection[]>([]);
   const [selectedTypes, setSelectedTypes] = useState<string[]>(['all']);
   const [selectedStatuses, setSelectedStatuses] = useState<string[]>(['all']);
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
@@ -97,28 +66,56 @@ export const BackendConnectionsPage: React.FC = () => {
   const [editingConnection, setEditingConnection] = useState<BackendConnection | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-  // Initialize connections with real data
-  useEffect(() => {
-    const initializeConnections = async () => {
+  // Load connections from API
+  const loadConnections = async () => {
+    try {
       setIsLoading(true);
+      setError(null);
 
+      console.log('🔍 Loading connections from API...');
+      const response = await backendConnectionsApi.getConnections();
+      let connectionList = response.connections;
+
+      console.log(`📊 Loaded ${connectionList.length} connections from database`);
+
+      // If no connections exist, create a default Ollama connection as a fallback
+      if (connectionList.length === 0) {
+        console.log('📝 No connections found, creating default Ollama connection...');
+        try {
+          const defaultConnection = await backendConnectionsApi.createConnection({
+            name: 'Ollama Server',
+            description: `Ollama instance running on ${OLLAMA_HOST}:${OLLAMA_PORT}`,
+            connection_type: 'ollama',
+            host: OLLAMA_HOST,
+            port: OLLAMA_PORT,
+            is_active: true
+          });
+          connectionList = [defaultConnection];
+          console.log('✅ Created default connection:', defaultConnection.connection_id);
+        } catch (createError) {
+          console.warn('⚠️ Could not create default connection:', createError);
+        }
+      }
+
+      // Update connections with real-time health and model data
       const updatedConnections = await Promise.all(
-        REAL_CONNECTIONS.map(async (connection) => {
-          if (connection.connection_type === 'ollama') {
+        connectionList.map(async (connection) => {
+          if (connection.connection_type === 'ollama' && connection.host && connection.port) {
             try {
               // Always try to fetch models first (works even if models aren't loaded)
-              let availableModels = connection.available_models;
+              let availableModels = connection.available_models || [];
               try {
-                const ollamaModels = await ollamaService.fetchModels(connection.host!, connection.port!);
+                const ollamaModels = await ollamaService.fetchModels(connection.host, connection.port);
                 availableModels = ollamaModels.map(model => ollamaService.convertToInternalFormat(model));
                 console.log(`📊 Fetched ${availableModels.length} models from ${connection.host}:${connection.port}`);
               } catch (modelError) {
-                console.warn('Could not fetch models, using defaults:', modelError);
+                console.warn('Could not fetch models, using stored models:', modelError);
               }
 
               // Test health (this will determine if models are actually functional)
-              const healthCheck = await ollamaService.testConnection(connection.host!, connection.port!);
+              const healthCheck = await ollamaService.testConnection(connection.host, connection.port);
 
               return {
                 ...connection,
@@ -126,10 +123,10 @@ export const BackendConnectionsPage: React.FC = () => {
                 last_health_check: new Date().toISOString(),
                 available_models: availableModels, // Always include models, regardless of health
                 avg_response_time_ms: healthCheck.response_time_ms,
-                is_active: healthCheck.status === 'healthy'
+                is_active: healthCheck.status === 'healthy' || healthCheck.status === 'degraded'
               };
             } catch (error) {
-              console.error('Failed to initialize Ollama connection:', error);
+              console.error('Failed to update connection health:', error);
               return {
                 ...connection,
                 health_status: 'down' as const,
@@ -142,10 +139,19 @@ export const BackendConnectionsPage: React.FC = () => {
       );
 
       setConnections(updatedConnections);
+    } catch (err) {
+      console.error('❌ Failed to load connections:', err);
+      setError('Failed to load backend connections. Please check if the backend service is running.');
+      // Fallback to using the static connections for demo purposes
+      setConnections(REAL_CONNECTIONS);
+    } finally {
       setIsLoading(false);
-    };
+    }
+  };
 
-    initializeConnections();
+  // Initialize connections on component mount
+  useEffect(() => {
+    loadConnections();
   }, []);
 
   // Filter connections based on selected filters
@@ -215,25 +221,49 @@ export const BackendConnectionsPage: React.FC = () => {
   };
 
   const handleCreateConnection = async (connectionData: any) => {
-    // TODO: Integrate with backend API
-    console.log('Creating connection:', connectionData);
-    await new Promise(resolve => setTimeout(resolve, 2000));
+    try {
+      console.log('Creating connection:', connectionData);
+      const newConnection = await backendConnectionsApi.createConnection(connectionData);
+      console.log('✅ Created connection:', newConnection.connection_id);
+
+      // Reload connections to get the latest data
+      await loadConnections();
+      setIsCreateModalOpen(false);
+    } catch (error) {
+      console.error('❌ Failed to create connection:', error);
+      // Handle error - could show a toast notification
+    }
   };
 
   const handleUpdateConnection = async (connectionId: string, updateData: Partial<BackendConnection>) => {
-    // TODO: Integrate with backend API
-    console.log('Updating connection:', connectionId, updateData);
+    try {
+      console.log('Updating connection:', connectionId, updateData);
 
-    // Update local state
-    const updatedConnections = connections.map(c =>
-      c.connection_id === connectionId
-        ? { ...c, ...updateData }
-        : c
-    );
+      // Convert the update data to the format expected by the API
+      const apiUpdateData: any = {};
+      if (updateData.name) apiUpdateData.name = updateData.name;
+      if (updateData.description !== undefined) apiUpdateData.description = updateData.description;
+      if (updateData.host) apiUpdateData.host = updateData.host;
+      if (updateData.port) apiUpdateData.port = updateData.port;
+      if (updateData.base_url) apiUpdateData.base_url = updateData.base_url;
+      if (updateData.is_active !== undefined) apiUpdateData.is_active = updateData.is_active;
 
-    setConnections(updatedConnections);
-    setIsEditModalOpen(false);
-    setEditingConnection(null);
+      // If there's a selected model, extract just the model_id
+      if (updateData.selected_model) {
+        apiUpdateData.selected_model_id = updateData.selected_model.model_id;
+      }
+
+      await backendConnectionsApi.updateConnection(connectionId, apiUpdateData);
+      console.log('✅ Updated connection:', connectionId);
+
+      // Reload connections to get the latest data
+      await loadConnections();
+      setIsEditModalOpen(false);
+      setEditingConnection(null);
+    } catch (error) {
+      console.error('❌ Failed to update connection:', error);
+      // Handle error - could show a toast notification
+    }
   };
 
   const handleEditConnection = (connectionId: string) => {
@@ -267,7 +297,7 @@ export const BackendConnectionsPage: React.FC = () => {
                 health_status: healthCheck.status,
                 last_health_check: new Date().toISOString(),
                 avg_response_time_ms: healthCheck.response_time_ms,
-                is_active: healthCheck.status === 'healthy'
+                is_active: healthCheck.status === 'healthy' || healthCheck.status === 'degraded'
               }
             : c
         );

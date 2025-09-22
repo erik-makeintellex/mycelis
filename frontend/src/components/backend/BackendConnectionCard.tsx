@@ -212,11 +212,11 @@ export const BackendConnectionCard: React.FC<BackendConnectionCardProps> = ({
             {/* Description */}
             {connection.description && (
               <div>
-                <div style={{ fontSize: '10px', color: '#9CA3AF', fontWeight: '500', textTransform: 'uppercase', letterSpacing: '0.025em', marginBottom: '4px' }}>
+                <div style={{ fontSize: '11px', color: '#9CA3AF', fontWeight: '500', textTransform: 'uppercase', letterSpacing: '0.025em', marginBottom: '4px' }}>
                   Description
                 </div>
                 <div style={{ backgroundColor: 'rgba(30, 41, 59, 0.4)', border: '1px solid rgba(100, 116, 139, 0.2)', borderRadius: '6px', padding: '8px' }}>
-                  <div style={{ color: '#D1D5DB', fontSize: '12px', lineHeight: '1.4', margin: '0' }}>
+                  <div style={{ color: '#D1D5DB', fontSize: '13px', lineHeight: '1.4', margin: '0' }}>
                     {connection.description}
                   </div>
                 </div>
@@ -225,11 +225,11 @@ export const BackendConnectionCard: React.FC<BackendConnectionCardProps> = ({
 
             {/* Endpoint */}
             <div>
-              <div style={{ fontSize: '10px', color: '#9CA3AF', fontWeight: '500', textTransform: 'uppercase', letterSpacing: '0.025em', marginBottom: '4px' }}>
+              <div style={{ fontSize: '11px', color: '#9CA3AF', fontWeight: '500', textTransform: 'uppercase', letterSpacing: '0.025em', marginBottom: '4px' }}>
                 Endpoint
               </div>
               <div style={{ backgroundColor: 'rgba(30, 41, 59, 0.4)', border: '1px solid rgba(100, 116, 139, 0.2)', borderRadius: '6px', padding: '8px' }}>
-                <code style={{ color: '#60A5FA', backgroundColor: 'rgba(96, 165, 250, 0.1)', padding: '2px 6px', borderRadius: '4px', fontSize: '11px', fontFamily: 'monospace', border: '1px solid rgba(96, 165, 250, 0.2)' }}>
+                <code style={{ color: '#60A5FA', backgroundColor: 'rgba(96, 165, 250, 0.1)', padding: '2px 6px', borderRadius: '4px', fontSize: '12px', fontFamily: 'monospace', border: '1px solid rgba(96, 165, 250, 0.2)' }}>
                   {endpoint}
                 </code>
               </div>
@@ -237,11 +237,11 @@ export const BackendConnectionCard: React.FC<BackendConnectionCardProps> = ({
 
             {/* Performance Metrics Compact Table */}
             <div>
-              <div style={{ fontSize: '10px', color: '#9CA3AF', fontWeight: '500', textTransform: 'uppercase', letterSpacing: '0.025em', marginBottom: '4px' }}>
+              <div style={{ fontSize: '11px', color: '#9CA3AF', fontWeight: '500', textTransform: 'uppercase', letterSpacing: '0.025em', marginBottom: '4px' }}>
                 Performance Metrics
               </div>
               <div style={{ backgroundColor: 'rgba(30, 41, 59, 0.4)', border: '1px solid rgba(100, 116, 139, 0.2)', borderRadius: '6px', padding: '8px' }}>
-                <table style={{ width: '100%', fontSize: '11px', borderSpacing: '0' }}>
+                <table style={{ width: '100%', fontSize: '12px', borderSpacing: '0' }}>
                   <tbody>
                     <tr>
                       <td style={{ color: '#9CA3AF', paddingBottom: '2px', width: '50%' }}>Response Time</td>
@@ -269,8 +269,8 @@ export const BackendConnectionCard: React.FC<BackendConnectionCardProps> = ({
             {/* Health Check */}
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
               <Clock className="h-3 w-3 text-gray-400" />
-              <span style={{ fontSize: '10px', color: '#9CA3AF', fontWeight: '500' }}>Last Check:</span>
-              <span style={{ fontSize: '11px', color: '#F9FAFB', fontWeight: '600' }}>
+              <span style={{ fontSize: '11px', color: '#9CA3AF', fontWeight: '500' }}>Last Check:</span>
+              <span style={{ fontSize: '12px', color: '#F9FAFB', fontWeight: '600' }}>
                 {connection.last_health_check
                   ? formatRelativeTime(connection.last_health_check)
                   : 'Never checked'
@@ -281,30 +281,30 @@ export const BackendConnectionCard: React.FC<BackendConnectionCardProps> = ({
 
           {/* Right Column - AI Model */}
           <div>
-            <div style={{ fontSize: '10px', color: '#9CA3AF', fontWeight: '500', textTransform: 'uppercase', letterSpacing: '0.025em', marginBottom: '4px' }}>
+            <div style={{ fontSize: '11px', color: '#9CA3AF', fontWeight: '500', textTransform: 'uppercase', letterSpacing: '0.025em', marginBottom: '4px' }}>
               Active AI Model
             </div>
             {connection.selected_model ? (
               <div style={{ backgroundColor: 'rgba(147, 51, 234, 0.1)', border: '1px solid rgba(147, 51, 234, 0.25)', borderRadius: '6px', padding: '12px' }}>
                 <div style={{ marginBottom: '8px' }}>
-                  <div style={{ fontSize: '14px', fontWeight: 'bold', color: '#A855F7' }}>
+                  <div style={{ fontSize: '15px', fontWeight: 'bold', color: '#A855F7' }}>
                     {connection.selected_model.display_name}
                   </div>
                 </div>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <span style={{ fontSize: '10px', color: '#9CA3AF' }}>Context Length</span>
-                    <span style={{ fontSize: '11px', color: '#F9FAFB', fontWeight: '600' }}>
+                    <span style={{ fontSize: '11px', color: '#9CA3AF' }}>Context Length</span>
+                    <span style={{ fontSize: '12px', color: '#F9FAFB', fontWeight: '600' }}>
                       {connection.selected_model.context_length ? connection.selected_model.context_length.toLocaleString() : 'Unknown'} tokens
                     </span>
                   </div>
                   <div>
-                    <div style={{ fontSize: '10px', color: '#9CA3AF', marginBottom: '3px' }}>
+                    <div style={{ fontSize: '11px', color: '#9CA3AF', marginBottom: '3px' }}>
                       Capabilities
                     </div>
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: '3px' }}>
                       {connection.selected_model.capabilities.map((capability, capIndex) => (
-                        <span key={capIndex} style={{ fontSize: '9px', padding: '2px 5px', backgroundColor: 'rgba(147, 51, 234, 0.2)', color: '#C084FC', borderRadius: '3px', border: '1px solid rgba(147, 51, 234, 0.3)' }}>
+                        <span key={capIndex} style={{ fontSize: '10px', padding: '2px 5px', backgroundColor: 'rgba(147, 51, 234, 0.2)', color: '#C084FC', borderRadius: '3px', border: '1px solid rgba(147, 51, 234, 0.3)' }}>
                           {capability}
                         </span>
                       ))}
@@ -314,10 +314,10 @@ export const BackendConnectionCard: React.FC<BackendConnectionCardProps> = ({
               </div>
             ) : (
               <div style={{ backgroundColor: 'rgba(30, 41, 59, 0.4)', border: '1px solid rgba(100, 116, 139, 0.2)', borderRadius: '6px', padding: '12px', textAlign: 'center' }}>
-                <div style={{ color: '#9CA3AF', fontSize: '12px', marginBottom: '4px' }}>
+                <div style={{ color: '#9CA3AF', fontSize: '13px', marginBottom: '4px' }}>
                   No model selected
                 </div>
-                <div style={{ color: '#6B7280', fontSize: '10px' }}>
+                <div style={{ color: '#6B7280', fontSize: '11px' }}>
                   {connection.available_models.length} models available
                 </div>
               </div>
@@ -325,6 +325,29 @@ export const BackendConnectionCard: React.FC<BackendConnectionCardProps> = ({
           </div>
         </div>
       </div>
+
+      {/* Degraded Status Warning */}
+      {connection.health_status === 'degraded' && (
+        <div style={{
+          margin: '0 20px 12px 20px',
+          backgroundColor: 'rgba(245, 158, 11, 0.1)',
+          border: '1px solid rgba(245, 158, 11, 0.3)',
+          borderRadius: '6px',
+          padding: '8px 12px'
+        }}>
+          <div style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '6px',
+            color: '#F59E0B',
+            fontSize: '11px',
+            fontWeight: '600'
+          }}>
+            <AlertCircle className="h-3 w-3" />
+            Service is running but no models are available for inference
+          </div>
+        </div>
+      )}
 
       {/* Action Buttons */}
       <div style={{ borderTop: '1px solid #4B5563', margin: '12px 20px 0 20px', paddingTop: '12px', paddingBottom: '16px' }}>

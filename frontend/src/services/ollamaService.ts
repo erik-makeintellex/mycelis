@@ -25,9 +25,10 @@ export interface OllamaModelsResponse {
 }
 
 export interface OllamaHealthResponse {
-  status: 'healthy' | 'down';
+  status: 'healthy' | 'degraded' | 'down';
   version?: string;
   response_time_ms?: number;
+  issue?: string;
 }
 
 class OllamaService {
@@ -77,11 +78,12 @@ class OllamaService {
       console.log(`📊 Tier 2 passed: ${modelCount} models available`);
 
       if (modelCount === 0) {
-        console.log(`⚠️ No models installed - marking as down`);
+        console.log(`⚠️ No models installed - marking as degraded`);
         return {
-          status: 'down',
+          status: 'degraded',
           version: versionData.version,
-          response_time_ms: Date.now() - startTime
+          response_time_ms: Date.now() - startTime,
+          issue: 'No models available'
         };
       }
 
@@ -116,7 +118,8 @@ class OllamaService {
         return {
           status: 'degraded',
           version: versionData.version,
-          response_time_ms: totalTime
+          response_time_ms: totalTime,
+          issue: 'Models not loaded or unresponsive'
         };
       }
 
@@ -127,8 +130,11 @@ class OllamaService {
 
       // If it's a timeout during functional test, models aren't loaded
       if (error.name === 'TimeoutError' || error.message.includes('timeout')) {
-        console.log(`⚠️ Timeout detected - likely no models loaded, marking as down`);
-        return { status: 'down' };
+        console.log(`⚠️ Timeout detected - likely no models loaded, marking as degraded`);
+        return {
+          status: 'degraded',
+          issue: 'Connection timeout - models may not be loaded'
+        };
       }
 
       return { status: 'down' };
