@@ -11,11 +11,12 @@ import React, { useState, useEffect } from 'react';
 import {
   PlusIcon,
   MagnifyingGlassIcon,
-  CpuChipIcon,
   UserGroupIcon,
 } from '@heroicons/react/24/outline';
+import { Cpu } from 'lucide-react';
 import { agentPersonasApi, type AgentPersona } from '../services/agentPersonas';
-import { AgentCard, type AgentCardData } from '../components/team-composer/AgentCard';
+import { CompactAgentCard, AgentCardProvider } from '../components/ui/CompactAgentCard';
+import { type AgentCardData } from '../components/team-composer/AgentCard';
 
 // Mock data for demonstration
 const mockTeams = [
@@ -79,7 +80,7 @@ const mockPersonas: AgentPersona[] = [
   }
 ];
 
-export const TeamComposer: React.FC = () => {
+const TeamComposerContent: React.FC = () => {
   // Panel 1 state
   const [selectedTeamId, setSelectedTeamId] = useState('research-team');
 
@@ -160,8 +161,8 @@ export const TeamComposer: React.FC = () => {
 
   return (
     <div className="flex h-screen">
-      {/* Panel 1: Teams (w-72, navy-deep) */}
-      <div className="w-72 bg-navy-deep h-full flex flex-col">
+      {/* Panel 1: Teams (w-64, navy-deep) */}
+      <div className="w-64 bg-navy-deep h-full flex flex-col">
         {/* Header */}
         <div className="p-4 border-b border-gray-700">
           <div className="flex items-center justify-between mb-4">
@@ -194,8 +195,8 @@ export const TeamComposer: React.FC = () => {
         </div>
       </div>
 
-      {/* Panel 2: Agent Library (w-96, navy-deep, border-r) */}
-      <div className="w-96 bg-navy-deep h-full flex flex-col border-r border-gray-700">
+      {/* Panel 2: Agent Library (w-80, navy-deep, border-r) */}
+      <div className="w-80 bg-navy-deep h-full flex flex-col border-r border-gray-700">
         {/* Header */}
         <div className="p-4 border-b border-gray-700">
           <h2 className="text-xl font-bold text-white mb-4">Agent Library</h2>
@@ -213,24 +214,37 @@ export const TeamComposer: React.FC = () => {
           </div>
         </div>
 
-        {/* Agents List */}
+        {/* Agents List - Grid Layout for Compact Cards */}
         <div className="flex-1 p-4 overflow-y-auto">
           {filteredAgents.length === 0 ? (
             <div className="text-center py-8">
-              <CpuChipIcon className="w-8 h-8 text-gray-400 mx-auto mb-2" />
+              <Cpu className="w-8 h-8 text-gray-400 mx-auto mb-2" />
               <p className="text-gray-400 text-sm">
                 {searchQuery ? 'No matching agents found' : 'All agents are in your team'}
               </p>
             </div>
           ) : (
-            filteredAgents.map((agent) => (
-              <AgentCard
-                key={agent.persona_id}
-                agent={agent}
-                variant="library"
-                onAddToTeam={handleAddToTeam}
-              />
-            ))
+            <div className="grid grid-cols-1 gap-2">
+              {filteredAgents.map((agent) => (
+                <CompactAgentCard
+                  key={agent.persona_id}
+                  persona={{
+                    id: agent.persona_id,
+                    name: agent.name,
+                    category: agent.category,
+                    description: agent.description,
+                    capabilities: agent.allowed_tools.map(tool => `Skilled with ${tool}`),
+                    tools: agent.allowed_tools,
+                    status: agent.is_active ? 'Active' : 'Inactive',
+                    lastUpdated: new Date().toISOString(),
+                    provider: 'Local System',
+                    backend_connection_id: 'default-ollama'
+                  }}
+                  variant="library"
+                  onAddToTeam={() => handleAddToTeam(agent)}
+                />
+              ))}
+            </div>
           )}
         </div>
       </div>
@@ -264,14 +278,25 @@ export const TeamComposer: React.FC = () => {
               <p className="text-gray-400">Add agents from the Agent Library to build your team</p>
             </div>
           ) : (
-            <div className="space-y-4 overflow-y-auto">
+            <div className="grid grid-cols-1 xl:grid-cols-2 gap-2 overflow-y-auto">
               {teamMembers.map((member) => (
-                <AgentCard
+                <CompactAgentCard
                   key={member.persona_id}
-                  agent={member}
+                  persona={{
+                    id: member.persona_id,
+                    name: member.name,
+                    category: member.category,
+                    description: member.description,
+                    capabilities: member.allowed_tools.map(tool => `Skilled with ${tool}`),
+                    tools: member.allowed_tools,
+                    status: member.is_active ? 'Active' : 'Inactive',
+                    lastUpdated: new Date().toISOString(),
+                    provider: 'Local System',
+                    backend_connection_id: 'default-ollama'
+                  }}
                   variant="team"
                   onRemoveFromTeam={handleRemoveFromTeam}
-                  onConfigure={handleConfigure}
+                  onEdit={handleConfigure}
                 />
               ))}
             </div>
@@ -279,5 +304,13 @@ export const TeamComposer: React.FC = () => {
         </div>
       </div>
     </div>
+  );
+};
+
+export const TeamComposer: React.FC = () => {
+  return (
+    <AgentCardProvider>
+      <TeamComposerContent />
+    </AgentCardProvider>
   );
 };

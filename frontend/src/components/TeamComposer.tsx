@@ -8,14 +8,14 @@ import { Loader2, Users } from 'lucide-react';
 import { agentPersonasApi, AgentPersona } from '../services/agentPersonas';
 import { externalProvidersApi, ExternalProvider } from '../services/api/externalProvidersApi';
 import { SelectedPersonasSummary } from './SelectedPersonasSummary';
-import { AgentCard } from './personas/AgentCard';
+import { CompactAgentCard, AgentCardProvider } from './ui/CompactAgentCard';
 
 interface TeamComposerProps {
   onSubmit: (data: any) => Promise<void>;
   isLoading: boolean;
 }
 
-export const TeamComposer: React.FC<TeamComposerProps> = ({
+const TeamComposerContent: React.FC<TeamComposerProps> = ({
   onSubmit,
   isLoading
 }) => {
@@ -228,23 +228,24 @@ export const TeamComposer: React.FC<TeamComposerProps> = ({
             </button>
           </div>
         ) : (
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '1rem', marginTop: '1rem' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: '0.5rem', marginTop: '1rem' }}>
             {availablePersonas.map((persona) => (
               <div key={persona.persona_id} onClick={() => handlePersonaToggle(persona.persona_id)} style={{ cursor: 'pointer' }}>
-                <AgentCard
+                <CompactAgentCard
                   persona={{
                     id: persona.persona_id,
                     name: persona.name,
                     category: persona.category || 'Custom',
                     description: persona.description || 'No description',
-                    capabilities: persona.system_prompt ? [persona.system_prompt.substring(0, 100) + '...'] : [],
+                    capabilities: persona.system_prompt ? [persona.system_prompt.substring(0, 100) + '...'] : ['AI Agent with specialized capabilities'],
                     tools: persona.allowed_tools,
                     status: persona.is_active ? 'Active' : 'Inactive',
                     lastUpdated: persona.updated_at || new Date().toISOString(),
                     provider: 'Local System',
                     backend_connection_id: persona.backend_connection_id || 'default-ollama'
                   }}
-                  className={formData.selectedPersonas.includes(persona.persona_id) ? 'ring-2 ring-blue-electric' : ''}
+                  variant={formData.selectedPersonas.includes(persona.persona_id) ? 'selected' : 'library'}
+                  onAddToTeam={() => handlePersonaToggle(persona.persona_id)}
                 />
               </div>
             ))}
@@ -314,5 +315,13 @@ export const TeamComposer: React.FC<TeamComposerProps> = ({
         </p>
       </div>
     </form>
+  );
+};
+
+export const TeamComposer: React.FC<TeamComposerProps> = (props) => {
+  return (
+    <AgentCardProvider>
+      <TeamComposerContent {...props} />
+    </AgentCardProvider>
   );
 };

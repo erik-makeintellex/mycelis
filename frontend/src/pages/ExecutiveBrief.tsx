@@ -40,8 +40,6 @@ export const ExecutiveBrief: React.FC = () => {
         task_type: 'executive_brief',
         team_name: data.name,
         team_type: 'executive_briefing',
-        ai_provider: data.ai_provider,
-        model_name: data.model_name,
         parameters: data.configuration || {},
       });
       setActiveTab('teams');

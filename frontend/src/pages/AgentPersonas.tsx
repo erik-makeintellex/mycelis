@@ -8,9 +8,9 @@
  */
 
 import React, { useState } from 'react';
-import { Plus } from 'lucide-react';
+import { Plus, Users, X } from 'lucide-react';
 import { VerticalFilterSidebar } from '../components/personas/VerticalFilterSidebar';
-import { AgentCard } from '../components/personas/AgentCard';
+import { CompactAgentCard, AgentCardProvider, useAgentCardContext } from '../components/ui/CompactAgentCard';
 import { CreateAgentModal } from '../components/personas/CreateAgentModal';
 import { Button } from '../components/ui/Button';
 
@@ -110,7 +110,88 @@ const MOCK_PERSONAS: AgentPersona[] = [
   }
 ];
 
-export const AgentPersonasPage: React.FC = () => {
+// Team Builder Panel Component
+const TeamBuilderPanel: React.FC = () => {
+  const { selectedAgents, clearSelection } = useAgentCardContext();
+  const selectedPersonas = MOCK_PERSONAS.filter(p => selectedAgents.has(p.id));
+
+  const handleGoToTeamComposer = () => {
+    // Note: In the proper implementation, this would use React Router navigation
+    // For now, we'll use window.location as a fallback
+    console.log('Selected agents for team building:', selectedPersonas.map(p => p.name));
+    clearSelection();
+    alert('Navigate to Team Composer to create teams and add these agents!');
+    // TODO: Implement proper navigation when routing is available
+    // Example: navigate('/team-composer');
+  };
+
+  if (selectedAgents.size === 0) return null;
+
+  return (
+    <div style={{
+      position: 'fixed',
+      bottom: '24px',
+      right: '24px',
+      width: '360px',
+      backgroundColor: '#0B1426',
+      border: '2px solid rgba(59, 130, 246, 0.5)',
+      borderRadius: '12px',
+      padding: '20px',
+      zIndex: 1000,
+      boxShadow: '0 8px 32px rgba(0, 0, 0, 0.3)'
+    }}>
+      <div className="flex items-center justify-between mb-4">
+        <h3 className="text-text-primary font-bold text-base">Agent Selection</h3>
+        <button
+          onClick={clearSelection}
+          className="text-gray-400 hover:text-white"
+        >
+          <X className="w-4 h-4" />
+        </button>
+      </div>
+
+      <div className="mb-4">
+        <div className="text-sm text-text-tertiary mb-3">
+          {selectedAgents.size} agent{selectedAgents.size !== 1 ? 's' : ''} selected for team building
+        </div>
+        <div className="space-y-2 max-h-32 overflow-y-auto">
+          {selectedPersonas.map(persona => (
+            <div key={persona.id} className="text-sm text-text-secondary truncate bg-navy-medium/30 rounded px-2 py-1">
+              • {persona.name}
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <Button
+        onClick={handleGoToTeamComposer}
+        className="w-full flex items-center justify-center gap-2 mb-4"
+        size="sm"
+      >
+        <Users className="w-4 h-4" />
+        Go to Team Composer
+      </Button>
+
+      <div style={{
+        backgroundColor: 'rgba(0, 191, 255, 0.1)',
+        border: '1px solid rgba(0, 191, 255, 0.2)',
+        borderRadius: '8px',
+        padding: '12px'
+      }}>
+        <p style={{
+          fontSize: '12px',
+          color: '#00BFFF',
+          margin: 0,
+          lineHeight: '1.4'
+        }}>
+          <strong>Note:</strong> Use the Team Composer to create teams first, then add your selected agents to them.
+        </p>
+      </div>
+    </div>
+  );
+};
+
+const AgentPersonasContent: React.FC = () => {
   const [selectedCategories, setSelectedCategories] = useState<string[]>(['all']);
   const [selectedProviders, setSelectedProviders] = useState<string[]>(['all']);
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
@@ -187,10 +268,6 @@ export const AgentPersonasPage: React.FC = () => {
     console.log('Edit agent:', agentId);
   };
 
-  const handleAddToTeam = (agentId: string) => {
-    console.log('Add to team:', agentId);
-  };
-
   return (
     <div style={{ display: 'flex', minHeight: '100vh', width: '100%', position: 'relative' }}>
       {/* Filter Sidebar (Next to main navigation) */}
@@ -256,14 +333,15 @@ export const AgentPersonasPage: React.FC = () => {
             <div style={{
               display: 'flex',
               flexDirection: 'column',
-              gap: '16px'
+              gap: '16px',
+              alignItems: 'stretch'
             }}>
               {filteredPersonas.map((persona) => (
-                <AgentCard
+                <CompactAgentCard
                   key={persona.id}
                   persona={persona}
+                  variant="library"
                   onEdit={handleEditAgent}
-                  onAddToTeam={handleAddToTeam}
                 />
               ))}
             </div>
@@ -311,6 +389,9 @@ export const AgentPersonasPage: React.FC = () => {
         />
       </div>
 
+      {/* Team Builder Panel */}
+      <TeamBuilderPanel />
+
       {/* Backdrop */}
       {isCreateModalOpen && (
         <div
@@ -327,5 +408,13 @@ export const AgentPersonasPage: React.FC = () => {
         />
       )}
     </div>
+  );
+};
+
+export const AgentPersonasPage: React.FC = () => {
+  return (
+    <AgentCardProvider>
+      <AgentPersonasContent />
+    </AgentCardProvider>
   );
 };

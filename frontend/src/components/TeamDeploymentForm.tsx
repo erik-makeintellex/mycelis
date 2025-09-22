@@ -18,9 +18,6 @@ export const TeamDeploymentForm: React.FC<TeamDeploymentFormProps> = ({
   const [formData, setFormData] = useState({
     name: '',
     description: '',
-    ai_provider: 'ollama',
-    model_name: 'llama3.1:latest',
-    ollama_url: 'http://localhost:11434',
     configuration: {}
   });
 
@@ -31,9 +28,6 @@ export const TeamDeploymentForm: React.FC<TeamDeploymentFormProps> = ({
     await onSubmit({
       ...formData,
       configuration: {
-        ai_provider: formData.ai_provider,
-        model: formData.model_name,
-        ollama_url: formData.ollama_url,
         team_size: 3,
         specializations: ['research', 'analysis', 'writing']
       }
@@ -50,14 +44,6 @@ export const TeamDeploymentForm: React.FC<TeamDeploymentFormProps> = ({
     gap: '1.5rem'
   };
 
-  const gridStyle = {
-    display: 'grid',
-    gridTemplateColumns: '1fr 1fr',
-    gap: '1.5rem',
-    '@media (max-width: 768px)': {
-      gridTemplateColumns: '1fr'
-    }
-  };
 
   const inputStyle = {
     width: '100%',
@@ -79,65 +65,20 @@ export const TeamDeploymentForm: React.FC<TeamDeploymentFormProps> = ({
 
   return (
     <form onSubmit={handleSubmit} style={formStyle}>
-      <div style={gridStyle}>
-        {/* Team Name */}
-        <div>
-          <label htmlFor="name" style={labelStyle}>
-            Team Name *
-          </label>
-          <input
-            type="text"
-            id="name"
-            value={formData.name}
-            onChange={(e) => handleChange('name', e.target.value)}
-            style={inputStyle}
-            placeholder="e.g., Executive Briefing Team Alpha"
-            required
-          />
-        </div>
-
-        {/* AI Provider */}
-        <div>
-          <label htmlFor="ai_provider" style={labelStyle}>
-            AI Provider *
-          </label>
-          <select
-            id="ai_provider"
-            value={formData.ai_provider}
-            onChange={(e) => handleChange('ai_provider', e.target.value)}
-            style={inputStyle}
-            required
-          >
-            <option value="ollama">Ollama (Local)</option>
-            <option value="openai">OpenAI (Cloud)</option>
-            <option value="anthropic">Anthropic (Cloud)</option>
-          </select>
-        </div>
-
-        {/* Ollama Server URL - only show when Ollama is selected */}
-        {formData.ai_provider === 'ollama' && (
-          <div>
-            <label htmlFor="ollama_url" style={labelStyle}>
-              Ollama Server URL *
-            </label>
-            <input
-              type="url"
-              id="ollama_url"
-              value={formData.ollama_url}
-              onChange={(e) => handleChange('ollama_url', e.target.value)}
-              style={inputStyle}
-              placeholder="http://localhost:11434"
-              required
-            />
-            <div style={{
-              fontSize: '0.875rem',
-              color: '#8FA8CC',
-              marginTop: '0.25rem'
-            }}>
-              Enter the URL where your Ollama server is running
-            </div>
-          </div>
-        )}
+      {/* Team Name */}
+      <div>
+        <label htmlFor="name" style={labelStyle}>
+          Team Name *
+        </label>
+        <input
+          type="text"
+          id="name"
+          value={formData.name}
+          onChange={(e) => handleChange('name', e.target.value)}
+          style={inputStyle}
+          placeholder="e.g., Executive Briefing Team Alpha"
+          required
+        />
       </div>
 
       {/* Description */}
@@ -159,39 +100,6 @@ export const TeamDeploymentForm: React.FC<TeamDeploymentFormProps> = ({
         />
       </div>
 
-      {/* Model Selection */}
-      <div>
-        <label htmlFor="model_name" style={labelStyle}>
-          AI Model
-        </label>
-        <select
-          id="model_name"
-          value={formData.model_name}
-          onChange={(e) => handleChange('model_name', e.target.value)}
-          style={inputStyle}
-        >
-          {formData.ai_provider === 'ollama' && (
-            <>
-              <option value="llama3.1:latest">Llama 3.1 (Latest)</option>
-              <option value="qwen2.5:7b">Qwen 2.5 (7B)</option>
-              <option value="deepseek-coder:latest">DeepSeek Coder</option>
-            </>
-          )}
-          {formData.ai_provider === 'openai' && (
-            <>
-              <option value="gpt-4">GPT-4</option>
-              <option value="gpt-4-turbo">GPT-4 Turbo</option>
-              <option value="gpt-3.5-turbo">GPT-3.5 Turbo</option>
-            </>
-          )}
-          {formData.ai_provider === 'anthropic' && (
-            <>
-              <option value="claude-3-sonnet">Claude 3 Sonnet</option>
-              <option value="claude-3-haiku">Claude 3 Haiku</option>
-            </>
-          )}
-        </select>
-      </div>
 
       {/* Team Configuration Preview */}
       <div style={{
@@ -214,19 +122,9 @@ export const TeamDeploymentForm: React.FC<TeamDeploymentFormProps> = ({
             <span>Specializations:</span>
             <span>Research, Analysis, Writing</span>
           </div>
-          <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.25rem' }}>
-            <span>Provider:</span>
-            <span style={{ textTransform: 'capitalize' }}>{formData.ai_provider}</span>
-          </div>
-          {formData.ai_provider === 'ollama' && (
-            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.25rem' }}>
-              <span>Ollama URL:</span>
-              <span style={{ fontSize: '0.875rem' }}>{formData.ollama_url}</span>
-            </div>
-          )}
           <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-            <span>Model:</span>
-            <span>{formData.model_name}</span>
+            <span>Configuration:</span>
+            <span>Managed by Agent Personas</span>
           </div>
         </div>
       </div>

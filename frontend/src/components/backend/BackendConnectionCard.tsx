@@ -5,7 +5,7 @@
  * and action buttons for each backend connection.
  */
 
-import React from 'react';
+import React, { useState } from 'react';
 import {
   Edit3,
   TestTube,
@@ -18,7 +18,8 @@ import {
   XCircle,
   Globe,
   Cpu,
-  Database
+  Database,
+  Loader2
 } from 'lucide-react';
 import { Button } from '../ui/Button';
 
@@ -147,8 +148,20 @@ export const BackendConnectionCard: React.FC<BackendConnectionCardProps> = ({
   onDelete,
   className = ''
 }) => {
+  const [isTesting, setIsTesting] = useState(false);
   const successRate = getSuccessRate(connection.successful_requests, connection.total_requests);
   const endpoint = connection.base_url || `${connection.host}:${connection.port}`;
+
+  const handleTestClick = async () => {
+    if (!onTest || isTesting) return;
+
+    setIsTesting(true);
+    try {
+      await onTest(connection.connection_id);
+    } finally {
+      setIsTesting(false);
+    }
+  };
 
   return (
     <div
@@ -353,14 +366,23 @@ export const BackendConnectionCard: React.FC<BackendConnectionCardProps> = ({
       <div style={{ borderTop: '1px solid #4B5563', margin: '12px 20px 0 20px', paddingTop: '12px', paddingBottom: '16px' }}>
         <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
           <Button
-            onClick={() => onTest?.(connection.connection_id)}
+            onClick={handleTestClick}
             variant="success"
             size="sm"
-            disabled={!connection.is_active}
+            disabled={!connection.is_active || isTesting}
             style={{ flex: '1', minWidth: '100px', fontSize: '12px', padding: '8px 12px' }}
           >
-            <TestTube className="h-3 w-3 mr-1" />
-            Test
+            {isTesting ? (
+              <>
+                <Loader2 className="h-3 w-3 mr-1 animate-spin" />
+                Testing...
+              </>
+            ) : (
+              <>
+                <TestTube className="h-3 w-3 mr-1" />
+                Test
+              </>
+            )}
           </Button>
           <Button
             onClick={() => onEdit?.(connection.connection_id)}
