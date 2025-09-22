@@ -311,8 +311,7 @@ const AgentPersonasContent: React.FC = () => {
         flexDirection: 'column',
         height: '100vh',
         overflow: 'hidden',
-        transform: isCreateModalOpen ? 'translateX(-600px)' : 'translateX(0)',
-        transition: 'transform 0.3s ease-in-out'
+        position: 'relative'
       }}>
         {/* Header */}
         <div className="bg-navy-medium border-b border-gray-700 p-6">
@@ -387,7 +386,7 @@ const AgentPersonasContent: React.FC = () => {
 
       {/* Create Agent Slide-out Panel */}
       <div style={{
-        position: 'fixed',
+        position: 'absolute',
         top: 0,
         right: isCreateModalOpen ? '0' : '-700px',
         width: '700px',
@@ -420,12 +419,12 @@ const AgentPersonasContent: React.FC = () => {
       {isCreateModalOpen && (
         <div
           style={{
-            position: 'fixed',
+            position: 'absolute',
             top: 0,
             left: 0,
             right: 0,
             bottom: 0,
-            backgroundColor: 'rgba(0, 0, 0, 0.3)',
+            backgroundColor: 'rgba(0, 0, 0, 0.4)',
             zIndex: 40
           }}
           onClick={() => {
