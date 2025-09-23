@@ -1,307 +1,314 @@
 /**
- * Team Composer - Zero-Tolerance Three-Panel Layout
+ * Team Composer - Context7 Wizard-Based Team Building Experience
  *
- * Exact implementation of the visual blueprint:
- * - Panel 1: Teams (w-72, navy-deep)
- * - Panel 2: Agent Library (w-96, navy-deep)
- * - Panel 3: Selected Team (flex-grow)
+ * New Architecture:
+ * - Left Panel (w-80): Wizard Navigation with step progress
+ * - Center Panel (w-96): Context-sensitive interface for current step
+ * - Right Panel (flex-1): Live preview and validation feedback
+ *
+ * Implements comprehensive team building workflow with:
+ * - Team Basics definition
+ * - Workflow type selection
+ * - Agent role assignment
+ * - Data flow configuration
+ * - Executive brief integration
+ * - Deployment and testing
  */
 
-import React, { useState, useEffect } from 'react';
-import {
-  PlusIcon,
-  MagnifyingGlassIcon,
-  UserGroupIcon,
-} from '@heroicons/react/24/outline';
-import { Cpu } from 'lucide-react';
-import { agentPersonasApi, type AgentPersona } from '../services/agentPersonas';
-import { CompactAgentCard, AgentCardProvider } from '../components/ui/CompactAgentCard';
-import { type AgentCardData } from '../components/team-composer/AgentCard';
+import React from 'react';
+import { TeamBuilderWorkflowProvider, useStepContext, useTeamContext, useWorkflowContext, useAgentRoleContext } from '../contexts/TeamBuilderWorkflow';
+import { WizardNavigation } from '../components/team-builder/WizardNavigation';
+import { TeamBasicsStep } from '../components/team-builder/steps/TeamBasicsStep';
+import { WorkflowTypeStep } from '../components/team-builder/steps/WorkflowTypeStep';
+import { AgentAssignmentStep } from '../components/team-builder/steps/AgentAssignmentStep';
+import { DataFlowStep } from '../components/team-builder/steps/DataFlowStep';
+import { ExecutiveIntegrationStep } from '../components/team-builder/steps/ExecutiveIntegrationStep';
 
-// Mock data for demonstration
-const mockTeams = [
-  { id: 'research-team', name: 'Research Team' },
-  { id: 'content-team', name: 'Content Team' },
-  { id: 'analysis-team', name: 'Analysis Team' },
-];
+// Step components (to be implemented)
 
-const mockPersonas: AgentPersona[] = [
-  {
-    persona_id: "web-researcher-001",
-    name: "Web Researcher",
-    description: "Specialized agent for web research and information gathering",
-    category: "research",
-    system_prompt: "",
-    allowed_tools: ["web_search"],
-    default_provider: "ollama",
-    default_model: "llama3.1:8b",
-    is_active: true,
-    created_at: new Date().toISOString(),
-    updated_at: new Date().toISOString()
-  },
-  {
-    persona_id: "executive-summarizer-001",
-    name: "Executive Summarizer",
-    description: "Creates executive briefs and summaries",
-    category: "analysis",
-    system_prompt: "",
-    allowed_tools: ["write_text_file"],
-    default_provider: "ollama",
-    default_model: "llama3.1:8b",
-    is_active: true,
-    created_at: new Date().toISOString(),
-    updated_at: new Date().toISOString()
-  },
-  {
-    persona_id: "data-analyst-001",
-    name: "Data Analyst",
-    description: "Analyzes data patterns and generates insights",
-    category: "analysis",
-    system_prompt: "",
-    allowed_tools: ["database_query"],
-    default_provider: "ollama",
-    default_model: "llama3.1:8b",
-    is_active: true,
-    created_at: new Date().toISOString(),
-    updated_at: new Date().toISOString()
-  },
-  {
-    persona_id: "content-writer-001",
-    name: "Content Writer",
-    description: "Creates engaging content and marketing materials",
-    category: "content",
-    system_prompt: "",
-    allowed_tools: ["write_text_file"],
-    default_provider: "ollama",
-    default_model: "llama3.1:8b",
-    is_active: true,
-    created_at: new Date().toISOString(),
-    updated_at: new Date().toISOString()
-  }
-];
+// DataFlowStep is now imported from external component
 
-const TeamComposerContent: React.FC = () => {
-  // Panel 1 state
-  const [selectedTeamId, setSelectedTeamId] = useState('research-team');
+// ExecutiveIntegrationStep is now imported from external component
 
-  // Panel 2 state
-  const [availableAgents, setAvailableAgents] = useState<AgentCardData[]>([]);
-  const [filteredAgents, setFilteredAgents] = useState<AgentCardData[]>([]);
-  const [searchQuery, setSearchQuery] = useState('');
+const DeployStep: React.FC = () => (
+  <div className="h-full flex items-center justify-center">
+    <div className="text-center">
+      <h2 className="text-2xl font-bold text-text-primary mb-4">Deploy & Test</h2>
+      <p className="text-text-secondary">This step will be implemented next</p>
+    </div>
+  </div>
+);
 
-  // Panel 3 state
-  const [teamMembers, setTeamMembers] = useState<AgentCardData[]>([]);
-
-  useEffect(() => {
-    loadAvailableAgents();
-  }, []);
-
-  useEffect(() => {
-    // Filter agents based on search
-    let filtered = availableAgents;
-    if (searchQuery.trim()) {
-      const query = searchQuery.toLowerCase();
-      filtered = filtered.filter(agent =>
-        agent.name.toLowerCase().includes(query) ||
-        agent.description.toLowerCase().includes(query)
-      );
-    }
-
-    // Remove agents already in team
-    const teamMemberIds = teamMembers.map(member => member.persona_id);
-    filtered = filtered.filter(agent => !teamMemberIds.includes(agent.persona_id));
-
-    setFilteredAgents(filtered);
-  }, [availableAgents, searchQuery, teamMembers]);
-
-  const loadAvailableAgents = async () => {
-    try {
-      const response = await agentPersonasApi.listPersonas();
-      const agents = response.personas.map(convertToAgentCardData);
-      setAvailableAgents(agents);
-    } catch (error) {
-      console.warn('API unavailable, using mock data:', error);
-      const agents = mockPersonas.map(convertToAgentCardData);
-      setAvailableAgents(agents);
-    }
-  };
-
-  const convertToAgentCardData = (persona: AgentPersona): AgentCardData => ({
-    persona_id: persona.persona_id,
-    name: persona.name,
-    description: persona.description || '',
-    category: persona.category || 'Custom',
-    allowed_tools: persona.allowed_tools,
-    is_active: persona.is_active,
-  });
-
-  const handleAddToTeam = (agent: AgentCardData) => {
-    if (!teamMembers.find(member => member.persona_id === agent.persona_id)) {
-      setTeamMembers(prev => [...prev, agent]);
-    }
-  };
-
-  const handleRemoveFromTeam = (personaId: string) => {
-    setTeamMembers(prev => prev.filter(member => member.persona_id !== personaId));
-  };
-
-  const handleConfigure = (personaId: string) => {
-    console.log('Configure agent:', personaId);
-  };
-
-  const handleCreateTeam = () => {
-    console.log('Create new team');
-  };
-
-  const handleDeployTeam = () => {
-    console.log('Deploy team:', { teamId: selectedTeamId, members: teamMembers });
-  };
-
-  const selectedTeam = mockTeams.find(team => team.id === selectedTeamId);
+// Live Preview Panel Component
+const LivePreviewPanel: React.FC = () => {
+  const { teamBasics } = useTeamContext();
+  const { workflowConfig } = useWorkflowContext();
+  const { agentRoles } = useAgentRoleContext();
+  const { currentStep, completedSteps, getStepProgress } = useStepContext();
 
   return (
-    <div className="flex h-screen">
-      {/* Panel 1: Teams (w-64, navy-deep) */}
-      <div className="w-64 bg-navy-deep h-full flex flex-col">
-        {/* Header */}
-        <div className="p-4 border-b border-gray-700">
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-xl font-bold text-white">Teams</h2>
-            <button
-              onClick={handleCreateTeam}
-              className="bg-blue-electric hover:bg-blue-electric/80 text-white px-3 py-1.5 rounded text-sm font-medium flex items-center space-x-1"
-            >
-              <PlusIcon className="w-4 h-4" />
-              <span>Create Team</span>
-            </button>
+    <div className="h-full bg-navy-medium border-l border-gray-700 flex flex-col">
+      {/* Header */}
+      <div className="px-8 py-6 border-b border-gray-700">
+        <h3 className="text-xl font-bold text-text-primary mb-2">Live Preview</h3>
+        <p className="text-text-secondary text-sm">
+          See your team configuration as you build it
+        </p>
+
+        {/* Progress Bar */}
+        <div className="mt-4">
+          <div className="flex justify-between items-center mb-2">
+            <span className="text-sm text-text-tertiary">Overall Progress</span>
+            <span className="text-sm font-medium text-blue-electric">
+              {Math.round(getStepProgress())}%
+            </span>
           </div>
-        </div>
-
-        {/* Teams List */}
-        <div className="flex-1 p-4">
-          {mockTeams.map((team) => (
-            <button
-              key={team.id}
-              onClick={() => setSelectedTeamId(team.id)}
-              className={`w-full text-left p-2 rounded mb-2 transition-colors ${
-                selectedTeamId === team.id
-                  ? 'bg-navy-medium text-white'
-                  : 'text-gray-300 hover:bg-navy-medium/50'
-              }`}
-            >
-              {team.name}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* Panel 2: Agent Library (w-80, navy-deep, border-r) */}
-      <div className="w-80 bg-navy-deep h-full flex flex-col border-r border-gray-700">
-        {/* Header */}
-        <div className="p-4 border-b border-gray-700">
-          <h2 className="text-xl font-bold text-white mb-4">Agent Library</h2>
-
-          {/* Search Input */}
-          <div className="relative">
-            <MagnifyingGlassIcon className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
-            <input
-              type="text"
-              placeholder="Search agents..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full bg-navy-medium border border-gray-600 rounded-lg pl-10 pr-4 py-2 text-white placeholder-gray-400 focus:border-blue-electric focus:outline-none"
+          <div className="w-full bg-gray-700 rounded-full h-2">
+            <div
+              className="h-full bg-gradient-to-r from-blue-electric to-purple-500 rounded-full transition-all duration-500"
+              style={{ width: `${getStepProgress()}%` }}
             />
           </div>
         </div>
-
-        {/* Agents List - Grid Layout for Compact Cards */}
-        <div className="flex-1 p-4 overflow-y-auto">
-          {filteredAgents.length === 0 ? (
-            <div className="text-center py-8">
-              <Cpu className="w-8 h-8 text-gray-400 mx-auto mb-2" />
-              <p className="text-gray-400 text-sm">
-                {searchQuery ? 'No matching agents found' : 'All agents are in your team'}
-              </p>
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 gap-2">
-              {filteredAgents.map((agent) => (
-                <CompactAgentCard
-                  key={agent.persona_id}
-                  persona={{
-                    id: agent.persona_id,
-                    name: agent.name,
-                    category: agent.category,
-                    description: agent.description,
-                    capabilities: agent.allowed_tools.map(tool => `Skilled with ${tool}`),
-                    tools: agent.allowed_tools,
-                    status: agent.is_active ? 'Active' : 'Inactive',
-                    lastUpdated: new Date().toISOString(),
-                    provider: 'Local System',
-                    backend_connection_id: 'default-ollama'
-                  }}
-                  variant="library"
-                  onAddToTeam={() => handleAddToTeam(agent)}
-                />
-              ))}
-            </div>
-          )}
-        </div>
       </div>
 
-      {/* Panel 3: Selected Team (flex-grow) */}
-      <div className="flex-1 bg-gray-50 h-full flex flex-col">
-        {/* Header */}
-        <div className="p-6 border-b border-gray-200 bg-white">
-          <div className="flex items-center justify-between">
-            <h1 className="text-2xl font-bold text-gray-900">
-              Selected Team: {selectedTeam?.name}
-            </h1>
-            <button
-              onClick={handleDeployTeam}
-              disabled={teamMembers.length === 0}
-              className="bg-blue-electric hover:bg-blue-electric/80 disabled:bg-gray-300 disabled:cursor-not-allowed text-white px-6 py-2 rounded-lg font-medium"
-            >
-              Deploy Team
-            </button>
+      {/* Preview Content */}
+      <div className="flex-1 p-6 overflow-y-auto space-y-6">
+        {/* Team Overview Card */}
+        <div className="bg-navy-light/20 border border-gray-600/30 rounded-lg p-5">
+          <h4 className="font-semibold text-text-primary mb-4 flex items-center space-x-2">
+            <div className="w-2 h-2 bg-blue-electric rounded-full"></div>
+            <span>Team Overview</span>
+          </h4>
+
+          <div className="space-y-3 text-sm">
+            <div className="flex justify-between">
+              <span className="text-text-tertiary">Name:</span>
+              <span className="text-text-primary font-medium">
+                {teamBasics.name || 'Not specified'}
+              </span>
+            </div>
+
+            <div className="flex justify-between">
+              <span className="text-text-tertiary">Max Size:</span>
+              <span className="text-text-primary font-medium">
+                {teamBasics.maxSize} agents
+              </span>
+            </div>
+
+            <div className="flex justify-between">
+              <span className="text-text-tertiary">Mission:</span>
+              <span className={`font-medium ${teamBasics.mission ? 'text-green-400' : 'text-yellow-400'}`}>
+                {teamBasics.mission ? '✓ Defined' : '⚠ Required'}
+              </span>
+            </div>
           </div>
         </div>
 
-        {/* Team Members Section */}
-        <div className="flex-1 p-6">
-          <h2 className="text-lg font-semibold text-gray-900 mb-4">Team Members</h2>
-
-          {teamMembers.length === 0 ? (
-            <div className="text-center py-12">
-              <UserGroupIcon className="w-12 h-12 text-gray-400 mx-auto mb-4" />
-              <p className="text-gray-500 text-lg mb-2">No team members selected</p>
-              <p className="text-gray-400">Add agents from the Agent Library to build your team</p>
+        {/* Current Step Indicator */}
+        <div className="bg-blue-electric/10 border border-blue-electric/30 rounded-lg p-4">
+          <div className="flex items-center space-x-3">
+            <div className="w-3 h-3 bg-blue-electric rounded-full animate-pulse"></div>
+            <div>
+              <div className="font-medium text-blue-electric">Currently Building</div>
+              <div className="text-sm text-text-secondary capitalize">
+                {currentStep.replace('_', ' ')} Configuration
+              </div>
             </div>
-          ) : (
-            <div className="grid grid-cols-1 xl:grid-cols-2 gap-2 overflow-y-auto">
-              {teamMembers.map((member) => (
-                <CompactAgentCard
-                  key={member.persona_id}
-                  persona={{
-                    id: member.persona_id,
-                    name: member.name,
-                    category: member.category,
-                    description: member.description,
-                    capabilities: member.allowed_tools.map(tool => `Skilled with ${tool}`),
-                    tools: member.allowed_tools,
-                    status: member.is_active ? 'Active' : 'Inactive',
-                    lastUpdated: new Date().toISOString(),
-                    provider: 'Local System',
-                    backend_connection_id: 'default-ollama'
-                  }}
-                  variant="team"
-                  onRemoveFromTeam={handleRemoveFromTeam}
-                  onEdit={handleConfigure}
-                />
+          </div>
+        </div>
+
+        {/* Completed Steps */}
+        {completedSteps.size > 0 && (
+          <div className="bg-green-500/10 border border-green-500/30 rounded-lg p-4">
+            <h5 className="font-medium text-green-400 mb-3">Completed Steps</h5>
+            <div className="space-y-2">
+              {Array.from(completedSteps).map(step => (
+                <div key={step} className="flex items-center space-x-2 text-sm">
+                  <div className="w-2 h-2 bg-green-400 rounded-full"></div>
+                  <span className="text-text-secondary capitalize">
+                    {step.replace('_', ' ')}
+                  </span>
+                </div>
               ))}
             </div>
-          )}
+          </div>
+        )}
+
+        {/* Workflow Configuration Preview */}
+        {workflowConfig.type && (
+          <div className="bg-purple-500/10 border border-purple-500/30 rounded-lg p-4">
+            <h5 className="font-medium text-purple-400 mb-3">Workflow Configuration</h5>
+            <div className="space-y-3 text-sm">
+              <div className="flex justify-between">
+                <span className="text-text-tertiary">Type:</span>
+                <span className="text-text-primary font-medium capitalize">
+                  {workflowConfig.type.replace('_', ' ')}
+                </span>
+              </div>
+
+              <div className="flex justify-between">
+                <span className="text-text-tertiary">Output Mode:</span>
+                <span className="text-text-primary font-medium">
+                  {workflowConfig.outputMode === 'feed_sequential' && 'Sequential Processing'}
+                  {workflowConfig.outputMode === 'all_to_user' && 'All to User'}
+                  {workflowConfig.outputMode === 'hybrid' && 'Hybrid Mode'}
+                </span>
+              </div>
+
+              <div className="flex justify-between">
+                <span className="text-text-tertiary">NATS Channel:</span>
+                <span className="text-text-primary font-medium text-xs">
+                  {workflowConfig.natsChannelPrefix || 'Not configured'}
+                </span>
+              </div>
+
+              {workflowConfig.description && (
+                <div>
+                  <span className="text-text-tertiary font-medium block mb-1">Description:</span>
+                  <p className="text-text-tertiary text-xs leading-relaxed">
+                    {workflowConfig.description}
+                  </p>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* Agent Roles Preview */}
+        {agentRoles.length > 0 && (
+          <div className="bg-green-500/10 border border-green-500/30 rounded-lg p-4">
+            <h5 className="font-medium text-green-400 mb-3">Team Members ({agentRoles.length})</h5>
+            <div className="space-y-2">
+              {agentRoles.map((role, index) => (
+                <div key={role.id} className="flex items-center justify-between text-sm">
+                  <div className="flex items-center space-x-2">
+                    <div className="w-6 h-6 bg-green-500 rounded text-white text-xs flex items-center justify-center font-bold">
+                      {index + 1}
+                    </div>
+                    <span className="text-text-primary font-medium truncate">
+                      {role.agentName}
+                    </span>
+                  </div>
+                  <span className="text-text-tertiary text-xs">
+                    {role.role}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Team Configuration Preview */}
+        {teamBasics.name && teamBasics.mission && (
+          <div className="border border-gray-600/30 rounded-lg p-4">
+            <h5 className="font-medium text-text-primary mb-3">Configuration Summary</h5>
+            <div className="text-sm text-text-secondary space-y-2">
+              <div>
+                <span className="font-medium">Description:</span>
+                <p className="mt-1 text-text-tertiary leading-relaxed">
+                  {teamBasics.description || 'No description provided'}
+                </p>
+              </div>
+              <div>
+                <span className="font-medium">Mission:</span>
+                <p className="mt-1 text-text-tertiary leading-relaxed">
+                  {teamBasics.mission}
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+// Main step content renderer
+const StepContent: React.FC = () => {
+  const { currentStep } = useStepContext();
+
+  switch (currentStep) {
+    case 'basics':
+      return <TeamBasicsStep />;
+    case 'workflow':
+      return <WorkflowTypeStep />;
+    case 'agents':
+      return <AgentAssignmentStep />;
+    case 'dataflow':
+      return <DataFlowStep />;
+    case 'executive':
+      return <ExecutiveIntegrationStep />;
+    case 'deploy':
+      return <DeployStep />;
+    default:
+      return <TeamBasicsStep />;
+  }
+};
+
+// Team Composer Content with Context7
+const TeamComposerContent: React.FC = () => {
+  const handleTeamCreate = async (teamData: any) => {
+    console.log('Creating team:', teamData);
+    // TODO: Integrate with backend API
+  };
+
+  const handleTeamUpdate = async (teamId: string, teamData: any) => {
+    console.log('Updating team:', { teamId, teamData });
+    // TODO: Integrate with backend API
+  };
+
+  return (
+    <div
+      className="flex bg-navy-deep"
+      style={{
+        position: 'fixed',
+        top: 0,
+        left: '280px', // Account for sidebar width
+        right: 0,
+        bottom: 0,
+        zIndex: 10,
+        height: '100vh',
+        width: 'calc(100vw - 280px)',
+        display: 'flex',
+        flexDirection: 'row'
+      }}
+    >
+      {/* Left Panel: Wizard Navigation (25% of available space, min 300px) */}
+      <div
+        className="bg-navy-deep border-r border-gray-700 flex-shrink-0"
+        style={{
+          width: 'max(300px, 25%)',
+          height: '100%',
+          maxWidth: '400px'
+        }}
+      >
+        <WizardNavigation className="h-full" />
+      </div>
+
+      {/* Center Panel: Current Step Interface (45% of available space) */}
+      <div
+        className="bg-navy-medium border-r border-gray-700 flex flex-col flex-shrink-0"
+        style={{
+          width: '45%',
+          height: '100%',
+          minWidth: '500px'
+        }}
+      >
+        <div className="h-full">
+          <StepContent />
         </div>
+      </div>
+
+      {/* Right Panel: Live Preview (remaining 30%) */}
+      <div
+        className="bg-navy-light flex-1"
+        style={{
+          height: '100%',
+          minWidth: '350px'
+        }}
+      >
+        <LivePreviewPanel />
       </div>
     </div>
   );
@@ -309,8 +316,17 @@ const TeamComposerContent: React.FC = () => {
 
 export const TeamComposer: React.FC = () => {
   return (
-    <AgentCardProvider>
+    <TeamBuilderWorkflowProvider
+      onTeamCreate={async (teamData) => {
+        console.log('Team creation requested:', teamData);
+        // TODO: Integrate with backend API
+      }}
+      onTeamUpdate={async (teamId, teamData) => {
+        console.log('Team update requested:', { teamId, teamData });
+        // TODO: Integrate with backend API
+      }}
+    >
       <TeamComposerContent />
-    </AgentCardProvider>
+    </TeamBuilderWorkflowProvider>
   );
 };
