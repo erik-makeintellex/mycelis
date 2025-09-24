@@ -9,6 +9,19 @@
 - Frontend licensing scaffolding added (`LicenseProvider`) defaulting to enterprise tier for ongoing development
 - Mission & Cadence wizard step scaffolded with new cadence state and preview summary tiles
 - Team Lead Charter step implemented with auto-save, validation, and live preview summary
+- Operating Rhythm step built with template selection, trigger configuration, autosave, and NATS routing preview
+- TeamBuilderWorkflow context extended with rhythm triggers, readiness/handoff notes, and validation powering Live Preview + Rhythm Summary
+- Team Composer shell refactored to horizontal top-stepper with full-width content pane and dedicated helper preview rail
+- Mission, Lead Charter, and Operating Rhythm steps now use dual-column canvases with contextual helper rails to reduce scroll fatigue
+- Meta-agent generation endpoint implemented (POST /api/v1/meta/agents/generate) with deterministic persona drafts, workflow hints, and safety notices
+- Backend connections UI clarifies capability sharing and removes incorrect "Attach to team" action
+- Agent Assignment step now pulls real personas via `/api/v1/agent-personas`, replacing mock data in selector
+- Meta-agent personas now include explicit input/output expectations, rejection criteria, and security requirements to enforce platform standards
+- Agent Blueprint step integrated with `/api/v1/meta/agents/generate`, rendering persona drafts, safety notices, and enabling direct adoption into the team roster
+- Swarm logging pipeline introduced (`swarm_event_logger`) capturing meta-agent generation events for security review and meta diagnostics
+- Meta-agent generations now persisted via `meta_agent_generations` table with team context (team ID, NATS subject, mission snapshot) for auditability
+- `/api/v1/meta/agents/generations` endpoint added to retrieve past meta-agent runs per team for review and tooling
+- Agent Blueprint UI logs meta-agent activity (requests, successes, adoption) for operator visibility and security review
 - **TypeScript cleanup completed (2025-01-23)**: All build errors resolved, `npm run build` now passes successfully
 
 ## Outstanding Actions
@@ -42,6 +55,7 @@
 ## Next Steps Checklist
 1. Ensure Postgres instance is accessible from sandbox
 2. Re-run Alembic upgrade and MCP profile test suite once DB is reachable
-3. Flesh out remaining Team Composer steps (rhythm, agent blueprint, guidelines, review) with real UI/logic
-4. Implement meta-agent driven persona generation inside Agent Blueprint step
-5. Capture outcomes and update this state file (keep under 300 lines)
+3. Continue revamping Team Composer steps (agent blueprint, guidelines, review) with real UI/logic
+4. Wire frontend Agent Blueprint step to `/api/v1/meta/agents/generate` and retire placeholder blueprint mocks
+5. Replace agent selector mocks with real `/api/v1/agent-personas` data (post-seed migration)
+6. Capture outcomes and update this state file (keep under 300 lines)

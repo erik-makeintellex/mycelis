@@ -12,12 +12,16 @@
  */
 
 import React, { createContext, useContext, useState, useCallback, useEffect } from 'react';
+import type { MetaAgentPersona, MetaAgentWorkflowRecommendation, MetaAgentSafetyNotice, MetaAgentGenerationResponse } from '../services/metaAgentsApi';
 
 // ============================================================================
 // TYPE DEFINITIONS
 // ============================================================================
 
-export type WorkflowType = 'sequential' | 'parallel' | 'hub' | 'custom';
+export type WorkflowTemplate = 'relay' | 'pods' | 'hub' | 'custom';
+export type WorkflowType = WorkflowTemplate;
+
+export type TriggerType = 'cron' | 'event' | 'manual';
 
 export interface TeamBasics {
   name: string;
@@ -51,11 +55,68 @@ export interface LeadCharter {
   deliveryArtifacts: string[];
   notes: string;
 }
-export interface WorkflowConfiguration {
-  type: WorkflowType;
+
+export interface MetaAgentLogEntry {
+  id: string;
+  timestamp: number;
+  level: 'info' | 'success' | 'warning' | 'error';
+  message: string;
+}
+
+export const WORKFLOW_TEMPLATE_PRESETS: Record<WorkflowTemplate, {
   description: string;
   outputMode: 'feed_sequential' | 'all_to_user' | 'hybrid';
   natsChannelPrefix: string;
+  routingHint: string;
+  defaultHandoff: string;
+  defaultReadiness: string;
+}> = {
+  relay: {
+    description: 'Agents collaborate in a baton-pass sequence where each step builds on the previous output.',
+    outputMode: 'feed_sequential',
+    natsChannelPrefix: 'relay',
+    routingHint: 'Ideal for chained analysis → synthesis → review flows. Subjects follow mycelis.teams.relay.*.',
+    defaultHandoff: 'Document baton-pass expectations between each agent (inputs required, formatting, review gates).',
+    defaultReadiness: 'Confirm upstream artifacts are versioned and each agent knows their acceptance criteria.'
+  },
+  pods: {
+    description: 'Multiple pods work in parallel on focused tasks before the lead aggregates final outputs.',
+    outputMode: 'all_to_user',
+    natsChannelPrefix: 'pods',
+    routingHint: 'Great for pod-based research sprints. Subjects follow mycelis.teams.pods.[pod-name].*.',
+    defaultHandoff: 'Note how pods synchronize (shared drive, status check-ins, lead integration cues).',
+    defaultReadiness: 'Ensure each pod knows the lead’s aggregation window and data-sharing conventions.'
+  },
+  hub: {
+    description: 'A central coordinator hub routes work to specialists and reconciles their responses.',
+    outputMode: 'hybrid',
+    natsChannelPrefix: 'hub',
+    routingHint: 'Use for coordinator-led guardrails. Subjects follow mycelis.teams.hub.[role].*.',
+    defaultHandoff: 'Describe hub responsibilities, routing rules, and escalation triggers back to operators.',
+    defaultReadiness: 'Hub must have observability into every spoke; capture required dashboards or trackers.'
+  },
+  custom: {
+    description: 'Design a bespoke coordination model. Meta agents will honor explicit connections you define later.',
+    outputMode: 'hybrid',
+    natsChannelPrefix: 'custom',
+    routingHint: 'Perfect for advanced orchestrations. Use descriptive prefixes like mycelis.teams.custom.<mission>.',
+    defaultHandoff: 'Spell out routing instructions so the meta agent can compile the topology safely.',
+    defaultReadiness: 'List integration checks or manual approvals required before each run begins.'
+  }
+};
+export interface WorkflowConfiguration {
+  workflowTemplate: WorkflowTemplate;
+  type: WorkflowTemplate;
+  description: string;
+  outputMode: 'feed_sequential' | 'all_to_user' | 'hybrid';
+  natsChannelPrefix: string;
+  routingHint: string;
+  triggerType: TriggerType;
+  cronExpression: string;
+  eventTrigger: string;
+  manualTriggerNotes: string;
+  readinessNotes: string;
+  handoffNotes: string;
 }
 
 export interface AgentRole {
@@ -124,9 +185,18 @@ interface TeamContextValue {
   teamBasics: TeamBasics;
   missionCadence: MissionCadence;
   leadCharter: LeadCharter;
+  metaAgentGenerationId: string | null;
+  metaAgentDrafts: MetaAgentPersona[];
+  metaAgentRecommendations: MetaAgentWorkflowRecommendation[];
+  metaAgentSafetyNotices: MetaAgentSafetyNotice[];
+  metaAgentLogs: MetaAgentLogEntry[];
   updateTeamBasics: (updates: Partial<TeamBasics>) => void;
   updateMissionCadence: (updates: Partial<MissionCadence>) => void;
   updateLeadCharter: (updates: Partial<LeadCharter>) => void;
+  updateMetaAgentDrafts: (response: MetaAgentGenerationResponse) => void;
+  clearMetaAgentDrafts: () => void;
+  appendMetaAgentLog: (entry: Omit<MetaAgentLogEntry, 'id' | 'timestamp'> & Partial<Pick<MetaAgentLogEntry, 'id' | 'timestamp'>>) => void;
+  clearMetaAgentLogs: () => void;
   resetTeam: () => void;
 }
 
@@ -311,15 +381,28 @@ export const TeamBuilderWorkflowProvider: React.FC<TeamBuilderWorkflowProviderPr
 
   const [missionCadence, setMissionCadence] = useState<MissionCadence>(() => ({ ...defaultMissionCadence }));
   const [leadCharter, setLeadCharter] = useState<LeadCharter>(() => ({ ...defaultLeadCharter }));
+  const [metaAgentGenerationId, setMetaAgentGenerationId] = useState<string | null>(null);
+  const [metaAgentDrafts, setMetaAgentDrafts] = useState<MetaAgentPersona[]>([]);
+  const [metaAgentRecommendations, setMetaAgentRecommendations] = useState<MetaAgentWorkflowRecommendation[]>([]);
+  const [metaAgentSafetyNotices, setMetaAgentSafetyNotices] = useState<MetaAgentSafetyNotice[]>([]);
+  const [metaAgentLogs, setMetaAgentLogs] = useState<MetaAgentLogEntry[]>([]);
 
   const [currentStep, setCurrentStep] = useState<WizardStep>('mission');
   const [completedSteps, setCompletedSteps] = useState<Set<WizardStep>>(new Set());
 
   const [workflowConfig, setWorkflowConfig] = useState<WorkflowConfiguration>({
-    type: 'sequential',
-    description: '',
-    outputMode: 'all_to_user',
-    natsChannelPrefix: ''
+    workflowTemplate: 'relay',
+    type: 'relay',
+    description: WORKFLOW_TEMPLATE_PRESETS.relay.description,
+    outputMode: WORKFLOW_TEMPLATE_PRESETS.relay.outputMode,
+    natsChannelPrefix: WORKFLOW_TEMPLATE_PRESETS.relay.natsChannelPrefix,
+    routingHint: WORKFLOW_TEMPLATE_PRESETS.relay.routingHint,
+    triggerType: 'cron',
+    cronExpression: '',
+    eventTrigger: '',
+    manualTriggerNotes: '',
+    readinessNotes: WORKFLOW_TEMPLATE_PRESETS.relay.defaultReadiness,
+    handoffNotes: WORKFLOW_TEMPLATE_PRESETS.relay.defaultHandoff
   });
 
   const [agentRoles, setAgentRoles] = useState<AgentRole[]>([]);
@@ -388,33 +471,45 @@ export const TeamBuilderWorkflowProvider: React.FC<TeamBuilderWorkflowProviderPr
   // ============================================================================
 
   const updateWorkflowConfig = useCallback((updates: Partial<WorkflowConfiguration>) => {
-    setWorkflowConfig(prev => ({ ...prev, ...updates }));
+    setWorkflowConfig(prev => {
+      const nextTemplate = updates.workflowTemplate ?? updates.type ?? prev.workflowTemplate;
+      const templateChanged = nextTemplate !== prev.workflowTemplate;
+      const templateDefaults = WORKFLOW_TEMPLATE_PRESETS[nextTemplate];
+      const previousDefaults = WORKFLOW_TEMPLATE_PRESETS[prev.workflowTemplate];
+
+      const shouldAdoptNewPrefix = templateChanged && (!prev.natsChannelPrefix || prev.natsChannelPrefix === previousDefaults.natsChannelPrefix);
+
+      return {
+        ...prev,
+        ...updates,
+        workflowTemplate: nextTemplate,
+        type: nextTemplate,
+        description: updates.description ?? (templateChanged ? templateDefaults.description : prev.description),
+        outputMode: updates.outputMode ?? (templateChanged ? templateDefaults.outputMode : prev.outputMode),
+        natsChannelPrefix: updates.natsChannelPrefix ?? (shouldAdoptNewPrefix ? templateDefaults.natsChannelPrefix : prev.natsChannelPrefix),
+        routingHint: updates.routingHint ?? (templateChanged ? templateDefaults.routingHint : prev.routingHint),
+        readinessNotes: updates.readinessNotes ?? (templateChanged ? templateDefaults.defaultReadiness : prev.readinessNotes),
+        handoffNotes: updates.handoffNotes ?? (templateChanged ? templateDefaults.defaultHandoff : prev.handoffNotes),
+        triggerType: updates.triggerType ?? prev.triggerType,
+        cronExpression: updates.cronExpression ?? prev.cronExpression,
+        eventTrigger: updates.eventTrigger ?? prev.eventTrigger,
+        manualTriggerNotes: updates.manualTriggerNotes ?? prev.manualTriggerNotes
+      };
+    });
   }, []);
 
   const getWorkflowTemplate = useCallback((type: WorkflowType): Partial<WorkflowConfiguration> => {
-    const templates = {
-      sequential: {
-        description: 'Agents work in sequence, passing outputs to the next agent',
-        outputMode: 'feed_sequential' as const,
-        natsChannelPrefix: 'seq'
-      },
-      parallel: {
-        description: 'All agents work simultaneously on different aspects',
-        outputMode: 'all_to_user' as const,
-        natsChannelPrefix: 'par'
-      },
-      hub: {
-        description: 'One central agent coordinates with multiple specialists',
-        outputMode: 'hybrid' as const,
-        natsChannelPrefix: 'hub'
-      },
-      custom: {
-        description: 'Custom workflow with user-defined connections',
-        outputMode: 'hybrid' as const,
-        natsChannelPrefix: 'custom'
-      }
+    const template = WORKFLOW_TEMPLATE_PRESETS[type];
+    return {
+      workflowTemplate: type,
+      type,
+      description: template.description,
+      outputMode: template.outputMode,
+      natsChannelPrefix: template.natsChannelPrefix,
+      routingHint: template.routingHint,
+      readinessNotes: template.defaultReadiness,
+      handoffNotes: template.defaultHandoff
     };
-    return templates[type];
   }, []);
 
   // ============================================================================
@@ -451,7 +546,22 @@ export const TeamBuilderWorkflowProvider: React.FC<TeamBuilderWorkflowProviderPr
 
       case 'rhythm':
         if (!workflowConfig.type) {
-          errors.push({ field: 'type', message: 'Workflow type is required', severity: 'error' });
+          errors.push({ field: 'workflowTemplate', message: 'Select an operating template', severity: 'error' });
+        }
+        if (!workflowConfig.natsChannelPrefix.trim()) {
+          errors.push({ field: 'natsChannelPrefix', message: 'Provide a NATS channel prefix', severity: 'error' });
+        }
+        if (!workflowConfig.triggerType) {
+          errors.push({ field: 'triggerType', message: 'Choose how this team is triggered', severity: 'error' });
+        }
+        if (workflowConfig.triggerType === 'cron' && !workflowConfig.cronExpression.trim()) {
+          errors.push({ field: 'cronExpression', message: 'Add a cron expression or cadence note', severity: 'error' });
+        }
+        if (workflowConfig.triggerType === 'event' && !workflowConfig.eventTrigger.trim()) {
+          errors.push({ field: 'eventTrigger', message: 'Describe the event signal that kicks off this team', severity: 'error' });
+        }
+        if (workflowConfig.triggerType === 'manual' && !workflowConfig.manualTriggerNotes.trim()) {
+          errors.push({ field: 'manualTriggerNotes', message: 'Capture when operators manually start the team', severity: 'error' });
         }
         break;
 
@@ -501,13 +611,56 @@ export const TeamBuilderWorkflowProvider: React.FC<TeamBuilderWorkflowProviderPr
     teamBasics,
     missionCadence,
     leadCharter,
+    metaAgentGenerationId,
+    metaAgentDrafts,
+    metaAgentRecommendations,
+    metaAgentSafetyNotices,
+    metaAgentLogs,
     updateTeamBasics: (updates) => setTeamBasics(prev => ({ ...prev, ...updates })),
     updateMissionCadence: (updates) => setMissionCadence(prev => ({ ...prev, ...updates })),
     updateLeadCharter: (updates) => setLeadCharter(prev => ({ ...prev, ...updates })),
+    updateMetaAgentDrafts: (response) => {
+      setMetaAgentGenerationId(response.generation_id);
+      setMetaAgentDrafts(response.personas);
+      setMetaAgentRecommendations(response.workflow_recommendations ?? []);
+      setMetaAgentSafetyNotices(response.safety_notices ?? []);
+      setMetaAgentLogs(prev => [
+        {
+          id: `log_${Date.now()}`,
+          timestamp: Date.now(),
+          level: 'success',
+          message: `Generated ${response.personas.length} personas (generation ${response.generation_id}).`
+        },
+        ...prev
+      ]);
+    },
+    clearMetaAgentDrafts: () => {
+      setMetaAgentGenerationId(null);
+      setMetaAgentDrafts([]);
+      setMetaAgentRecommendations([]);
+      setMetaAgentSafetyNotices([]);
+    },
+    appendMetaAgentLog: (entry) => {
+      setMetaAgentLogs(prev => [
+        {
+          id: entry.id ?? `log_${Date.now()}`,
+          timestamp: entry.timestamp ?? Date.now(),
+          level: entry.level,
+          message: entry.message
+        },
+        ...prev
+      ]);
+    },
+    clearMetaAgentLogs: () => setMetaAgentLogs([]),
     resetTeam: () => {
       setTeamBasics({ name: '', description: '', mission: '', maxSize: 5 });
       setMissionCadence({ ...defaultMissionCadence });
       setLeadCharter({ ...defaultLeadCharter });
+      setMetaAgentGenerationId(null);
+      setMetaAgentDrafts([]);
+      setMetaAgentRecommendations([]);
+      setMetaAgentSafetyNotices([]);
+      setMetaAgentLogs([]);
     }
   };
 

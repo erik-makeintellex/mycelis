@@ -10,7 +10,7 @@
  * - Real-time workflow visualization
  */
 
-import React, { useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Users,
   Plus,
@@ -22,7 +22,8 @@ import {
   UserPlus,
   ArrowRight,
   Network,
-  Target
+  Target,
+  AlertCircle
 } from 'lucide-react';
 import {
   useAgentRoleContext,
@@ -33,70 +34,40 @@ import {
   type AgentRole
 } from '../../../contexts/TeamBuilderWorkflow';
 import { Button } from '../../ui/Button';
+import { agentPersonasApi, type AgentPersona } from '../../../services/agentPersonas';
 
-// Mock agent personas data (would come from API)
-const AVAILABLE_AGENTS = [
-  {
-    id: 'research-analyst-001',
-    name: 'Market Research Analyst',
-    category: 'Research & Analysis',
-    description: 'Specialized in comprehensive market research, competitive analysis, and industry trend identification',
-    capabilities: ['Market analysis', 'Competitive intelligence', 'Data synthesis', 'Trend identification'],
-    tools: ['web_search', 'data_analysis', 'market_scanner', 'report_generator'],
-    status: 'Active'
-  },
-  {
-    id: 'content-writer-001',
-    name: 'Technical Documentation Writer',
-    category: 'Content & Documentation',
-    description: 'Creates comprehensive technical documentation, API guides, and user manuals',
-    capabilities: ['Technical writing', 'API documentation', 'User guides', 'Content structuring'],
-    tools: ['write_text_file', 'markdown_processor', 'template_engine', 'version_control'],
-    status: 'Active'
-  },
-  {
-    id: 'financial-analyst-001',
-    name: 'Financial Portfolio Analyzer',
-    category: 'Financial Analysis',
-    description: 'Advanced financial modeling, portfolio optimization, and risk assessment specialist',
-    capabilities: ['Portfolio analysis', 'Risk assessment', 'Financial modeling', 'Investment research'],
-    tools: ['financial_calculator', 'risk_analyzer', 'portfolio_optimizer', 'market_data'],
-    status: 'Active'
-  },
-  {
-    id: 'executive-summarizer-001',
-    name: 'Executive Summarizer',
-    category: 'Executive Communication',
-    description: 'Generates executive-ready reports and summaries with actionable insights',
-    capabilities: ['Executive reporting', 'Data synthesis', 'Strategic insights', 'Decision support'],
-    tools: ['report_generator', 'data_visualization', 'executive_templates', 'insight_engine'],
-    status: 'Active'
-  },
-  {
-    id: 'data-processor-001',
-    name: 'Data Processing Engine',
-    category: 'Data Processing',
-    description: 'Handles large-scale data transformation, cleaning, and analysis workflows',
-    capabilities: ['Data transformation', 'Quality assessment', 'Batch processing', 'Pipeline automation'],
-    tools: ['data_processor', 'quality_checker', 'transformation_engine', 'pipeline_manager'],
-    status: 'Active'
-  }
-];
+interface SelectableAgent {
+  id: string;
+  name: string;
+  category: string;
+  description: string;
+  capabilities: string[];
+  tools: string[];
+  status: 'Active' | 'Inactive';
+}
 
 const ROLE_TEMPLATES = {
-  sequential: ['Researcher', 'Analyst', 'Writer', 'Reviewer'],
-  parallel: ['Specialist A', 'Specialist B', 'Specialist C', 'Specialist D'],
+  relay: ['Researcher', 'Analyst', 'Writer', 'Reviewer'],
+  pods: ['Specialist A', 'Specialist B', 'Specialist C', 'Specialist D'],
   hub: ['Coordinator', 'Subject Expert', 'Technical Specialist', 'Quality Reviewer'],
   custom: ['Agent', 'Agent', 'Agent', 'Agent']
 };
 
 interface AgentSelectorProps {
-  onSelectAgent: (agent: any) => void;
+  agents: SelectableAgent[];
+  isLoading: boolean;
+  error: string | null;
+  onReload: () => void;
+  onSelectAgent: (agent: SelectableAgent) => void;
   selectedAgentIds: string[];
   maxSelections: number;
 }
 
 const AgentSelector: React.FC<AgentSelectorProps> = ({
+  agents,
+  isLoading,
+  error,
+  onReload,
   onSelectAgent,
   selectedAgentIds,
   maxSelections
@@ -104,26 +75,35 @@ const AgentSelector: React.FC<AgentSelectorProps> = ({
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
 
-  const categories = ['all', ...new Set(AVAILABLE_AGENTS.map(agent => agent.category))];
+  const categories = useMemo(() => {
+    const unique = new Set<string>();
+    agents.forEach(agent => {
+      if (agent.category) {
+        unique.add(agent.category);
+      }
+    });
+    return ['all', ...Array.from(unique).sort()];
+  }, [agents]);
 
-  const filteredAgents = AVAILABLE_AGENTS.filter(agent => {
-    const matchesSearch = agent.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         agent.description.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesCategory = selectedCategory === 'all' || agent.category === selectedCategory;
-    const notSelected = !selectedAgentIds.includes(agent.id);
+  const filteredAgents = useMemo(() => {
+    return agents.filter(agent => {
+      const matchesSearch = agent.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        agent.description.toLowerCase().includes(searchTerm.toLowerCase());
+      const matchesCategory = selectedCategory === 'all' || agent.category === selectedCategory;
+      const notSelected = !selectedAgentIds.includes(agent.id);
 
-    return matchesSearch && matchesCategory && notSelected;
-  });
+      return matchesSearch && matchesCategory && notSelected;
+    });
+  }, [agents, searchTerm, selectedCategory, selectedAgentIds]);
 
   return (
     <div className="space-y-4">
-      {/* Search and Filter */}
       <div className="space-y-3">
         <div className="relative">
           <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
           <input
             type="text"
-            placeholder="Search agents..."
+            placeholder="Search personas…"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className="w-full bg-navy-medium border border-gray-600 rounded-lg pl-10 pr-4 py-2 text-text-primary placeholder-text-tertiary focus:border-blue-electric focus:outline-none"
@@ -143,23 +123,43 @@ const AgentSelector: React.FC<AgentSelectorProps> = ({
         </select>
       </div>
 
-      {/* Agent List */}
-      <div className="space-y-2 max-h-64 overflow-y-auto">
-        {filteredAgents.length === 0 ? (
-          <div className="text-center py-8 text-text-tertiary">
-            <Users className="w-8 h-8 mx-auto mb-2 opacity-50" />
-            <p>No available agents found</p>
+      <div className="flex items-center justify-between text-sm text-text-tertiary">
+        <span>Available personas</span>
+        <span>
+          {filteredAgents.length} / {Math.max(agents.length, selectedAgentIds.length + filteredAgents.length)}
+        </span>
+      </div>
+
+      <div className="grid grid-cols-1 gap-4">
+        {isLoading ? (
+          <div className="text-center py-12 text-text-tertiary">
+            <Users className="w-10 h-10 mx-auto mb-3 animate-pulse opacity-40" />
+            <p>Loading personas…</p>
+          </div>
+        ) : error ? (
+          <div className="text-center py-12 text-text-tertiary space-y-3">
+            <AlertCircle className="w-10 h-10 mx-auto text-red-400" />
+            <p>Failed to load personas. {error}</p>
+            <Button size="sm" onClick={onReload}>Retry</Button>
+          </div>
+        ) : filteredAgents.length === 0 ? (
+          <div className="text-center py-12 text-text-tertiary">
+            <Users className="w-10 h-10 mx-auto mb-3 opacity-40" />
+            <p>No personas match your filters.</p>
           </div>
         ) : (
           filteredAgents.map(agent => (
-            <div
+            <button
               key={agent.id}
-              className="border border-gray-600 rounded-lg p-3 hover:border-blue-electric/50 cursor-pointer transition-colors"
               onClick={() => onSelectAgent(agent)}
+              disabled={selectedAgentIds.includes(agent.id) || selectedAgentIds.length >= maxSelections}
+              className={`text-left bg-navy-medium border border-gray-700 rounded-lg p-4 hover:border-blue-electric transition ${
+                selectedAgentIds.includes(agent.id) ? 'opacity-50 cursor-not-allowed' : ''
+              }`}
             >
               <div className="flex items-start justify-between">
                 <div className="flex-1 min-w-0">
-                  <h4 className="font-medium text-text-primary truncate">{agent.name}</h4>
+                  <h4 className="text-text-primary font-semibold truncate">{agent.name}</h4>
                   <p className="text-xs text-text-tertiary mt-1">{agent.category}</p>
                   <p className="text-sm text-text-secondary mt-2 line-clamp-2">
                     {agent.description}
@@ -167,7 +167,31 @@ const AgentSelector: React.FC<AgentSelectorProps> = ({
                 </div>
                 <UserPlus className="w-4 h-4 text-blue-electric flex-shrink-0 ml-2" />
               </div>
-            </div>
+              {agent.capabilities.length > 0 && (
+                <div className="mt-3">
+                  <h5 className="text-xs text-text-tertiary uppercase tracking-wide">Core capabilities</h5>
+                  <div className="flex flex-wrap gap-2 mt-2">
+                    {agent.capabilities.map(capability => (
+                      <span key={capability} className="text-xs bg-navy-light/40 border border-gray-700 px-2 py-1 rounded-full text-text-secondary">
+                        {capability}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
+              {agent.tools.length > 0 && (
+                <div className="mt-3">
+                  <h5 className="text-xs text-text-tertiary uppercase tracking-wide">Tools</h5>
+                  <div className="flex flex-wrap gap-2 mt-2">
+                    {agent.tools.map(tool => (
+                      <span key={tool} className="text-xs bg-navy-light/20 border border-gray-700 px-2 py-1 rounded-full text-text-tertiary">
+                        {tool}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </button>
           ))
         )}
       </div>
@@ -283,8 +307,8 @@ const WorkflowVisualization: React.FC<WorkflowVisualizationProps> = ({
         Workflow Visualization
       </h4>
       <div className="min-h-32">
-        {workflowType === 'sequential' && renderSequentialWorkflow()}
-        {workflowType === 'parallel' && renderParallelWorkflow()}
+        {workflowType === 'relay' && renderSequentialWorkflow()}
+        {workflowType === 'pods' && renderParallelWorkflow()}
         {workflowType === 'hub' && renderHubWorkflow()}
         {workflowType === 'custom' && renderSequentialWorkflow()}
       </div>
@@ -307,26 +331,50 @@ export const AgentAssignmentStep: React.FC = () => {
   const { validateCurrentStep } = useValidationContext();
 
   const [showAgentSelector, setShowAgentSelector] = useState(false);
+  const [availableAgents, setAvailableAgents] = useState<SelectableAgent[]>([]);
+  const [isLoadingAgents, setIsLoadingAgents] = useState(false);
+  const [agentLoadError, setAgentLoadError] = useState<string | null>(null);
+
+  const agentRolesRef = useRef(agentRoles);
+  agentRolesRef.current = agentRoles;
+
+  const loadAgents = async () => {
+    setIsLoadingAgents(true);
+    setAgentLoadError(null);
+    try {
+      const response = await agentPersonasApi.listPersonas({ limit: 50, is_active: true, sort_by: 'name' });
+      const transformed = response.personas.map(transformPersonaToSelectable);
+      setAvailableAgents(transformed);
+    } catch (error) {
+      setAgentLoadError(error instanceof Error ? error.message : 'Unable to load personas');
+      setAvailableAgents([]);
+    } finally {
+      setIsLoadingAgents(false);
+    }
+  };
+
+  useEffect(() => {
+    void loadAgents();
+  }, []);
 
   const selectedAgentIds = agentRoles.map(role => role.agentId);
   const availableRoles = getAvailableRoles();
 
-  const handleSelectAgent = (agent: any) => {
+  const handleSelectAgent = (agent: SelectableAgent) => {
     if (agentRoles.length < teamBasics.maxSize) {
       addAgentRole(agent.id, agent.name);
 
-      // Auto-assign role based on workflow type and position
       const roleIndex = agentRoles.length;
       const roleTemplates = ROLE_TEMPLATES[workflowConfig.type as keyof typeof ROLE_TEMPLATES] || ROLE_TEMPLATES.custom;
       const suggestedRole = roleTemplates[roleIndex] || 'Agent';
 
-      // Update the role after a brief delay to ensure it's added first
       setTimeout(() => {
-        const newRole = agentRoles.find(r => r.agentId === agent.id);
+        const latestRoles = agentRolesRef.current;
+        const newRole = latestRoles.find(r => r.agentId === agent.id);
         if (newRole) {
           updateAgentRole(newRole.id, { role: suggestedRole });
         }
-      }, 100);
+      }, 0);
     }
     setShowAgentSelector(false);
   };
@@ -369,7 +417,6 @@ export const AgentAssignmentStep: React.FC = () => {
 
   return (
     <div className="h-full flex flex-col">
-      {/* Header */}
       <div className="bg-navy-medium border-b border-gray-700 p-6">
         <div className="flex items-center space-x-3 mb-4">
           <div className="p-2 bg-green-500/20 rounded-lg">
@@ -390,9 +437,7 @@ export const AgentAssignmentStep: React.FC = () => {
         </div>
       </div>
 
-      {/* Content */}
       <div className="flex-1 overflow-y-auto p-6 space-y-6">
-        {/* Workflow Info */}
         <div className="bg-purple-500/10 border border-purple-500/30 rounded-lg p-4">
           <h3 className="font-medium text-purple-400 mb-2">
             {workflowConfig.type?.charAt(0).toUpperCase() + workflowConfig.type?.slice(1)} Workflow
@@ -402,7 +447,6 @@ export const AgentAssignmentStep: React.FC = () => {
           </p>
         </div>
 
-        {/* Add Agent Button */}
         <div className="flex justify-between items-center">
           <h3 className="text-lg font-semibold text-text-primary">Team Members</h3>
           <Button
@@ -416,19 +460,13 @@ export const AgentAssignmentStep: React.FC = () => {
           </Button>
         </div>
 
-        {/* Agent Selector */}
         {showAgentSelector && (
-          <div className="border border-gray-600/30 rounded-lg p-4">
-            <div className="flex justify-between items-center mb-4">
-              <h4 className="font-medium text-text-primary">Select Agent</h4>
-              <button
-                onClick={() => setShowAgentSelector(false)}
-                className="text-gray-400 hover:text-white"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
+          <div className="border border-gray-700 rounded-lg p-4 bg-navy-deep/80">
             <AgentSelector
+              agents={availableAgents}
+              isLoading={isLoadingAgents}
+              error={agentLoadError}
+              onReload={loadAgents}
               onSelectAgent={handleSelectAgent}
               selectedAgentIds={selectedAgentIds}
               maxSelections={teamBasics.maxSize}
@@ -436,108 +474,128 @@ export const AgentAssignmentStep: React.FC = () => {
           </div>
         )}
 
-        {/* Assigned Agents */}
-        <div className="space-y-3">
-          {agentRoles.length === 0 ? (
-            <div className="text-center py-12 border-2 border-dashed border-gray-600 rounded-lg">
-              <Users className="w-12 h-12 text-gray-400 mx-auto mb-4" />
-              <p className="text-text-secondary mb-2">No agents assigned yet</p>
-              <p className="text-text-tertiary text-sm">Click "Add Agent" to start building your team</p>
-            </div>
-          ) : (
-            agentRoles.map((role, index) => (
-              <div key={role.id} className="border border-gray-600 rounded-lg p-4">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center space-x-4 flex-1">
-                    <div className="flex flex-col space-y-1">
-                      <button
-                        onClick={() => handleMoveUp(role.id)}
-                        disabled={index === 0}
-                        className="text-gray-400 hover:text-white disabled:opacity-30 disabled:cursor-not-allowed"
-                      >
-                        <ChevronUp className="w-4 h-4" />
-                      </button>
-                      <button
-                        onClick={() => handleMoveDown(role.id)}
-                        disabled={index === agentRoles.length - 1}
-                        className="text-gray-400 hover:text-white disabled:opacity-30 disabled:cursor-not-allowed"
-                      >
-                        <ChevronDown className="w-4 h-4" />
-                      </button>
-                    </div>
-
-                    <div className="flex-1">
-                      <h4 className="font-medium text-text-primary">{role.agentName}</h4>
-                      <div className="flex items-center space-x-4 mt-2">
-                        <div className="flex items-center space-x-2">
-                          <label className="text-sm text-text-tertiary">Role:</label>
-                          <select
-                            value={role.role}
-                            onChange={(e) => handleRoleChange(role.id, e.target.value)}
-                            className="bg-navy-medium border border-gray-600 rounded px-2 py-1 text-text-primary text-sm focus:border-blue-electric focus:outline-none"
-                          >
-                            {availableRoles.map(availableRole => (
-                              <option key={availableRole} value={availableRole}>
-                                {availableRole}
-                              </option>
-                            ))}
-                          </select>
-                        </div>
-                        <div className="text-sm text-text-tertiary">
-                          Position: {index + 1}
-                        </div>
-                      </div>
-                    </div>
+        <div className="space-y-4">
+          {agentRoles.map((role, index) => (
+            <div key={role.id} className="border border-gray-700 rounded-lg p-4 bg-navy-medium">
+              <div className="flex justify-between items-start">
+                <div className="flex items-center space-x-3">
+                  <div className="w-10 h-10 bg-green-500/20 border border-green-500/30 rounded-full flex items-center justify-center text-green-400 font-semibold">
+                    {index + 1}
                   </div>
-
-                  <div className="flex items-center space-x-2">
-                    <button
-                      onClick={() => {/* TODO: Configure agent */}}
-                      className="text-gray-400 hover:text-white"
-                      title="Configure agent"
-                    >
-                      <Settings className="w-4 h-4" />
-                    </button>
-                    <button
-                      onClick={() => handleRemoveAgent(role.id)}
-                      className="text-red-400 hover:text-red-300"
-                      title="Remove agent"
-                    >
-                      <X className="w-4 h-4" />
-                    </button>
+                  <div>
+                    <div className="text-text-primary font-semibold text-sm">
+                      {role.agentName || 'Unassigned Agent'}
+                    </div>
+                    <div className="text-xs text-text-tertiary">
+                      {role.role || 'Select role'}
+                    </div>
                   </div>
                 </div>
+
+                <div className="flex space-x-2">
+                  <button
+                    onClick={() => handleMoveUp(role.id)}
+                    disabled={index === 0}
+                    className="w-8 h-8 flex items-center justify-center rounded border border-gray-600 bg-navy-light hover:border-blue-electric disabled:opacity-40"
+                    title="Move up"
+                  >
+                    <ChevronUp className="w-4 h-4" />
+                  </button>
+                  <button
+                    onClick={() => handleMoveDown(role.id)}
+                    disabled={index === agentRoles.length - 1}
+                    className="w-8 h-8 flex items-center justify-center rounded border border-gray-600 bg-navy-light hover:border-blue-electric disabled:opacity-40"
+                    title="Move down"
+                  >
+                    <ChevronDown className="w-4 h-4" />
+                  </button>
+                  <button
+                    onClick={() => handleRemoveAgent(role.id)}
+                    className="w-8 h-8 flex items-center justify-center rounded border border-gray-600 bg-navy-light hover:border-red-500"
+                    title="Remove agent"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
               </div>
-            ))
-          )}
+
+              <div className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label className="text-xs text-text-tertiary uppercase tracking-wide">Assigned Role</label>
+                  <select
+                    value={role.role || ''}
+                    onChange={(event) => handleRoleChange(role.id, event.target.value)}
+                    className="w-full bg-navy-light border border-gray-600 rounded-lg px-3 py-2 text-text-primary focus:border-blue-electric focus:outline-none"
+                  >
+                    <option value="">Select role…</option>
+                    {availableRoles.map(availableRole => (
+                      <option key={availableRole} value={availableRole}>
+                        {availableRole.charAt(0).toUpperCase() + availableRole.slice(1)}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="text-xs text-text-tertiary uppercase tracking-wide">Settings</label>
+                  <button className="w-full bg-navy-light border border-gray-600 rounded-lg px-3 py-2 text-text-secondary flex items-center justify-between">
+                    <span>Configure agent</span>
+                    <Settings className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+            </div>
+          ))}
         </div>
 
-        {/* Workflow Visualization */}
         <WorkflowVisualization agentRoles={agentRoles} workflowType={workflowConfig.type} />
       </div>
 
-      {/* Footer Actions */}
-      <div className="border-t border-gray-700 p-6">
-        <div className="flex justify-between items-center">
-          <Button
-            onClick={previousStep}
-            variant="ghost"
-            size="lg"
-            className="px-6"
-          >
-            ← Back to Workflow Type
-          </Button>
-
-          <Button
-            onClick={handleNext}
-            disabled={!canProceed}
-            size="lg"
-            className="px-8 py-3 font-semibold"
-          >
-            Continue to Data Flow →
-          </Button>
+      <div className="border-t border-gray-700 p-6 bg-navy-deep flex justify-between items-center">
+        <Button variant="ghost" onClick={previousStep}>
+          ← Back to Lead Charter
+        </Button>
+        <div className="flex items-center space-x-2 text-sm text-text-tertiary">
+          {canProceed ? (
+            <>
+              <Users className="w-4 h-4 text-green-400" />
+              <span>{agentRoles.length} agents assigned</span>
+            </>
+          ) : (
+            <>
+              <AlertCircle className="w-4 h-4 text-yellow-400" />
+              <span>Add at least one agent to continue</span>
+            </>
+          )}
         </div>
+        <Button onClick={handleNext} disabled={!canProceed}>
+          Continue to Guidelines →
+        </Button>
       </div>
     </div>
   );
 };
+
+function transformPersonaToSelectable(persona: AgentPersona): SelectableAgent {
+  const metadataCapabilities = Array.isArray(persona.metadata?.capabilities)
+    ? persona.metadata?.capabilities as string[]
+    : [];
+  const metadataResponsibilities = Array.isArray(persona.metadata?.responsibilities)
+    ? persona.metadata?.responsibilities as string[]
+    : [];
+  const capabilities = metadataCapabilities.length > 0 ? metadataCapabilities : metadataResponsibilities;
+
+  const description = persona.description
+    || (typeof persona.metadata?.summary === 'string' ? persona.metadata?.summary : '')
+    || 'Persona configured via meta agent.';
+
+  return {
+    id: persona.persona_id,
+    name: persona.name,
+    category: persona.category || 'General',
+    description,
+    capabilities,
+    tools: persona.allowed_tools || [],
+    status: persona.is_active ? 'Active' : 'Inactive'
+  };
+}

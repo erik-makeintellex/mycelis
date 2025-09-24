@@ -1107,3 +1107,54 @@ recent_progress:
       title: "Stabilize Team Composer TypeScript build"
       description: "Resolve outstanding lint/TypeScript violations (unused symbols, invalid button variants, implicit anys) so `npm run build` succeeds and UI changes can ship"
       expected_outcome: "Frontend build pipeline restored; ready for UI QA"
+# =============================================================================
+# 🛠️ CURRENT WORKSTREAM UPDATE - 2025-09-21T08:45:00Z
+# =============================================================================
+  timestamp: "2025-09-21T08:45:00Z"
+  summary: "Operating Rhythm step implemented with autosave, workflow templates, and NATS routing previews"
+  highlights:
+    - Full Operating Rhythm UI delivers template cards, trigger configuration (cron/event/manual), and autosave persistence
+    - TeamBuilderWorkflow context now stores trigger metadata, readiness notes, routing hints, and validates step requirements
+    - Live Preview and Rhythm Summary surfaces updated to reflect new rhythm data including sample NATS subjects
+    - `npm run build` re-run from `frontend/` to confirm TypeScript + Vite build remains clean post-changes
+  blockers: []
+  next_focus:
+    - Begin Agent Blueprint step with meta-agent request scaffolding
+    - Outline Guidelines & Guardrails capture approach ahead of implementation
+# =============================================================================
+# 🛠️ CURRENT WORKSTREAM UPDATE - 2025-09-21T10:05:00Z
+# =============================================================================
+  timestamp: "2025-09-21T10:05:00Z"
+  summary: "Team Composer layout moved to top-stepper experience with spacious main canvas and helper preview rail"
+  highlights:
+    - WizardNavigation now supports horizontal orientation for the fixed top stepper experience
+    - Team Composer page replaces legacy three-column layout with full-width step canvas + optional helper rail housing Live Preview
+    - Mission, Lead Charter, and Rhythm steps reorganized into dual-column canvases with contextual helper cards to reduce scrolling
+    - Live Preview adapted for responsive stacking so smaller screens switch to vertical flow without cramping fields
+    - `npm run build` validated after layout refactor to ensure TypeScript and Vite remain green
+  blockers: []
+  next_focus:
+    - Coordinate with backend on meta-agent persona contracts to keep user-facing AI guidance graceful in upcoming Agent Blueprint work
+    - Design helper cues for Agent Blueprint step that bridge UI copy with backend persona attributes
+# =============================================================================
+# 🛠️ CURRENT WORKSTREAM UPDATE - 2025-09-21T11:00:00Z
+# =============================================================================
+  timestamp: "2025-09-21T11:00:00Z"
+  summary: "Meta-agent persona generation API delivers deterministic persona drafts and NATS routing hints"
+  highlights:
+    - Added POST `/api/v1/meta/agents/generate` returning persona drafts, workflow recommendations, and safety notices
+    - MetaAgentService composes personas using mission, lead charter, and rhythm context; seeds baseline templates aligned with relay/hub flows
+    - New schemas under `app/schemas/meta.py` formalize request/response contracts for upcoming Agent Blueprint integration
+    - `1643d1d6e013_seed_baseline_agent_personas` migration seeds baseline system personas for immediate Team Composer integration
+    - Backend connections page updated to treat connections as shared infrastructure, removing misleading "Attach to team" CTA
+    - Agent Assignment step now queries `/api/v1/agent-personas` so the selector reflects live persona data
+    - Meta-agent persona drafts now include input/output expectations, rejection criteria, and security requirements for safer orchestration
+    - Agent Blueprint step consumes `/api/v1/meta/agents/generate`, displays meta-agent drafts, workflow hints, and allows one-click adoption into the team context
+    - Structured swarm logging added (`swarm_event_logger`) to record generation metadata for audit and pattern detection
+    - Meta-agent generations persisted to `meta_agent_generations` table with team context (ID, NATS subject, mission snapshot) for later review and swarm diagnostics
+    - Added GET `/api/v1/meta/agents/generations` to retrieve stored persona generations per team, enabling UI previews and security audits
+    - Agent Blueprint UI now surfaces a meta-agent activity log (requests, successes, adoptions) to support operator review and security analysis
+  blockers: []
+  next_focus:
+    - Replace frontend blueprint mocks with live meta-agent responses
+    - Swap agent selector mock data for real `/api/v1/agent-personas` calls post-migration
