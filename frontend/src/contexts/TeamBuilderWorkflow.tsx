@@ -26,6 +26,31 @@ export interface TeamBasics {
   maxSize: number;
 }
 
+export type CadenceOption = 'hourly' | 'daily' | 'weekly' | 'event' | 'custom';
+
+export interface MissionCadence {
+  mission: string;
+  primaryOutcome: string;
+  cadence: CadenceOption;
+  customCron: string;
+  startTime: string;
+  timezone: string;
+  stakeholders: string[];
+  successMetrics: string[];
+  cadenceNotes: string;
+}
+
+
+export interface LeadCharter {
+  leadRole: string;
+  responsibilities: string;
+  reportingFormat: string;
+  reportingCadence: string;
+  escalationPath: string;
+  communicationChannels: string[];
+  deliveryArtifacts: string[];
+  notes: string;
+}
 export interface WorkflowConfiguration {
   type: WorkflowType;
   description: string;
@@ -66,7 +91,30 @@ export interface ValidationError {
   severity: 'error' | 'warning' | 'info';
 }
 
-export type WizardStep = 'basics' | 'workflow' | 'agents' | 'dataflow' | 'executive' | 'deploy';
+export type WizardStep = 'mission' | 'lead' | 'rhythm' | 'agents' | 'guidelines' | 'review';
+
+const defaultMissionCadence: MissionCadence = {
+  mission: '',
+  primaryOutcome: '',
+  cadence: 'daily',
+  customCron: '',
+  startTime: '09:00',
+  timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+  stakeholders: [],
+  successMetrics: [],
+  cadenceNotes: '',
+};
+
+const defaultLeadCharter: LeadCharter = {
+  leadRole: '',
+  responsibilities: '',
+  reportingFormat: '',
+  reportingCadence: '',
+  escalationPath: '',
+  communicationChannels: [],
+  deliveryArtifacts: [],
+  notes: '',
+};
 
 // ============================================================================
 // CONTEXT 1: TEAM CONTEXT
@@ -74,7 +122,11 @@ export type WizardStep = 'basics' | 'workflow' | 'agents' | 'dataflow' | 'execut
 
 interface TeamContextValue {
   teamBasics: TeamBasics;
+  missionCadence: MissionCadence;
+  leadCharter: LeadCharter;
   updateTeamBasics: (updates: Partial<TeamBasics>) => void;
+  updateMissionCadence: (updates: Partial<MissionCadence>) => void;
+  updateLeadCharter: (updates: Partial<LeadCharter>) => void;
   resetTeam: () => void;
 }
 
@@ -239,15 +291,11 @@ export const useValidationContext = () => {
 interface TeamBuilderWorkflowProviderProps {
   children: React.ReactNode;
   initialTeam?: Partial<TeamBasics>;
-  onTeamCreate?: (teamData: any) => Promise<void>;
-  onTeamUpdate?: (teamId: string, teamData: any) => Promise<void>;
 }
 
 export const TeamBuilderWorkflowProvider: React.FC<TeamBuilderWorkflowProviderProps> = ({
   children,
   initialTeam = {},
-  onTeamCreate,
-  onTeamUpdate
 }) => {
   // ============================================================================
   // SHARED STATE
@@ -261,7 +309,10 @@ export const TeamBuilderWorkflowProvider: React.FC<TeamBuilderWorkflowProviderPr
     ...initialTeam
   });
 
-  const [currentStep, setCurrentStep] = useState<WizardStep>('basics');
+  const [missionCadence, setMissionCadence] = useState<MissionCadence>(() => ({ ...defaultMissionCadence }));
+  const [leadCharter, setLeadCharter] = useState<LeadCharter>(() => ({ ...defaultLeadCharter }));
+
+  const [currentStep, setCurrentStep] = useState<WizardStep>('mission');
   const [completedSteps, setCompletedSteps] = useState<Set<WizardStep>>(new Set());
 
   const [workflowConfig, setWorkflowConfig] = useState<WorkflowConfiguration>({
@@ -285,19 +336,26 @@ export const TeamBuilderWorkflowProvider: React.FC<TeamBuilderWorkflowProviderPr
 
   const [allErrors, setAllErrors] = useState<ValidationError[]>([]);
   const [stepErrors, setStepErrors] = useState<Record<WizardStep, ValidationError[]>>({
-    basics: [],
-    workflow: [],
+    mission: [],
+    lead: [],
+    rhythm: [],
     agents: [],
-    dataflow: [],
-    executive: [],
-    deploy: []
+    guidelines: [],
+    review: []
   });
+
+  useEffect(() => {
+    if (teamBasics.mission && !missionCadence.mission) {
+      setMissionCadence(prev => ({ ...prev, mission: teamBasics.mission }));
+    }
+  }, [teamBasics.mission, missionCadence.mission]);
+
 
   // ============================================================================
   // STEP CONTEXT IMPLEMENTATION
   // ============================================================================
 
-  const stepOrder: WizardStep[] = ['basics', 'workflow', 'agents', 'dataflow', 'executive', 'deploy'];
+  const stepOrder: WizardStep[] = ['mission', 'lead', 'rhythm', 'agents', 'guidelines', 'review'];
 
   const goToStep = useCallback((step: WizardStep) => {
     setCurrentStep(step);
@@ -367,16 +425,31 @@ export const TeamBuilderWorkflowProvider: React.FC<TeamBuilderWorkflowProviderPr
     const errors: ValidationError[] = [];
 
     switch (currentStep) {
-      case 'basics':
+      case 'mission':
         if (!teamBasics.name.trim()) {
           errors.push({ field: 'name', message: 'Team name is required', severity: 'error' });
         }
-        if (!teamBasics.mission.trim()) {
+        if (!missionCadence.mission.trim()) {
           errors.push({ field: 'mission', message: 'Team mission is required', severity: 'error' });
+        }
+        if (missionCadence.cadence === 'custom' && !missionCadence.customCron.trim()) {
+          errors.push({ field: 'customCron', message: 'Provide a cron expression for custom cadence', severity: 'error' });
         }
         break;
 
-      case 'workflow':
+      case 'lead':
+        if (!leadCharter.responsibilities.trim()) {
+          errors.push({ field: 'responsibilities', message: 'Summarize the lead responsibilities', severity: 'error' });
+        }
+        if (!leadCharter.reportingFormat.trim()) {
+          errors.push({ field: 'reportingFormat', message: 'Select a reporting format', severity: 'error' });
+        }
+        if (!leadCharter.escalationPath.trim()) {
+          errors.push({ field: 'escalationPath', message: 'Define the escalation path', severity: 'error' });
+        }
+        break;
+
+      case 'rhythm':
         if (!workflowConfig.type) {
           errors.push({ field: 'type', message: 'Workflow type is required', severity: 'error' });
         }
@@ -391,24 +464,18 @@ export const TeamBuilderWorkflowProvider: React.FC<TeamBuilderWorkflowProviderPr
         }
         break;
 
-      case 'dataflow':
-        // Validate data flow connections
+      case 'guidelines':
+        // Validation for user guardrails will be added in future iteration
         break;
 
-      case 'executive':
-        if (executiveIntegration.enabled && !executiveIntegration.briefId) {
-          errors.push({ field: 'briefId', message: 'Executive brief is required when integration is enabled', severity: 'error' });
-        }
-        break;
-
-      case 'deploy':
-        // Final validation
+      case 'review':
+        // Final validation handled before launch submission
         break;
     }
 
     setStepErrors(prev => ({ ...prev, [currentStep]: errors }));
     return errors;
-  }, [currentStep, teamBasics, workflowConfig, agentRoles, executiveIntegration]);
+  }, [currentStep, teamBasics, missionCadence, workflowConfig, agentRoles, executiveIntegration, leadCharter]);
 
   const isStepValid = useCallback((step: WizardStep) => {
     return stepErrors[step].length === 0;
@@ -432,8 +499,16 @@ export const TeamBuilderWorkflowProvider: React.FC<TeamBuilderWorkflowProviderPr
 
   const teamContextValue: TeamContextValue = {
     teamBasics,
+    missionCadence,
+    leadCharter,
     updateTeamBasics: (updates) => setTeamBasics(prev => ({ ...prev, ...updates })),
-    resetTeam: () => setTeamBasics({ name: '', description: '', mission: '', maxSize: 5 })
+    updateMissionCadence: (updates) => setMissionCadence(prev => ({ ...prev, ...updates })),
+    updateLeadCharter: (updates) => setLeadCharter(prev => ({ ...prev, ...updates })),
+    resetTeam: () => {
+      setTeamBasics({ name: '', description: '', mission: '', maxSize: 5 });
+      setMissionCadence({ ...defaultMissionCadence });
+      setLeadCharter({ ...defaultLeadCharter });
+    }
   };
 
   const stepContextValue: StepContextValue = {
@@ -531,7 +606,12 @@ export const TeamBuilderWorkflowProvider: React.FC<TeamBuilderWorkflowProviderPr
         setStepErrors(prev => ({ ...prev, [step]: [] }));
       } else {
         setStepErrors({
-          basics: [], workflow: [], agents: [], dataflow: [], executive: [], deploy: []
+          mission: [],
+          lead: [],
+          rhythm: [],
+          agents: [],
+          guidelines: [],
+          review: []
         });
         setAllErrors([]);
       }

@@ -428,7 +428,7 @@ export const EditConnectionModal: React.FC<EditConnectionModalProps> = ({
               </label>
               <Select
                 value={formData.selected_model_id}
-                onChange={(e) => handleInputChange('selected_model_id', e.target.value)}
+                onChange={(value) => handleInputChange('selected_model_id', value)}
                 required
               >
                 <option value="">Select a model...</option>

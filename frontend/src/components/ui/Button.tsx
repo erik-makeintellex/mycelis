@@ -3,8 +3,6 @@
  */
 
 import React from 'react';
-import { cn } from '../../utils/cn';
-
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: 'primary' | 'secondary' | 'ghost' | 'success' | 'warning' | 'danger';
   size?: 'sm' | 'md' | 'lg';

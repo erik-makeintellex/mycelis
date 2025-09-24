@@ -246,6 +246,7 @@ const TeamComposerContent: React.FC<TeamComposerProps> = ({
                   }}
                   variant={formData.selectedPersonas.includes(persona.persona_id) ? 'selected' : 'library'}
                   onAddToTeam={() => handlePersonaToggle(persona.persona_id)}
+                  onRemoveFromTeam={() => handlePersonaToggle(persona.persona_id)}
                 />
               </div>
             ))}

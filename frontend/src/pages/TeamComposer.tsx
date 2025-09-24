@@ -1,5 +1,5 @@
 /**
- * Team Composer - Context7 Wizard-Based Team Building Experience
+ * Team Composer - Guided Wizard-Based Team Building Experience
  *
  * New Architecture:
  * - Left Panel (w-80): Wizard Navigation with step progress
@@ -7,44 +7,51 @@
  * - Right Panel (flex-1): Live preview and validation feedback
  *
  * Implements comprehensive team building workflow with:
- * - Team Basics definition
- * - Workflow type selection
- * - Agent role assignment
- * - Data flow configuration
- * - Executive brief integration
- * - Deployment and testing
- */
+ * - Mission & cadence definition
+ * - Team lead charter capture
+ * - Operating rhythm blueprinting
+ * - Agent blueprint creation via meta agents
+ * - Guidelines & guardrails collection
+ * - Final review and launch controls
+*/
 
 import React from 'react';
-import { TeamBuilderWorkflowProvider, useStepContext, useTeamContext, useWorkflowContext, useAgentRoleContext } from '../contexts/TeamBuilderWorkflow';
+import { TeamBuilderWorkflowProvider, useStepContext, useTeamContext, useWorkflowContext, useAgentRoleContext, type WizardStep } from '../contexts/TeamBuilderWorkflow';
 import { WizardNavigation } from '../components/team-builder/WizardNavigation';
-import { TeamBasicsStep } from '../components/team-builder/steps/TeamBasicsStep';
-import { WorkflowTypeStep } from '../components/team-builder/steps/WorkflowTypeStep';
-import { AgentAssignmentStep } from '../components/team-builder/steps/AgentAssignmentStep';
-import { DataFlowStep } from '../components/team-builder/steps/DataFlowStep';
-import { ExecutiveIntegrationStep } from '../components/team-builder/steps/ExecutiveIntegrationStep';
-
-// Step components (to be implemented)
-
-// DataFlowStep is now imported from external component
-
-// ExecutiveIntegrationStep is now imported from external component
-
-const DeployStep: React.FC = () => (
-  <div className="h-full flex items-center justify-center">
-    <div className="text-center">
-      <h2 className="text-2xl font-bold text-text-primary mb-4">Deploy & Test</h2>
-      <p className="text-text-secondary">This step will be implemented next</p>
-    </div>
-  </div>
-);
+import { MissionCadenceStep } from '../components/team-builder/steps/MissionCadenceStep';
+import { LeadCharterStep } from '../components/team-builder/steps/LeadCharterStep';
+import { OperatingRhythmStep } from '../components/team-builder/steps/OperatingRhythmStep';
+import { AgentBlueprintStep } from '../components/team-builder/steps/AgentBlueprintStep';
+import { GuidelinesStep } from '../components/team-builder/steps/GuidelinesStep';
+import { ReviewLaunchStep } from '../components/team-builder/steps/ReviewLaunchStep';
 
 // Live Preview Panel Component
 const LivePreviewPanel: React.FC = () => {
-  const { teamBasics } = useTeamContext();
+  const { teamBasics, missionCadence, leadCharter } = useTeamContext();
   const { workflowConfig } = useWorkflowContext();
   const { agentRoles } = useAgentRoleContext();
   const { currentStep, completedSteps, getStepProgress } = useStepContext();
+
+  const stepLabels: Record<WizardStep, string> = {
+    mission: 'Mission & Cadence',
+    lead: 'Team Lead Charter',
+    rhythm: 'Operating Rhythm',
+    agents: 'Agent Blueprint',
+    guidelines: 'Guidelines & Guardrails',
+    review: 'Review & Launch'
+  };
+
+  const cadenceDescriptions: Record<string, string> = {
+    hourly: 'Runs every hour',
+    daily: 'Runs every day',
+    weekly: 'Runs every week',
+    event: 'Triggered by external events',
+    custom: 'Custom schedule',
+    'match-team-cadence': 'Matches the overall team cadence'
+  };
+
+  const cadenceSummary = missionCadence.cadence ? (cadenceDescriptions[missionCadence.cadence] ?? missionCadence.cadence) : 'Not configured';
+  const customCronDetails = missionCadence.cadence === 'custom' && missionCadence.customCron ? `Cron: ${missionCadence.customCron}` : '';
 
   return (
     <div className="h-full bg-navy-medium border-l border-gray-700 flex flex-col">
@@ -81,27 +88,148 @@ const LivePreviewPanel: React.FC = () => {
             <span>Team Overview</span>
           </h4>
 
-          <div className="space-y-3 text-sm">
+          <div className="space-y-5 text-sm">
             <div className="flex justify-between">
-              <span className="text-text-tertiary">Name:</span>
+              <span className="text-text-tertiary">Name</span>
               <span className="text-text-primary font-medium">
                 {teamBasics.name || 'Not specified'}
               </span>
             </div>
 
+            <div>
+              <span className="text-text-tertiary block mb-1">Mission</span>
+              <p className="text-text-secondary leading-relaxed">
+                {missionCadence.mission || 'Describe the mission so the meta agent can shape the team.'}
+              </p>
+            </div>
+
+            {missionCadence.primaryOutcome && (
+              <div>
+                <span className="text-text-tertiary block mb-1">Primary outcome</span>
+                <p className="text-text-secondary leading-relaxed">{missionCadence.primaryOutcome}</p>
+              </div>
+            )}
+
+            <div className="flex justify-between items-center">
+              <span className="text-text-tertiary">Team size target</span>
+              <span className="text-text-primary font-medium">Up to {teamBasics.maxSize} agents</span>
+            </div>
+          </div>
+        </div>
+
+        <div className="bg-navy-light/20 border border-gray-600/30 rounded-lg p-5">
+          <h4 className="font-semibold text-text-primary mb-4 flex items-center space-x-2">
+            <div className="w-2 h-2 bg-purple-400 rounded-full"></div>
+            <span>Schedule & Stakeholders</span>
+          </h4>
+
+          <div className="space-y-4 text-sm">
             <div className="flex justify-between">
-              <span className="text-text-tertiary">Max Size:</span>
-              <span className="text-text-primary font-medium">
-                {teamBasics.maxSize} agents
+              <span className="text-text-tertiary">Cadence</span>
+              <span className="text-text-primary font-medium text-right">
+                {cadenceSummary}
+                {customCronDetails && (
+                  <span className="block text-xs text-text-tertiary">{customCronDetails}</span>
+                )}
               </span>
             </div>
 
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div>
+                <span className="text-text-tertiary block mb-1">Preferred start time</span>
+                <span className="text-text-secondary">{missionCadence.startTime || 'Not set'}</span>
+              </div>
+              <div>
+                <span className="text-text-tertiary block mb-1">Timezone</span>
+                <span className="text-text-secondary">{missionCadence.timezone || 'Not set'}</span>
+              </div>
+            </div>
+
+            {missionCadence.stakeholders.length > 0 && (
+              <div>
+                <span className="text-text-tertiary block mb-1">Stakeholders</span>
+                <ul className="space-y-1 text-text-secondary">
+                  {missionCadence.stakeholders.map((stakeholder) => (
+                    <li key={stakeholder} className="list-disc list-inside">
+                      {stakeholder}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            {missionCadence.successMetrics.length > 0 && (
+              <div>
+                <span className="text-text-tertiary block mb-1">Success metrics</span>
+                <ul className="space-y-1 text-text-secondary">
+                  {missionCadence.successMetrics.map((metric) => (
+                    <li key={metric} className="list-disc list-inside">
+                      {metric}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
+        </div>
+
+        <div className="bg-navy-light/20 border border-gray-600/30 rounded-lg p-5">
+          <h4 className="font-semibold text-text-primary mb-4 flex items-center space-x-2">
+            <div className="w-2 h-2 bg-teal-400 rounded-full"></div>
+            <span>Lead Charter</span>
+          </h4>
+
+          <div className="space-y-4 text-sm">
             <div className="flex justify-between">
-              <span className="text-text-tertiary">Mission:</span>
-              <span className={`font-medium ${teamBasics.mission ? 'text-green-400' : 'text-yellow-400'}`}>
-                {teamBasics.mission ? '✓ Defined' : '⚠ Required'}
+              <span className="text-text-tertiary">Lead role</span>
+              <span className="text-text-primary font-medium text-right">
+                {leadCharter.leadRole || 'Not assigned yet'}
               </span>
             </div>
+
+            <div>
+              <span className="text-text-tertiary block mb-1">Responsibilities</span>
+              <p className="text-text-secondary leading-relaxed">
+                {leadCharter.responsibilities || 'Define the lead responsibilities to guide persona generation.'}
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div>
+                <span className="text-text-tertiary block mb-1">Reporting format</span>
+                <span className="text-text-secondary">{leadCharter.reportingFormat || 'Not set'}</span>
+              </div>
+              <div>
+                <span className="text-text-tertiary block mb-1">Reporting cadence</span>
+                <span className="text-text-secondary">{leadCharter.reportingCadence || 'Match team cadence'}</span>
+              </div>
+            </div>
+
+            {leadCharter.communicationChannels.length > 0 && (
+              <div>
+                <span className="text-text-tertiary block mb-1">Communication channels</span>
+                <ul className="space-y-1 text-text-secondary">
+                  {leadCharter.communicationChannels.map((channel) => (
+                    <li key={channel} className="list-disc list-inside">
+                      {channel}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            {leadCharter.deliveryArtifacts.length > 0 && (
+              <div>
+                <span className="text-text-tertiary block mb-1">Delivery artifacts</span>
+                <ul className="space-y-1 text-text-secondary">
+                  {leadCharter.deliveryArtifacts.map((artifact) => (
+                    <li key={artifact} className="list-disc list-inside">
+                      {artifact}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
           </div>
         </div>
 
@@ -111,8 +239,8 @@ const LivePreviewPanel: React.FC = () => {
             <div className="w-3 h-3 bg-blue-electric rounded-full animate-pulse"></div>
             <div>
               <div className="font-medium text-blue-electric">Currently Building</div>
-              <div className="text-sm text-text-secondary capitalize">
-                {currentStep.replace('_', ' ')} Configuration
+              <div className="text-sm text-text-secondary">
+                {stepLabels[currentStep]}
               </div>
             </div>
           </div>
@@ -126,8 +254,8 @@ const LivePreviewPanel: React.FC = () => {
               {Array.from(completedSteps).map(step => (
                 <div key={step} className="flex items-center space-x-2 text-sm">
                   <div className="w-2 h-2 bg-green-400 rounded-full"></div>
-                  <span className="text-text-secondary capitalize">
-                    {step.replace('_', ' ')}
+                  <span className="text-text-secondary">
+                    {stepLabels[step]}
                   </span>
                 </div>
               ))}
@@ -229,35 +357,25 @@ const StepContent: React.FC = () => {
   const { currentStep } = useStepContext();
 
   switch (currentStep) {
-    case 'basics':
-      return <TeamBasicsStep />;
-    case 'workflow':
-      return <WorkflowTypeStep />;
+    case 'mission':
+      return <MissionCadenceStep />;
+    case 'lead':
+      return <LeadCharterStep />;
+    case 'rhythm':
+      return <OperatingRhythmStep />;
     case 'agents':
-      return <AgentAssignmentStep />;
-    case 'dataflow':
-      return <DataFlowStep />;
-    case 'executive':
-      return <ExecutiveIntegrationStep />;
-    case 'deploy':
-      return <DeployStep />;
+      return <AgentBlueprintStep />;
+    case 'guidelines':
+      return <GuidelinesStep />;
+    case 'review':
+      return <ReviewLaunchStep />;
     default:
-      return <TeamBasicsStep />;
+      return <MissionCadenceStep />;
   }
 };
 
-// Team Composer Content with Context7
+// Team Composer Content powered by TeamBuilder workflow provider
 const TeamComposerContent: React.FC = () => {
-  const handleTeamCreate = async (teamData: any) => {
-    console.log('Creating team:', teamData);
-    // TODO: Integrate with backend API
-  };
-
-  const handleTeamUpdate = async (teamId: string, teamData: any) => {
-    console.log('Updating team:', { teamId, teamData });
-    // TODO: Integrate with backend API
-  };
-
   return (
     <div
       className="flex bg-navy-deep"
@@ -316,16 +434,7 @@ const TeamComposerContent: React.FC = () => {
 
 export const TeamComposer: React.FC = () => {
   return (
-    <TeamBuilderWorkflowProvider
-      onTeamCreate={async (teamData) => {
-        console.log('Team creation requested:', teamData);
-        // TODO: Integrate with backend API
-      }}
-      onTeamUpdate={async (teamId, teamData) => {
-        console.log('Team update requested:', { teamId, teamData });
-        // TODO: Integrate with backend API
-      }}
-    >
+    <TeamBuilderWorkflowProvider>
       <TeamComposerContent />
     </TeamBuilderWorkflowProvider>
   );

@@ -124,17 +124,17 @@ class OllamaService {
       }
 
     } catch (error) {
-      const totalTime = Date.now() - startTime;
       console.error('❌ Health check failed:', error);
-      console.log(`🔧 Error: ${error.constructor.name} - ${error.message}`);
 
-      // If it's a timeout during functional test, models aren't loaded
-      if (error.name === 'TimeoutError' || error.message.includes('timeout')) {
-        console.log(`⚠️ Timeout detected - likely no models loaded, marking as degraded`);
-        return {
-          status: 'degraded',
-          issue: 'Connection timeout - models may not be loaded'
-        };
+      if (error instanceof Error) {
+        console.log(`🔧 Error: ${error.name} - ${error.message}`);
+        if (error.name === 'TimeoutError' || error.message.includes('timeout')) {
+          console.log(`⚠️ Timeout detected - likely no models loaded, marking as degraded`);
+          return {
+            status: 'degraded',
+            issue: 'Connection timeout - models may not be loaded'
+          };
+        }
       }
 
       return { status: 'down' };
@@ -170,7 +170,6 @@ class OllamaService {
    * Convert Ollama model to our internal format
    */
   convertToInternalFormat(ollamaModel: OllamaModel) {
-    const parameterSize = ollamaModel.details.parameter_size;
     const capabilities = this.inferCapabilities(ollamaModel);
     const contextLength = this.inferContextLength(ollamaModel);
 

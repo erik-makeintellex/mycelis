@@ -6,7 +6,7 @@
  * - Step validation status display
  * - Click-to-navigate (when steps are unlocked)
  * - Responsive design for different screen sizes
- * - Integration with Context7 pattern
+ * - Integrates with the team builder workflow provider
  */
 
 import React from 'react';
@@ -22,34 +22,34 @@ interface StepDefinition {
 
 const WIZARD_STEPS: StepDefinition[] = [
   {
-    key: 'basics',
-    title: 'Team Basics',
-    subtitle: 'Name, description & mission'
+    key: 'mission',
+    title: 'Mission & Cadence',
+    subtitle: 'Define outcomes and schedule'
   },
   {
-    key: 'workflow',
-    title: 'Workflow Type',
-    subtitle: 'Sequential, parallel or custom'
+    key: 'lead',
+    title: 'Team Lead Charter',
+    subtitle: 'Reporting and escalation plan'
+  },
+  {
+    key: 'rhythm',
+    title: 'Operating Rhythm',
+    subtitle: 'Workflow triggers & routing'
   },
   {
     key: 'agents',
-    title: 'Agent Assignment',
-    subtitle: 'Select and configure agents'
+    title: 'Agent Blueprint',
+    subtitle: 'Roles and capabilities'
   },
   {
-    key: 'dataflow',
-    title: 'Data Flow',
-    subtitle: 'Information routing & NATS'
+    key: 'guidelines',
+    title: 'Guidelines & Guardrails',
+    subtitle: 'Tone, safety, and policies'
   },
   {
-    key: 'executive',
-    title: 'Executive Brief',
-    subtitle: 'Integration & reporting'
-  },
-  {
-    key: 'deploy',
-    title: 'Deploy & Test',
-    subtitle: 'Review and activate team'
+    key: 'review',
+    title: 'Review & Launch',
+    subtitle: 'Playbook & deployment'
   }
 ];
 
@@ -63,7 +63,7 @@ export const WizardNavigation: React.FC<WizardNavigationProps> = ({
   className = ''
 }) => {
   const { currentStep, completedSteps, goToStep } = useStepContext();
-  const { isStepValid, stepErrors } = useValidationContext();
+  const { stepErrors } = useValidationContext();
 
   const handleStepClick = (step: WizardStep, stepIndex: number) => {
     const currentIndex = WIZARD_STEPS.findIndex(s => s.key === currentStep);
@@ -261,7 +261,7 @@ export const WizardNavigation: React.FC<WizardNavigationProps> = ({
         {/* Quick Actions */}
         <div className="grid grid-cols-2 gap-2">
           <button
-            onClick={() => goToStep('basics')}
+            onClick={() => goToStep('mission')}
             className="text-xs px-3 py-2 bg-navy-medium hover:bg-navy-light text-text-secondary hover:text-text-primary rounded transition-colors"
           >
             Start Over

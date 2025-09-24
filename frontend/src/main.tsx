@@ -3,6 +3,7 @@ import ReactDOM from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
 import App from './App.tsx'
 import { QueryProvider } from './providers/QueryProvider.tsx'
+import { LicenseProvider } from './providers/LicenseProvider'
 import { ErrorBoundary } from './components/ErrorBoundary.tsx'
 import './index.css'
 
@@ -30,11 +31,13 @@ import './index.css'
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <ErrorBoundary>
-      <QueryProvider>
-        <BrowserRouter>
-          <App />
-        </BrowserRouter>
-      </QueryProvider>
+      <LicenseProvider>
+        <QueryProvider>
+          <BrowserRouter>
+            <App />
+          </BrowserRouter>
+        </QueryProvider>
+      </LicenseProvider>
     </ErrorBoundary>
   </React.StrictMode>,
 )

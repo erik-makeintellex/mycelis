@@ -5,14 +5,13 @@
  * - Compact view: 320px width, 80px height (vs current 600px+ width, 400px+ height)
  * - Information density: 4-6 cards per row instead of 1-2
  * - Click to expand: Reveal full details in-place
- * - Context7 sync: Coordinate expansion state across components
+ * - Shared state provider keeps cards coordinated across the library
  */
 
 import React, { useState, useContext } from 'react';
-import { ChevronDown, ChevronUp, Cpu, Plus, Edit3, CheckCircle } from 'lucide-react';
-import { Button } from './Button';
+import { ChevronDown, ChevronUp, Cpu, Edit3 } from 'lucide-react';
 
-// Context7: Coordinating card expansion and selection across the application
+// Shared provider coordinates card expansion and selection across the application
 interface AgentCardContext {
   expandedCard: string | null;
   setExpandedCard: (cardId: string | null) => void;
@@ -86,6 +85,9 @@ interface CompactAgentCardProps {
 
 const getProviderLabel = (provider: string): string => {
   const providerMap: Record<string, string> = {
+    ollama: 'Ollama (Local)',
+    'lm-studio': 'LM Studio',
+    vllm: 'vLLM',
     'claude-3.5-sonnet': 'Claude 3.5',
     'claude-3-haiku': 'Claude 3',
     'gpt-4o': 'GPT-4o',
@@ -112,14 +114,14 @@ export const CompactAgentCard: React.FC<CompactAgentCardProps> = ({
     setExpandedCard(isExpanded ? null : persona.id);
   };
 
-  const handleSelectionClick = (e: React.MouseEvent) => {
-    e.stopPropagation();
+  const handleAssignClick = (event: React.MouseEvent) => {
+    event.stopPropagation();
     toggleAgentSelection(persona.id);
-  };
-
-  const handleActionClick = (e: React.MouseEvent, action: () => void) => {
-    e.stopPropagation();
-    action();
+    if (variant === 'selected') {
+      onRemoveFromTeam?.(persona.id);
+    } else {
+      onAddToTeam?.(persona.id);
+    }
   };
 
   return (
@@ -266,7 +268,7 @@ export const CompactAgentCard: React.FC<CompactAgentCardProps> = ({
 
 
           {/* Expanded Actions */}
-          {variant === 'library' && onEdit && (
+         {variant === 'library' && onEdit && (
             <div style={{
               display: 'flex',
               gap: '12px',
@@ -312,6 +314,25 @@ export const CompactAgentCard: React.FC<CompactAgentCardProps> = ({
               </button>
             </div>
           )}
+
+          <div style={{ marginTop: '16px', display: 'flex', justifyContent: 'flex-end' }}>
+            <button
+              onClick={handleAssignClick}
+              disabled={!onAddToTeam && !onRemoveFromTeam}
+              style={{
+                padding: '8px 14px',
+                borderRadius: '6px',
+                fontSize: '13px',
+                fontWeight: 600,
+                border: '1px solid rgba(59, 130, 246, 0.3)',
+                backgroundColor: variant === 'selected' ? 'rgba(220, 38, 38, 0.1)' : 'rgba(59, 130, 246, 0.2)',
+                color: variant === 'selected' ? '#FCA5A5' : '#60A5FA',
+                cursor: onAddToTeam || onRemoveFromTeam ? 'pointer' : 'not-allowed'
+              }}
+            >
+              {variant === 'selected' ? 'Remove from Team' : 'Add to Team'}
+            </button>
+          </div>
         </div>
       )}
     </div>
